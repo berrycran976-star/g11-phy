@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 3: Pressure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Barometer, Liquid Depth/Manometer, Archimedes Buoyancy & Pascal's Hydraulic Press Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch3
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 3: Pressure</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 3: Pressure</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Atmospheric Pressure, Barometer, Liquid Pressure, Manometer, Archimedes' Principle &amp; Pascal's Law</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 3 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 3 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Pressure Formulas, Units &amp; Principles ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('3.1-3.2')" id="nav-3.1-3.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">3.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Atmospheric Pressure &amp; Barometer</div>
+                        <div class="text-xs opacity-80 mt-0.5">Torricelli Barometer, $760\text{ mm Hg}$ &amp; 3D Tilt Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('3.3-3.4')" id="nav-3.3-3.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">3.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Liquid Pressure &amp; Manometer</div>
+                        <div class="text-xs opacity-80 mt-0.5">$p_h = p_{\text{atm}} + \rho g h$, U-Tube &amp; 3D Depth Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('3.5')" id="nav-3.5" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">3.5</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Archimedes' Principle</div>
+                        <div class="text-xs opacity-80 mt-0.5">Upward Thrust, Floating $\rho/\rho_0$ &amp; 3D Buoyancy Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('3.6')" id="nav-3.6" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">3.6</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Pascal's Law &amp; Hydraulics</div>
+                        <div class="text-xs opacity-80 mt-0.5">Hydraulic Press, Brakes, Lift &amp; 3D Force Multiplier Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 3.1–3.6 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 text-center font-medium">
+                    Dr. Vince's Grade 11 Physics (Pages 34–59)<br>
+                    <span class="text-indigo-600 font-semibold">Interactive 3D &amp; Visual Study Guide</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+            <div id="content-container" class="max-w-5xl mx-auto space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 1. OVERVIEW -->
+    <template id="tpl-overview">
+        <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-indigo-500/20">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Dr. Vince's Grade 11 Physics • Pages 34–59</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 tracking-tight">Chapter 3: Pressure (ဖိအား)</h2>
+                    <p class="mt-2 text-sm text-indigo-100/90 myanmar-text max-w-3xl">
+                        အရည်နှင့် ဓာတ်ငွေ့ (Fluids) များ၏ ဖိအားသဘောတရား၊ လေထုဖိအားတိုင်း Barometer၊ အရည်အတွင်း နက်ရှိုင်းမှုအလိုက် ပြောင်းလဲသော ဖိအားနှင့် Manometer၊ ရေပေါ်ပေါ်ခြင်းဆိုင်ရာ Archimedes' Principle နှင့် ဟိုက်ဒရောလစ်စက်များ၏ အခြေခံ Pascal's Law တို့ကို 3D Lab များ၊ SVG ပုံများဖြင့် စုစည်းထားပါသည်။
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 text-xs space-y-1.5 min-w-[235px]">
+                    <div class="text-indigo-200 font-bold uppercase tracking-wider">Standard Atmospheric Pressure</div>
+                    <div class="text-lg font-extrabold text-emerald-300">$1\text{ atm} = 1.013 \times 10^5\text{ Pa}$</div>
+                    <div class="text-slate-200">$= 760\text{ mm Hg} = 760\text{ torr}$</div>
+                    <div class="text-slate-300">$= 1013\text{ hPa} = 1.01\text{ bar} = 14.7\text{ lb in}^{-2}$</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master Formula Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">📐 Chapter 3 အဓိက ပုံသေနည်းများနှင့် ဥပဒေသများ ဇယားချုပ်</h3>
+                <span class="text-xs font-semibold text-indigo-600">Sections 3.1 – 3.6</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <th class="p-4 font-bold">အပိုင်း (Topic)</th>
+                            <th class="p-4 font-bold">အဓိက ပုံသေနည်း (Formula)</th>
+                            <th class="p-4 font-bold">အဓိပ္ပာယ်နှင့် မှတ်သားရန် (Key Idea)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 myanmar-text">
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">3.1–3.2 Atmospheric Pressure &amp; Barometer</td>
+                            <td class="p-4 font-mono">$p = \dfrac{F}{A}$, $\quad p_{\text{atm}} = \rho_{\text{Hg}} g h$</td>
+                            <td class="p-4 text-slate-600">ပင်လယ်ရေမျက်နှာပြင်တွင် $h = 760\text{ mm Hg}$ ရှိပြီး Tube ၏ စောင်းဒီဂရီနှင့် အချင်းအပေါ် မူမတည်ပါ။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">3.3 Pressure in a Liquid</td>
+                            <td class="p-4 font-mono">$p_{\text{liquid}} = \rho g h$, $\quad p_h = p_{\text{atm}} + \rho g h$</td>
+                            <td class="p-4 text-slate-600">အနက် $h$ နှင့် သိပ်သည်းဆ $\rho$ အပေါ်သာ မူတည်ပြီး ထည့်ခွက်ပုံသဏ္ဌာန်နှင့် အောက်ခြေဧရိယာအပေါ် မူမတည်ပါ။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">3.4 Manometer</td>
+                            <td class="p-4 font-mono">$p_{\text{gas}} = p_{\text{atm}} \pm \rho g h$</td>
+                            <td class="p-4 text-slate-600">U-tube ဖြင့် ဓာတ်ငွေ့ဖိအားတိုင်းသည်။ $p_{\text{gas}} > p_{\text{atm}}$ ဆိုလျှင် $(+)$၊ $p_{\text{gas}} < p_{\text{atm}}$ ဆိုလျှင် $(-)$ ဖြစ်သည်။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">3.5 Archimedes' Principle</td>
+                            <td class="p-4 font-mono">$F_b = \rho_0 V g = w_{\text{displaced}}$<br>$\dfrac{w_f}{w_i} = \dfrac{\rho - \rho_0}{\rho}$, $\quad \dfrac{V_s}{V} = \dfrac{\rho}{\rho_0}$</td>
+                            <td class="p-4 text-slate-600">အပေါ်ပင့်အား (Upward thrust) သည် ဖယ်ထုတ်ခံရသော အရည်/ဓာတ်ငွေ့၏ အလေးချိန်နှင့် တူညီသည်။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">3.6 Pascal's Law &amp; Hydraulics</td>
+                            <td class="p-4 font-mono">$\dfrac{F_{\text{in}}}{A_{\text{in}}} = \dfrac{F_{\text{out}}}{A_{\text{out}}}$, $\quad F_{\text{in}}\ell_{\text{in}} = F_{\text{out}}\ell_{\text{out}}$</td>
+                            <td class="p-4 text-slate-600">ပိတ်ထားသော အရည်အပေါ် သက်ရောက်သော ဖိအားသည် အရပ်မျက်နှာအားလုံးသို့ တူညီစွာ ပျံ့နှံ့သည်။</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Jump Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button type="button" onclick="selectArticle('3.1-3.2')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Sections 3.1 &amp; 3.2</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Atmospheric Pressure &amp; Barometer</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">Torricelli Barometer 3D Lab ဖြင့် Tube စောင်းခြင်းနှင့် $p_{\text{atm}}$ ပြောင်းလဲမှုကို စမ်းသပ်ပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('3.3-3.4')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Sections 3.3 &amp; 3.4</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Liquid Pressure &amp; Manometer</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">ရေကာတာနံရံနှင့် U-Tube Manometer 3D Lab ဖြင့် အနက်နှင့် ဖိအားဆက်သွယ်ချက်ကို ကြည့်ရှုပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('3.5')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Section 3.5</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Archimedes' Principle</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">ရေပေါ်ပေါ်ခြင်း/နစ်မြုပ်ခြင်းနှင့် အပေါ်ပင့်အား 3D Buoyancy Lab ဖြင့် လက်တွေ့စမ်းသပ်ပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('3.6')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">Section 3.6</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Pascal's Law &amp; Hydraulics</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">Hydraulic Press 3D Lab ဖြင့် Force Multiplier တွက်ချက်ပုံကို လေ့လာပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('worked')" class="text-left p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white hover:shadow-md transition group md:col-span-2">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">Exercises 3.1 – 3.6</span>
+                    <span class="text-white group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold mt-3">Interactive Physics Solver, Exam Q&amp;A &amp; Self-Check Quiz</h4>
+                <p class="text-xs text-indigo-100 mt-1 myanmar-text">Exercise 3.1 မှ 3.6 အထိ ပုစ္ဆာအားလုံး၏ တွက်နည်းအဆင့်ဆင့်၊ စာမေးပွဲမေးခွန်းများနှင့် Quiz</p>
+            </button>
+        </div>
+    </template>
+
+    <!-- 2. SECTION 3.1 - 3.2: ATMOSPHERIC PRESSURE & BAROMETER -->
+    <template id="tpl-3.1-3.2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Theory Column -->
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.1 Atmospheric Pressure (လေထုဖိအား)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Fluid (အရည်/ဓာတ်ငွေ့)</b> ဆိုသည်မှာ သတ်မှတ်ထားသော ပုံသဏ္ဌာန်မရှိဘဲ ထည့်ခွက်၏ ပုံသဏ္ဌာန်အတိုင်း ယူ၍ စီးဆင်းနိုင်သော အရာ (liquid or gas) ဖြစ်သည်။ Fluid များသည် ၎င်းတို့၏ အလေးချိန် (weight) ကြောင့် ဖိအားသက်ရောက်သည်။
+                    </p>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-sm myanmar-text space-y-2">
+                        <div class="font-bold text-indigo-900">📌 Atmospheric Pressure ၏ အဓိကအချက်များ</div>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                            <li><b>Definition:</b> ကမ္ဘာ့လေထု၏ အလေးချိန်ကြောင့် ဝတ္ထုတစ်ခုအပေါ် သက်ရောက်သော ဖိအားဖြစ်သည်။</li>
+                            <li>ကမ္ဘာ့မျက်နှာပြင်ပေါ်တွင် $p_{\text{atm}} \approx 100\text{ kN m}^{-2} = 10^5\text{ Pa}$ ရှိသည်။</li>
+                            <li><b>လူသားများ ခံနိုင်ရည်ရှိရခြင်း:</b> ခန္ဓာကိုယ်အတွင်းရှိ လေ၊ သွေးကြောနှင့် ခန္ဓာကိုယ်အရည်များ၏ အတွင်းဖိအား (internal pressure) သည် ပြင်ပလေထုဖိအားနှင့် မျှခြေ (balance) ဖြစ်နေသောကြောင့် ဖြစ်သည်။</li>
+                            <li><b>နှာခေါင်းသွေးလျှံခြင်း (Nose bleeding):</b> တောင်ပေါ်ကဲ့သို့ လေထုဖိအားနည်းသော နေရာများတွင် သွေးဖိအား (blood pressure) သည် ပြင်ပလေထုဖိအားထက် ပိုကြီးလာသောကြောင့် ဖြစ်တတ်သည်။</li>
+                            <li>နေရာဒေသနှင့် အချိန်အလိုက် ပြောင်းလဲသည် (မြေပြန့်ဒေသသည် တောင်ပေါ်ဒေသထက် လေထုဖိအား ပိုများသည်)။</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.2 Barometer (ဘာရိုမီတာ)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        ၁၆၄၄ ခုနှစ်တွင် အီတလီသိပ္ပံပညာရှင် <b>Evangelista Torricelli</b> သည် လေထုဖိအားတိုင်း <b>Simple Mercury Barometer</b> ကို တီထွင်ခဲ့သည်။ ၁ မီတာခန့်ရှည်သော ဖန်ပြွန်တစ်ဖက်ပိတ်ထဲသို့ ပြဒါး (Mercury) အပြည့်ထည့်ပြီး ပြဒါးခွက်ထဲသို့ ဇောက်ထိုးမှောက်ထည့်သောအခါ ပြဒါးအမြင့် $760\text{ mm}$ ($76\text{ cm}$) တွင် ရပ်တန့်နေပြီး အပေါ်ပိုင်းတွင် <b>Torricellian vacuum</b> ဖြစ်ပေါ်သည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Barometer Formula &amp; Standard Value</div>
+                        <div class="text-base">$$p_{\text{atm}} = \frac{F}{A} = \frac{w}{A} = \frac{\rho g A h}{A} = \rho g h$$</div>
+                        <div class="text-xs text-indigo-100 myanmar-text">
+                            $\rho_{\text{Hg}} = 13\,590\text{ kg m}^{-3}$, $g = 9.8\text{ m s}^{-2}$, $h = 0.760\text{ m}$ ဖြစ်လျှင်<br>
+                            $p_{\text{atm}} = 1.013 \times 10^5\text{ Pa} = 1\text{ atm} = 760\text{ mm Hg} = 760\text{ torr} = 1013\text{ hPa} = 1.01\text{ bar}$
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 myanmar-text space-y-1.5">
+                        <div class="font-bold">💡 အရေးကြီးသော သဘောတရားများ (Fig 3.2 &amp; Daily Applications)</div>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>ဒေါင်လိုက်အမြင့် $h$:</b> ပြင်ပလေထုဖိအားအပေါ်သာ မူတည်သည်။ ဖန်ပြွန်ကို စောင်းလိုက်ခြင်း (Tilt) နှင့် ဖန်ပြွန်အချင်း ကျဉ်းခြင်း/ကျယ်ခြင်းအပေါ် လုံးဝမူမတည်ပါ။</li>
+                            <li>ဖန်ပြွန်ထိပ်ကို $760\text{ mm}$ အောက် နိမ့်ချလိုက်လျှင် ပြဒါးသည် ပြွန်တစ်ခုလုံး ပြည့်သွားမည် (Vacuum ပျောက်သွားမည်)။</li>
+                            <li><b>Water Barometer:</b> ပြဒါးအစား ရေသုံးလျှင် $\rho_{\text{Hg}} = 13.6 \rho_w$ ဖြစ်၍ ရေတိုင်အမြင့် $h_w = 13.6 \times 0.76 = 10.34\text{ m}$ ရှိမည်ဖြစ်ရာ ၁၀ မီတာကျော်ရှည်၍ လက်တွေ့မသုံးနိုင်ပါ။</li>
+                            <li><b>နေ့စဉ်သုံးဥပမာများ:</b> ပိုက်ဖြင့်အအေးစုပ်ခြင်း (Drinking straw)၊ ဆေးထိုးပြွန်ဖြင့် ဆေးရည်စုပ်ခြင်း (Syringe)၊ Rubber sucker ကို မျက်နှာပြင်ချောပေါ် ဖိကပ်ခြင်း။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Lab + SVG Column -->
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Torricelli Mercury Barometer</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">လေထုဖိအား ($p_{\text{atm}}$) နှင့် ပြွန်စောင်းဒီဂရီ ($\theta$) ကို ပြောင်းလဲကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-3-1" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Atmospheric Pressure ($p_{\text{atm}}$)</span>
+                                <span id="val-baro-p" class="text-indigo-600">1.00 atm</span>
+                            </label>
+                            <input id="sl-baro-p" type="range" min="0.50" max="1.20" step="0.02" value="1.00" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Tube Tilt Angle ($\theta$)</span>
+                                <span id="val-baro-tilt" class="text-indigo-600">0°</span>
+                            </label>
+                            <input id="sl-baro-tilt" type="range" min="0" max="45" step="1" value="0" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Fig 3.1 & 3.2 -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Barometer Tube Tilt &amp; Width Independence (Fig 3.2)</h4>
+                    <svg viewBox="0 0 520 220" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- Reservoir Dish -->
+                        <rect x="40" y="165" width="440" height="40" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                        <rect x="44" y="175" width="432" height="26" rx="3" fill="#94a3b8"/>
+                        <!-- Dashed 760 mm level line -->
+                        <line x1="65" y1="55" x2="465" y2="55" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,4"/>
+                        <text x="468" y="59" font-size="11" font-weight="bold" fill="#dc2626">h = 760 mm</text>
+
+                        <!-- (a) Normal Tube -->
+                        <rect x="95" y="25" width="22" height="155" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                        <rect x="97" y="55" width="18" height="125" fill="#64748b"/>
+                        <text x="106" y="43" font-size="9" text-anchor="middle" fill="#475569">Vacuum</text>
+                        <text x="106" y="216" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(a) Normal</text>
+
+                        <!-- (b) Tilted Tube -->
+                        <g transform="translate(220,175) rotate(-28)">
+                            <rect x="-11" y="-175" width="22" height="175" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                            <rect x="-9" y="-136" width="18" height="136" fill="#64748b"/>
+                        </g>
+                        <text x="235" y="216" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(b) Tilted (Same h)</text>
+
+                        <!-- (c) Wider Tube -->
+                        <rect x="330" y="25" width="38" height="155" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                        <rect x="332" y="55" width="34" height="125" fill="#64748b"/>
+                        <text x="349" y="216" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(c) Wider (Same h)</text>
+
+                        <!-- Atmospheric pressure arrows -->
+                        <path d="M 65 148 L 65 171 M 60 165 L 65 172 L 70 165" stroke="#2563eb" stroke-width="2" fill="none"/>
+                        <text x="65" y="142" font-size="10" font-weight="bold" text-anchor="middle" fill="#2563eb">p_atm</text>
+                        <path d="M 425 148 L 425 171 M 420 165 L 425 172 L 430 165" stroke="#2563eb" stroke-width="2" fill="none"/>
+                        <text x="425" y="142" font-size="10" font-weight="bold" text-anchor="middle" fill="#2563eb">p_atm</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. SECTION 3.3 - 3.4: LIQUID PRESSURE & MANOMETER -->
+    <template id="tpl-3.3-3.4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.3 Pressure in a Liquid (အရည်အတွင်းရှိ ဖိအား)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        အရည်မျက်နှာပြင်အောက် အနက် $h$ တွင် အရည်ကြောင့်သက်ရောက်သော ဖိအားသည် အရည်သိပ်သည်းဆ ($\rho$)၊ $g$ နှင့် အနက် ($h$) တို့၏ မြှောက်လဒ်ဖြစ်သည်။ အရည်မျက်နှာပြင်ပေါ်ရှိ လေထုဖိအားကိုပါ ထည့်တွက်လျှင် စုစုပေါင်းဖိအား (True pressure) ကို ရရှိသည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Liquid Pressure Equations</div>
+                        <div class="text-base">$$p_{\text{liquid}} = \rho g h \qquad \text{and} \qquad p_h = p_{\text{atm}} + \rho g h$$</div>
+                        <ul class="text-xs text-indigo-100 list-disc pl-4 space-y-1 myanmar-text">
+                            <li>အနက် $h$ တိုးလာသည်နှင့်အမျှ ဖိအားတိုးလာသည် ($p_3 > p_2 > p_1$, Fig 3.5)။</li>
+                            <li>တူညီသောအနက်ရှိ အမှတ်တစ်ခုတွင် ဖိအားသည် <b>အရပ်မျက်နှာအားလုံးသို့ တူညီစွာ</b> သက်ရောက်သည် (Fig 3.6)။</li>
+                            <li>ထည့်ခွက်၏ ပုံသဏ္ဌာန်နှင့် အောက်ခြေဧရိယာ ($A$) အပေါ် မူမတည်ဘဲ အနက် $h$ နှင့် $\rho$ အပေါ်သာ မူတည်သည် (Fig 3.7)။</li>
+                            <li><b>ရေကာတာ (Dam):</b> ရေအနက်ကြီးလေ ဖိအားကြီးလေဖြစ်၍ ရေကာတာနံရံကို အောက်ခြေတွင် ပိုထူအောင် တည်ဆောက်ရသည်။</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.4 Manometer (မန်နိုမီတာ)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Manometer</b> သည် U-ပုံသဏ္ဌာန် ဖန်ပြွန်ဖြစ်ပြီး ဓာတ်ငွေ့ဖိအား (gas pressure) ကို တိုင်းတာရာတွင် အသုံးပြုသည်။ <b>Sphygmomanometer</b> ကို သွေးဖိအား (blood pressure) တိုင်းရာတွင် သုံးသည်။
+                    </p>
+                    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm myanmar-text space-y-2">
+                        <div class="font-bold text-blue-900">📌 Manometer တွက်ချက်မှု ပုံစံ ၃ မျိုး (Fig 3.9)</div>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-700 text-xs">
+                            <li><b>(a) နှစ်ဖက်လုံးဖွင့်ထားလျှင်:</b> ဘယ်ညာ အရည်အမြင့် တူညီသည် ($p = p_{\text{atm}}$)။</li>
+                            <li><b>(b) $p_{\text{gas}} < p_{\text{atm}}$ ဖြစ်လျှင်:</b> ဓာတ်ငွေ့ဘက်အရည်တက်ပြီး $p_{\text{gas B}} = p_{\text{atm}} - \rho g h_B$ ဖြစ်သည်။</li>
+                            <li><b>(c) $p_{\text{gas}} > p_{\text{atm}}$ ဖြစ်လျှင်:</b> အဖွင့်ဘက်အရည်တက်ပြီး $p_{\text{gas C}} = p_{\text{atm}} + \rho g h_C$ ဖြစ်သည်။</li>
+                            <li><b>အရည်ရွေးချယ်မှု:</b> Light oil သို့မဟုတ် အရောင်ဆိုးထားသောရေသည် သိပ်သည်းဆနည်း၍ အလွန်တိကျသော်လည်း (very sensitive) ဖိအားကြီးများအတွက် သိပ်သည်းဆများသော Mercury ကို သုံးရသည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Liquid Depth &amp; U-Tube Manometer</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">Mode ပြောင်းပြီး ရေကန်အနက်ဖိအား သို့မဟုတ် Manometer ကို စမ်းသပ်ပါ။</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" id="btn-mode-tank" onclick="setLab33Mode('tank')" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Tank Depth</button>
+                            <button type="button" id="btn-mode-mano" onclick="setLab33Mode('mano')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Manometer</button>
+                        </div>
+                    </div>
+
+                    <div id="sim-3-3" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span id="lbl-33-a">Depth ($h$) / $\Delta p_{\text{gas}}$</span>
+                                <span id="val-33-a" class="text-indigo-600">5.0 m</span>
+                            </label>
+                            <input id="sl-33-a" type="range" min="1" max="20" step="0.5" value="5" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Fluid Density ($\rho$)</span>
+                                <span id="val-33-rho" class="text-indigo-600">1000 kg/m³</span>
+                            </label>
+                            <select id="sel-33-rho" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                <option value="1000">Water (1000 kg/m³)</option>
+                                <option value="1025">Seawater (1025 kg/m³)</option>
+                                <option value="840">Turpentine / Oil (840 kg/m³)</option>
+                                <option value="13600">Mercury (13600 kg/m³)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Manometer Fig 3.9 -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: U-Tube Manometer Cases (Fig 3.9)</h4>
+                    <svg viewBox="0 0 520 190" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- (a) Equal -->
+                        <path d="M 65 40 L 65 140 Q 65 160 85 160 L 105 160 Q 125 160 125 140 L 125 40" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+                        <path d="M 65 95 L 65 140 Q 65 160 85 160 L 105 160 Q 125 160 125 140 L 125 95" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+                        <text x="65" y="30" font-size="9" text-anchor="middle" fill="#475569">p_atm</text>
+                        <text x="125" y="30" font-size="9" text-anchor="middle" fill="#475569">p_atm</text>
+                        <text x="95" y="182" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(a) Both Open</text>
+
+                        <!-- (b) p_gas < p_atm -->
+                        <circle cx="215" cy="48" r="18" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <text x="215" y="51" font-size="9" font-weight="bold" text-anchor="middle" fill="#92400e">Gas B</text>
+                        <path d="M 233 48 L 245 48 L 245 140 Q 245 160 265 160 L 285 160 Q 305 160 305 140 L 305 40" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+                        <path d="M 245 75 L 245 140 Q 245 160 265 160 L 285 160 Q 305 160 305 140 L 305 115" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+                        <line x1="252" y1="75" x2="298" y2="75" stroke="#ef4444" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="252" y1="115" x2="298" y2="115" stroke="#ef4444" stroke-width="1" stroke-dasharray="3,3"/>
+                        <text x="275" y="99" font-size="9" font-weight="bold" text-anchor="middle" fill="#dc2626">h_B</text>
+                        <text x="305" y="30" font-size="9" text-anchor="middle" fill="#475569">p_atm</text>
+                        <text x="270" y="182" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(b) p_gas = p_atm − ρgh</text>
+
+                        <!-- (c) p_gas > p_atm -->
+                        <circle cx="385" cy="48" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                        <text x="385" y="51" font-size="9" font-weight="bold" text-anchor="middle" fill="#991b1b">Gas C</text>
+                        <path d="M 403 48 L 415 48 L 415 140 Q 415 160 435 160 L 455 160 Q 475 160 475 140 L 475 40" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+                        <path d="M 415 120 L 415 140 Q 415 160 435 160 L 455 160 Q 475 160 475 140 L 475 70" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+                        <text x="445" y="99" font-size="9" font-weight="bold" text-anchor="middle" fill="#dc2626">h_C</text>
+                        <text x="475" y="30" font-size="9" text-anchor="middle" fill="#475569">p_atm</text>
+                        <text x="440" y="182" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e293b">(c) p_gas = p_atm + ρgh</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. SECTION 3.5: ARCHIMEDES' PRINCIPLE -->
+    <template id="tpl-3.5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.5 Archimedes' Principle (အာခီမီးဒီးစ် ဥပဒေသ)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        ဝတ္ထုတစ်ခုကို အရည် သို့မဟုတ် ဓာတ်ငွေ့ (Fluid) ထဲသို့ တစ်စိတ်တစ်ပိုင်းဖြစ်စေ၊ တစ်ခုလုံးဖြစ်စေ နှစ်လိုက်သောအခါ အောက်ခြေမျက်နှာပြင်ရှိ ဖိအား ($F_2$) သည် အပေါ်မျက်နှာပြင်ရှိ ဖိအား ($F_1$) ထက် ပိုကြီးသောကြောင့် အပေါ်သို့ ပင့်တင်သောအား <b>Upward thrust (Buoyancy)</b> ဖြစ်ပေါ်လာသည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Upward Thrust, Apparent Weight &amp; Floating</div>
+                        <div class="text-sm">$$F_b = F_2 - F_1 = \rho_0 g A H = \rho_0 V g = m_0 g = w_{\text{displaced}}$$</div>
+                        <div class="text-sm">$$w_f = w_i - F_b = (\rho - \rho_0) V g \implies \frac{w_f}{w_i} = \frac{\rho - \rho_0}{\rho}$$</div>
+                        <div class="text-sm">$$\text{Floating Equilibrium: } \rho V g = \rho_0 V_s g \implies \frac{V_s}{V} = \frac{\rho}{\rho_0}$$</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 myanmar-text space-y-1.5">
+                        <div class="font-bold">🚢 လက်တွေ့ဥပမာများနှင့် Exercise Concepts</div>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>သံမဏိသင်္ဘော (Hollow Steel Ship):</b> သံမဏိသည် ရေထက်သိပ်သည်းဆများသော်လည်း သင်္ဘောဝမ်းဗိုက်ထဲတွင် လေအခေါင်းပေါက်ပါရှိ၍ ပျမ်းမျှသိပ်သည်းဆ (average density) သည် ရေထက်နည်းသဖြင့် ရေပေါ်ပေါ်နိုင်သည်။</li>
+                            <li><b>ရန်ကုန်ဆိပ်ကမ်းမှ ပင်လယ်သို့:</b> ပင်လယ်ရေသိပ်သည်းဆ ($\rho_s = 1025$) သည် မြစ်ရေ ($\rho_w = 1000$) ထက် များသောကြောင့် ပင်လယ်ထဲတွင် သင်္ဘောသည် ရေထဲသို့ နစ်မြုပ်မှုနည်းပြီး ပို၍ပေါ်လွင်စွာ ရွက်လွှင့်နိုင်သည်။</li>
+                            <li><b>Iceberg:</b> ရေခဲ ($\rho = 920$) သည် ပင်လယ်ရေ ($\rho_0 = 1025$) ထဲတွင် $\frac{920}{1025} \approx 89.8\%$ နစ်မြုပ်နေပြီး $10.2\%$ သာ ရေပေါ်ပေါ်နေသည်။</li>
+                            <li><b>Helium / Hydrogen Balloon:</b> လေထု၏ Upward thrust သည် မီးပုံးပျံနှင့် ဓာတ်ငွေ့အလေးချိန်ထက် ကြီးမားမှ အပေါ်သို့ တက်နိုင်သည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Archimedes' Buoyancy &amp; Floating</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">ဝတ္ထုသိပ်သည်းဆ ($\rho$) နှင့် အရည်သိပ်သည်းဆ ($\rho_0$) ကို ပြောင်းလဲစမ်းသပ်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-3-5" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Block Density ($\rho$)</span>
+                                <span id="val-35-rho" class="text-indigo-600">700 kg/m³</span>
+                            </label>
+                            <input id="sl-35-rho" type="range" min="200" max="3000" step="20" value="700" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Liquid Medium ($\rho_0$)</span>
+                                <span id="val-35-liq" class="text-indigo-600">1000 kg/m³</span>
+                            </label>
+                            <select id="sel-35-liq" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                <option value="1000">Fresh Water (1000 kg/m³)</option>
+                                <option value="1025">Seawater (1025 kg/m³)</option>
+                                <option value="1200">Brine / Salt Water (1200 kg/m³)</option>
+                                <option value="13600">Mercury (13600 kg/m³)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Upward Thrust -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Upward Thrust Derivation ($F = F_2 - F_1$)</h4>
+                    <svg viewBox="0 0 500 190" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <rect x="40" y="30" width="420" height="145" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="40" y1="35" x2="460" y2="35" stroke="#2563eb" stroke-width="2"/>
+                        <!-- Block -->
+                        <rect x="190" y="75" width="120" height="65" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <text x="250" y="112" font-size="11" font-weight="bold" text-anchor="middle" fill="#78350f">Area A, Height H</text>
+                        <!-- h1 & h2 markers -->
+                        <line x1="150" y1="35" x2="150" y2="75" stroke="#475569" stroke-width="1.5"/>
+                        <text x="135" y="58" font-size="10" font-weight="bold" fill="#334155">h₁</text>
+                        <line x1="115" y1="35" x2="115" y2="140" stroke="#475569" stroke-width="1.5"/>
+                        <text x="98" y="92" font-size="10" font-weight="bold" fill="#334155">h₂</text>
+                        <!-- F1 downward -->
+                        <path d="M 250 42 L 250 72 M 245 65 L 250 73 L 255 65" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+                        <text x="275" y="57" font-size="11" font-weight="bold" fill="#dc2626">F₁ = ρ₀gh₁A</text>
+                        <!-- F2 upward -->
+                        <path d="M 250 170 L 250 143 M 245 150 L 250 142 L 255 150" stroke="#059669" stroke-width="3" fill="none"/>
+                        <text x="315" y="162" font-size="11" font-weight="bold" fill="#059669">F₂ = ρ₀gh₂A (F₂ &gt; F₁)</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 5. SECTION 3.6: PASCAL'S LAW & HYDRAULICS -->
+    <template id="tpl-3.6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">3.6 Pascal's Law (ပါစကယ် ဥပဒေသ)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        ၁၆၅၀ ခုနှစ်တွင် ပြင်သစ်သိပ္ပံပညာရှင် <b>Blaise Pascal</b> က <i>"ပိတ်ထားသော အရည်တစ်ခု၏ မည်သည့်အစိတ်အပိုင်းအပေါ်မဆို သက်ရောက်သော ဖိအားသည် ထိုအရည်တစ်ခုလုံးအတွင်းသို့ တူညီစွာ ပျံ့နှံ့သွားသည်"</i> ဟု ဖော်ထုတ်ခဲ့သည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Hydraulic Press ("Force Multiplier")</div>
+                        <div class="text-base">$$p_{\text{in}} = p_{\text{out}} \implies \frac{F_{\text{in}}}{A_{\text{in}}} = \frac{F_{\text{out}}}{A_{\text{out}}}$$</div>
+                        <div class="text-sm">$$F_{\text{out}} = \left(\frac{A_{\text{out}}}{A_{\text{in}}}\right) F_{\text{in}}, \qquad \text{Work: } F_{\text{in}}\ell_{\text{in}} = F_{\text{out}}\ell_{\text{out}}$$</div>
+                        <p class="text-xs text-indigo-100 myanmar-text">
+                            ဧရိယာသေးသော Piston အပေါ် အားအနည်းငယ် ($F_{\text{in}}$) စိုက်ထုတ်ရုံဖြင့် ဧရိယာကြီးသော Piston ဘက်တွင် ကြီးမားသောအား ($F_{\text{out}}$) ကို ရရှိသည်။ သို့သော် ရွေ့လျားသည့်အကွာအဝေး $\ell_{\text{out}}$ သည် $\ell_{\text{in}}$ ထက် နည်းပါးသည်။
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 myanmar-text space-y-1.5">
+                        <div class="font-bold">⚙️ Pascal's Law ကို အသုံးချသော စက်ပစ္စည်းများ</div>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Hydraulic Brakes (Fig 3.14):</b> ကားဘရိတ်နင်းလိုက်သောအခါ Master cylinder မှ Brake fluid မှတဆင့် ဘီးများရှိ Brake shoes များသို့ ဖိအားတူညီစွာ ရောက်ရှိပြီး ဘီးကို ရပ်တန့်စေသည်။</li>
+                            <li><b>Hydraulic Press (Fig 3.15):</b> ဝါဂွမ်းထုပ်ဖိခြင်း၊ သတ္တုပြားပုံသွင်းခြင်းတို့တွင် သုံးသည်။</li>
+                            <li><b>Hydraulic Lift &amp; Jack (Fig 3.16):</b> ကားဝပ်ရှော့များတွင် ကားမတင်ခြင်း၊ သွားဆရာဝန်ထိုင်ခုံ (Dental chair) နှင့် ရုံးသုံးထိုင်ခုံ (Office chair) များတွင် အသုံးပြုသည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Pascal's Hydraulic Press</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">Input Force ($F_{\text{in}}$) နှင့် Area Ratio ($A_{\text{out}}/A_{\text{in}}$) ကို ပြောင်းလဲကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-3-6" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Input Force ($F_{\text{in}}$)</span>
+                                <span id="val-36-fin" class="text-indigo-600">50 N</span>
+                            </label>
+                            <input id="sl-36-fin" type="range" min="10" max="300" step="10" value="50" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Area Ratio ($A_{\text{out}} / A_{\text{in}}$)</span>
+                                <span id="val-36-ratio" class="text-indigo-600">10×</span>
+                            </label>
+                            <input id="sl-36-ratio" type="range" min="2" max="40" step="1" value="10" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Hydraulic Press -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Hydraulic Press Principle (Fig 3.15)</h4>
+                    <svg viewBox="0 0 500 185" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- Enclosed Fluid U-Vessel -->
+                        <path d="M 90 65 L 90 155 L 400 155 L 400 65 L 310 65 L 310 120 L 130 120 L 130 65 Z" fill="#93c5fd" stroke="#1e40af" stroke-width="2"/>
+                        <!-- Small Piston -->
+                        <rect x="92" y="55" width="36" height="14" fill="#475569"/>
+                        <rect x="106" y="28" width="8" height="27" fill="#64748b"/>
+                        <path d="M 110 10 L 110 26 M 105 20 L 110 27 L 115 20" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+                        <text x="145" y="25" font-size="11" font-weight="bold" fill="#dc2626">F_in (Small A_in)</text>
+                        <!-- Large Piston -->
+                        <rect x="312" y="55" width="86" height="14" fill="#475569"/>
+                        <rect x="350" y="28" width="10" height="27" fill="#64748b"/>
+                        <path d="M 355 27 L 355 10 M 350 16 L 355 9 L 360 16" stroke="#059669" stroke-width="3" fill="none"/>
+                        <text x="372" y="25" font-size="11" font-weight="bold" fill="#059669">F_out (Large A_out)</text>
+                        <!-- Pressure transmission arrows -->
+                        <text x="225" y="142" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e3a8a">p_in = p_out (Transmitted Equally)</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 6. WORKED EXAMPLES, EXAM Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Problem Solver -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Interactive Simulator</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">🧮 Chapter 3 Physics Problem Solver (Exercises 3.1 – 3.6)</h2>
+                </div>
+                <select id="solver-case" onchange="runPhysicsSolver()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800">
+                    <option value="ex31_e01">Ex 3.1 (E01): Atmospheric Force on Area ($F = pA$)</option>
+                    <option value="ex32_r26">Ex 3.2 (R26-2): Mountain Height from Barometer Reading</option>
+                    <option value="ex33_e04">Ex 3.3 (E04/Q05): Water Depth &amp; True Pressure ($p_h = p_{\text{atm}} + \rho g h$)</option>
+                    <option value="ex34_e07">Ex 3.4 (E07): Mercury Manometer Gas Pressure</option>
+                    <option value="ex35_e08">Ex 3.5 (E08/E09): Buoyancy, Density &amp; Submerged %</option>
+                    <option value="ex35_e10">Ex 3.5 (E10): Balloon Lift Volume ($V$)</option>
+                    <option value="ex36_e11">Ex 3.6 (E11/Q15): Hydraulic Press Force &amp; Distance</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3" id="solver-inputs"></div>
+                <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-5 space-y-3" id="solver-output"></div>
+            </div>
+        </div>
+
+        <!-- Exam Q&A Accordion -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">📝 စာမေးပွဲမေးခွန်းများနှင့် အဖြေများ (Exercises 3.1 – 3.6 Key Q&amp;A)</h2>
+            <div class="space-y-3 myanmar-text text-sm">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>1. Ex 3.1 (R26): ဘာကြောင့် လူသားတွေက ကြီးမားတဲ့ လေထုဖိအားကို ခံနိုင်ရည်ရှိတာလဲ? နှာခေါင်းသွေးလျှံတာ ဘာကြောင့်လဲ?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        ခန္ဓာကိုယ်အတွင်းရှိ လေ၊ သွေးကြောများနှင့် ခန္ဓာကိုယ်အရည်များ၏ အတွင်းဖိအား (internal pressure) သည် ပြင်ပလေထုဖိအားနှင့် မျှခြေ (balance) ဖြစ်နေသောကြောင့် လူသားများသည် လေထုဖိအားကို ခံနိုင်ရည်ရှိသည်။ တောင်ပေါ်ကဲ့သို့ လေထုဖိအားနည်းသောနေရာများတွင် ခန္ဓာကိုယ်အတွင်းရှိ သွေးဖိအားသည် ပြင်ပလေထုဖိအားထက် ပိုကြီးလာသောကြောင့် နှာခေါင်းသွေးလျှံခြင်း (nose bleeding) ဖြစ်တတ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>2. Ex 3.2 (R28/Q01): Barometer မှာ ရေအစား ဘာကြောင့် Mercury (ပြဒါး) ကို သုံးတာလဲ? ပြွန်အချင်း ကျဉ်း/ကျယ်လျှင် ဘာဖြစ်မလဲ?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        Mercury ၏ သိပ်သည်းဆသည် ရေထက် $13.6$ ဆ ပိုများသောကြောင့် $1\text{ atm}$ ကို တိုင်းရန် ပြဒါးတိုင်အမြင့် $76\text{ cm}$ ($0.76\text{ m}$) သာ လိုအပ်သည်။ ရေကိုသုံးလျှင် $13.6 \times 0.76 = 10.34\text{ m}$ (ပေ ၃၀ ကျော်) ရှည်သော ဖန်ပြွန်လိုအပ်မည်ဖြစ်၍ လက်တွေ့မသုံးနိုင်ပါ။ ဖန်ပြွန်အချင်း ကျဉ်းခြင်း/ကျယ်ခြင်းသည် ပြဒါးအမြင့် $h$ အပေါ် လုံးဝအကျိုးသက်ရောက်မှုမရှိဘဲ $76\text{ cm}$ အတိုင်းသာ ရှိနေမည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>3. Ex 3.3 (R31): ရေကာတာ (Dam) နံရံတွေကို ဘာကြောင့် အောက်ခြေပိုင်းမှာ ပိုထူအောင် ဆောက်ရတာလဲ?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        အရည်အတွင်း ဖိအား ($p = \rho g h$) သည် အနက် $h$ နှင့် တိုက်ရိုက်အချိုးကျသောကြောင့် ရေကာတာအောက်ခြေပိုင်းတွင် ရေဖိအား အလွန်ကြီးမားသည်။ ထိုကြီးမားသော ရေဖိအားဒဏ်ကို ခံနိုင်ရန် ရေကာတာနံရံကို အောက်ခြေပိုင်းတွင် ပိုထူအောင် တည်ဆောက်ရခြင်းဖြစ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>4. Ex 3.5 (R36/Q08): ပင်လယ်ရေမှာ ရေကူး/ပေါ်ရတာ မြစ်ရေထက် ဘာကြောင့် ပိုလွယ်တာလဲ? သံမဏိသင်္ဘော ဘာကြောင့် ပေါ်တာလဲ?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        ပင်လယ်ရေ၏ သိပ်သည်းဆ ($\rho_s \approx 1025\text{ kg m}^{-3}$) သည် မြစ်ရေ/ရေချို ($\rho_w = 1000\text{ kg m}^{-3}$) ထက် ပိုများသောကြောင့် Upward thrust ပိုများပြီး ရေပေါ်ပေါ်ရန် ပိုလွယ်ကူသည်။ ထို့ကြောင့် ရန်ကုန်ဆိပ်ကမ်းမှ ပင်လယ်ထဲသို့ ထွက်ခွာသော သင်္ဘောသည် ပို၍နက်မြုပ်သွားခြင်း မရှိပါ။ သံမဏိသင်္ဘောတွင် အတွင်း၌ လေအခေါင်းပေါက် (hollow space filled with air) ပါရှိသဖြင့် သင်္ဘောတစ်ခုလုံး၏ ပျမ်းမျှသိပ်သည်းဆသည် ရေထက်နည်းသွားသောကြောင့် ရေပေါ်ပေါ်နိုင်ခြင်းဖြစ်သည်။
+                    </p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Self-Check Quiz -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">🎯 Chapter 3 Self-Check Quiz (8 Questions)</h2>
+                    <p class="text-xs text-slate-500 myanmar-text">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ။</p>
+                </div>
+                <span id="quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Score: 0 / 8</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </div>
+    </template>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        let currentArticleId = 'overview';
+        let activeScenes = [];
+
+        function goPage(url) {
+            window.location.href = url;
+        }
+
+        function clearActiveScenes() {
+            activeScenes.forEach(r => {
+                cancelAnimationFrame(r.animId);
+                r.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function init3DViewer(containerId, legendHtml, buildSceneCallback) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return null;
+
+            container.querySelectorAll('canvas, .v3d-ui').forEach(n => n.remove());
+            activeScenes = activeScenes.filter(r => {
+                if (r.cid === containerId) {
+                    cancelAnimationFrame(r.animId);
+                    r.renderer.dispose();
+                    return false;
+                }
+                return true;
+            });
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 390;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 2.2, 7.6);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-legend" style="position:absolute;top:8px;left:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;font-weight:700;color:#e2e8f0;background:rgba(15,23,42,.74);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.15);">
+                    ${legendHtml}
+                </div>
+                <button type="button" class="v3d-btn">🏷️ ရှင်းလင်းချက်: ON</button>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in" title="ချဲ့ရန်">+</button>
+                    <button type="button" data-z="out" title="ချုံ့ရန်">−</button>
+                    <button type="button" data-z="reset" title="မူလအတိုင်း">⟲</button>
+                </div>
+                <div class="v3d-labels"></div>
+                <div class="v3d-hint">👆 ဆွဲ၍လှည့်ပါ · + − ဖြင့် ချုံ့ချဲ့ပါ</div>
+                <div class="v3d-info"></div>
+            `;
+            container.appendChild(ui);
+
+            const labelBox = ui.querySelector('.v3d-labels');
+            const infoBox = ui.querySelector('.v3d-info');
+            const labels = [];
+
+            const api = {
+                label(text, pos, color = '#818cf8', obj = null) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color;
+                    el.innerHTML = text;
+                    labelBox.appendChild(el);
+                    const item = {
+                        el, obj,
+                        pos: pos.clone ? pos.clone() : new THREE.Vector3(...pos),
+                        setPos(x, y, z) { this.pos.set(x, y, z); },
+                        setVisible(v) { this.el.style.display = v ? '' : 'none'; }
+                    };
+                    labels.push(item);
+                    return item;
+                },
+                info(html) { infoBox.innerHTML = html; }
+            };
+
+            const btn = ui.querySelector('.v3d-btn');
+            btn.addEventListener('click', () => {
+                const isHidden = labelBox.style.display === 'none';
+                labelBox.style.display = isHidden ? '' : 'none';
+                infoBox.style.display = isHidden ? '' : 'none';
+                btn.textContent = '🏷️ ရှင်းလင်းချက်: ' + (isHidden ? 'ON' : 'OFF');
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(6, 10, 7);
+            scene.add(dirLight1);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const customUpdate = buildSceneCallback(rootGroup, camera, scene, api);
+            camera.lookAt(0, 0, 0);
+            const camPos0 = camera.position.clone();
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        /* ========== 3D LAB 3.1-3.2: MERCURY BAROMETER ========== */
+        function mountSim3_1() {
+            const legend = `<span><i style="color:#94a3b8">●</i> Mercury (Hg)</span><span><i style="color:#38bdf8">●</i> Glass Tube</span><span><i style="color:#fbbf24">●</i> Vacuum</span>`;
+            init3DViewer('sim-3-1', legend, (root, camera, scene, api) => {
+                // Reservoir bowl
+                const bowlMat = new THREE.MeshPhongMaterial({ color: 0x334155, transparent: true, opacity: 0.55 });
+                const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.5, 0.85, 32), bowlMat);
+                bowl.position.set(0, -1.75, 0);
+                root.add(bowl);
+
+                const hgPool = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.45, 0.55, 32), new THREE.MeshPhongMaterial({ color: 0x94a3b8, shininess: 90 }));
+                hgPool.position.set(0, -1.85, 0);
+                root.add(hgPool);
+
+                // Pivot group for tilting tube at reservoir surface (y = -1.6)
+                const tubePivot = new THREE.Group();
+                tubePivot.position.set(0, -1.6, 0);
+                root.add(tubePivot);
+
+                const tubeLen = 3.8;
+                const glassTube = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.24, 0.24, tubeLen, 24),
+                    new THREE.MeshPhongMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, shininess: 100 })
+                );
+                glassTube.position.set(0, tubeLen / 2, 0);
+                tubePivot.add(glassTube);
+
+                const hgCol = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.19, 0.19, 1.0, 24),
+                    new THREE.MeshPhongMaterial({ color: 0xcbd5e1, shininess: 110 })
+                );
+                tubePivot.add(hgCol);
+
+                // Vertical reference line marker
+                const refMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+                const refMarker = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.03, 0.03), refMat);
+                root.add(refMarker);
+
+                const lblVac = api.label('Vacuum', [0, 3.3, 0], '#fbbf24', tubePivot);
+                const lblHg = api.label('h = 760 mm', [1.1, 0.5, 0], '#38bdf8', root);
+                const lblPool = api.label('p_atm', [-1.2, -1.45, 0], '#34d399', root);
+
+                const slP = document.getElementById('sl-baro-p');
+                const slT = document.getElementById('sl-baro-tilt');
+
+                return () => {
+                    const pAtm = parseFloat(slP.value);
+                    const tiltDeg = parseFloat(slT.value);
+                    document.getElementById('val-baro-p').textContent = pAtm.toFixed(2) + ' atm';
+                    document.getElementById('val-baro-tilt').textContent = tiltDeg + '°';
+
+                    const tiltRad = tiltDeg * Math.PI / 180;
+                    tubePivot.rotation.z = -tiltRad;
+
+                    const hMm = pAtm * 760;
+                    const hVert = pAtm * 2.55; // scaled vertical height
+                    const slantLen = Math.min(tubeLen - 0.1, hVert / Math.cos(tiltRad));
+
+                    hgCol.scale.y = slantLen;
+                    hgCol.position.y = slantLen / 2;
+
+                    const topY = -1.6 + slantLen * Math.cos(tiltRad);
+                    refMarker.position.set(0.3, topY, 0);
+
+                    lblHg.el.innerHTML = `h = ${hMm.toFixed(0)} mm Hg`;
+                    lblHg.setPos(1.5, topY + 0.15, 0);
+                    lblVac.setPos(0, tubeLen - 0.25, 0);
+                    lblVac.setVisible(slantLen < tubeLen - 0.25);
+
+                    api.info(`<b>Torricelli Barometer:</b> $p_{\\text{atm}} = ${pAtm.toFixed(2)}\\text{ atm}$ (${(pAtm * 101.3).toFixed(1)} kPa) | Vertical Height $h = ${hMm.toFixed(0)}\\text{ mm Hg}$ | Slant Length = ${(hMm / Math.cos(tiltRad)).toFixed(0)} mm (စောင်းသော်လည်း ဒေါင်လိုက်အမြင့် $h$ မပြောင်းပါ)`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 3.3-3.4: LIQUID DEPTH & MANOMETER ========== */
+        let lab33Mode = 'tank';
+        function setLab33Mode(mode) {
+            lab33Mode = mode;
+            const bTank = document.getElementById('btn-mode-tank');
+            const bMano = document.getElementById('btn-mode-mano');
+            if (mode === 'tank') {
+                bTank.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white';
+                bMano.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                document.getElementById('lbl-33-a').textContent = 'Depth (h)';
+                document.getElementById('sl-33-a').min = 1;
+                document.getElementById('sl-33-a').max = 20;
+                document.getElementById('sl-33-a').step = 0.5;
+                document.getElementById('sl-33-a').value = 5;
+            } else {
+                bMano.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white';
+                bTank.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                document.getElementById('lbl-33-a').textContent = 'Gas Δp (cm fluid)';
+                document.getElementById('sl-33-a').min = -20;
+                document.getElementById('sl-33-a').max = 20;
+                document.getElementById('sl-33-a').step = 1;
+                document.getElementById('sl-33-a').value = 10;
+            }
+            mountSim3_3();
+        }
+
+        function mountSim3_3() {
+            const legend = lab33Mode === 'tank'
+                ? `<span><i style="color:#38bdf8">●</i> Liquid</span><span><i style="color:#f43f5e">●</i> Pressure Sensor</span>`
+                : `<span><i style="color:#fbbf24">●</i> Gas Bulb</span><span><i style="color:#38bdf8">●</i> Manometer Fluid</span>`;
+
+            init3DViewer('sim-3-3', legend, (root, camera, scene, api) => {
+                const slA = document.getElementById('sl-33-a');
+                const selRho = document.getElementById('sel-33-rho');
+
+                if (lab33Mode === 'tank') {
+                    const tank = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.6, 3.4, 2.2),
+                        new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28 })
+                    );
+                    root.add(tank);
+
+                    const wire = new THREE.LineSegments(
+                        new THREE.EdgesGeometry(new THREE.BoxGeometry(3.62, 3.42, 2.22)),
+                        new THREE.LineBasicMaterial({ color: 0x7dd3fc })
+                    );
+                    root.add(wire);
+
+                    // Dam wall on left side (trapezoid-like stepped blocks)
+                    for (let i = 0; i < 4; i++) {
+                        const w = 0.35 + i * 0.22;
+                        const blk = new THREE.Mesh(
+                            new THREE.BoxGeometry(w, 0.85, 2.3),
+                            new THREE.MeshPhongMaterial({ color: 0x64748b })
+                        );
+                        blk.position.set(-1.9 - w / 2, 1.25 - i * 0.85, 0);
+                        root.add(blk);
+                    }
+
+                    const sensor = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.22, 20, 20),
+                        new THREE.MeshPhongMaterial({ color: 0xf43f5e })
+                    );
+                    root.add(sensor);
+
+                    const lblSensor = api.label('p_h', [0, 0, 0], '#f43f5e', sensor);
+                    const lblDam = api.label('Dam (အောက်ခြေပိုထူ)', [-2.2, -1.2, 0], '#94a3b8', root);
+
+                    return () => {
+                        const h = parseFloat(slA.value);
+                        const rho = parseFloat(selRho.value);
+                        document.getElementById('val-33-a').textContent = h.toFixed(1) + ' m';
+                        document.getElementById('val-33-rho').textContent = rho + ' kg/m³';
+
+                        const yPos = 1.65 - (h / 20) * 3.1;
+                        sensor.position.set(0.2, yPos, 0);
+
+                        const pLiq = rho * 9.8 * h;
+                        const pTot = 101300 + pLiq;
+                        lblSensor.el.innerHTML = `h=${h.toFixed(1)}m | p=${(pTot / 1000).toFixed(1)} kPa`;
+                        lblSensor.setPos(0, 0.4, 0);
+
+                        api.info(`<b>Liquid Pressure:</b> $p_{\\text{liq}} = \\rho g h = ${(pLiq / 1000).toFixed(2)}\\text{ kPa}$ | <b>True Pressure:</b> $p_h = p_{\\text{atm}} + \\rho g h = ${(pTot / 1000).toFixed(2)}\\text{ kPa}$`);
+                    };
+                } else {
+                    // Manometer U-Tube
+                    const bulb = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.7, 24, 24),
+                        new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.75 })
+                    );
+                    bulb.position.set(-1.8, 0.9, 0);
+                    root.add(bulb);
+
+                    const base = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.18, 0.18, 2.2, 16),
+                        new THREE.MeshPhongMaterial({ color: 0x38bdf8 })
+                    );
+                    base.rotation.z = Math.PI / 2;
+                    base.position.set(0.2, -1.5, 0);
+                    root.add(base);
+
+                    const leftCol = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.18, 0.18, 1.0, 16),
+                        new THREE.MeshPhongMaterial({ color: 0x38bdf8 })
+                    );
+                    root.add(leftCol);
+
+                    const rightCol = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.18, 0.18, 1.0, 16),
+                        new THREE.MeshPhongMaterial({ color: 0x38bdf8 })
+                    );
+                    root.add(rightCol);
+
+                    const lblGas = api.label('Gas', [-1.8, 1.75, 0], '#fbbf24', root);
+                    const lblOpen = api.label('p_atm (Open)', [1.3, 1.65, 0], '#34d399', root);
+
+                    return () => {
+                        const dhCm = parseFloat(slA.value);
+                        const rho = parseFloat(selRho.value);
+                        document.getElementById('val-33-a').textContent = (dhCm >= 0 ? '+' : '') + dhCm + ' cm';
+                        document.getElementById('val-33-rho').textContent = rho + ' kg/m³';
+
+                        const shift = (dhCm / 20) * 0.9;
+                        const hL = 1.6 - shift;
+                        const hR = 1.6 + shift;
+
+                        leftCol.scale.y = hL;
+                        leftCol.position.set(-0.9, -1.5 + hL / 2, 0);
+
+                        rightCol.scale.y = hR;
+                        rightCol.position.set(1.3, -1.5 + hR / 2, 0);
+
+                        const dp = rho * 9.8 * (dhCm / 100);
+                        const pGas = 101300 + dp;
+                        lblGas.el.innerHTML = `p_gas = ${(pGas / 1000).toFixed(2)} kPa`;
+                        api.info(`<b>Manometer:</b> $\\Delta h = ${Math.abs(dhCm)}\\text{ cm}$ | $p_{\\text{gas}} = p_{\\text{atm}} ${dhCm >= 0 ? '+' : '-'} \\rho g h = ${(pGas / 1000).toFixed(2)}\\text{ kPa}$`);
+                    };
+                }
+            });
+        }
+
+        /* ========== 3D LAB 3.5: ARCHIMEDES' BUOYANCY ========== */
+        function mountSim3_5() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Liquid</span><span><i style="color:#f59e0b">●</i> Block</span><span><i style="color:#34d399">●</i> Upward Thrust</span>`;
+            init3DViewer('sim-3-5', legend, (root, camera, scene, api) => {
+                const tank = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.0, 2.8, 2.6),
+                    new THREE.MeshPhongMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.35 })
+                );
+                tank.position.set(0, -0.55, 0);
+                root.add(tank);
+
+                const surface = new THREE.Mesh(
+                    new THREE.PlaneGeometry(4.0, 2.6),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+                );
+                surface.rotation.x = Math.PI / 2;
+                surface.position.set(0, 0.85, 0);
+                root.add(surface);
+
+                const block = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.3, 1.3, 1.3),
+                    new THREE.MeshPhongMaterial({ color: 0xf59e0b })
+                );
+                root.add(block);
+
+                const lblStatus = api.label('Floating', [0, 1.6, 0], '#34d399', root);
+                const lblSub = api.label('V_s / V', [1.45, 0.3, 0], '#38bdf8', root);
+
+                const slRho = document.getElementById('sl-35-rho');
+                const selLiq = document.getElementById('sel-35-liq');
+
+                return () => {
+                    const rho = parseFloat(slRho.value);
+                    const rho0 = parseFloat(selLiq.value);
+                    document.getElementById('val-35-rho').textContent = rho + ' kg/m³';
+                    document.getElementById('val-35-liq').textContent = rho0 + ' kg/m³';
+
+                    const ratio = Math.min(1, rho / rho0);
+                    const submergedPct = (ratio * 100).toFixed(1);
+
+                    if (rho <= rho0) {
+                        // Floating: water surface at y = 0.85, block height = 1.3
+                        const subH = 1.3 * ratio;
+                        block.position.y = 0.85 - subH + 0.65;
+                        lblStatus.el.innerHTML = `Floating (${submergedPct}% Submerged)`;
+                        lblStatus.el.style.borderColor = '#34d399';
+                    } else {
+                        // Sunk to bottom of tank (y = -1.95)
+                        block.position.y = -1.95 + 0.65;
+                        lblStatus.el.innerHTML = `Sunk (ρ > ρ₀)`;
+                        lblStatus.el.style.borderColor = '#f43f5e';
+                    }
+                    lblStatus.setPos(0, block.position.y + 1.05, 0);
+                    lblSub.el.innerHTML = `V_s/V = ${submergedPct}%`;
+
+                    api.info(`<b>Archimedes:</b> $\\rho = ${rho}$, $\\rho_0 = ${rho0}\\text{ kg m}^{-3}$ | ${rho <= rho0 ? `Floating: $\\frac{V_s}{V} = \\frac{\\rho}{\\rho_0} = ${submergedPct}\\%$ နစ်မြုပ်နေသည်` : `Sunk: ဝတ္ထုသိပ်သည်းဆသည် အရည်ထက်ကြီး၍ အောက်ခြေသို့ နစ်မြုပ်သွားသည်`}`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 3.6: PASCAL'S HYDRAULIC PRESS ========== */
+        function mountSim3_6() {
+            const legend = `<span><i style="color:#60a5fa">●</i> Enclosed Fluid</span><span><i style="color:#f43f5e">●</i> F_in</span><span><i style="color:#34d399">●</i> F_out</span>`;
+            init3DViewer('sim-3-6', legend, (root, camera, scene, api) => {
+                const fluidBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.2, 0.7, 1.4),
+                    new THREE.MeshPhongMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.65 })
+                );
+                fluidBase.position.set(0, -1.4, 0);
+                root.add(fluidBase);
+
+                const leftCyl = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.45, 0.45, 2.0, 24),
+                    new THREE.MeshPhongMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45 })
+                );
+                leftCyl.position.set(-1.5, -0.1, 0);
+                root.add(leftCyl);
+
+                const rightCyl = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.1, 1.1, 2.0, 24),
+                    new THREE.MeshPhongMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45 })
+                );
+                rightCyl.position.set(1.0, -0.1, 0);
+                root.add(rightCyl);
+
+                const smallPiston = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.42, 0.42, 0.25, 24),
+                    new THREE.MeshPhongMaterial({ color: 0xf43f5e })
+                );
+                smallPiston.position.set(-1.5, 0.6, 0);
+                root.add(smallPiston);
+
+                const largePiston = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.05, 1.05, 0.25, 24),
+                    new THREE.MeshPhongMaterial({ color: 0x10b981 })
+                );
+                largePiston.position.set(1.0, 0.2, 0);
+                root.add(largePiston);
+
+                const loadBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.2, 0.8, 1.0),
+                    new THREE.MeshPhongMaterial({ color: 0xf59e0b })
+                );
+                loadBox.position.set(1.0, 0.75, 0);
+                root.add(loadBox);
+
+                const lblIn = api.label('F_in', [-1.5, 1.25, 0], '#f43f5e', root);
+                const lblOut = api.label('F_out', [1.0, 1.55, 0], '#34d399', root);
+
+                const slFin = document.getElementById('sl-36-fin');
+                const slRatio = document.getElementById('sl-36-ratio');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt * 1.8;
+                    const fin = parseFloat(slFin.value);
+                    const ratio = parseFloat(slRatio.value);
+                    document.getElementById('val-36-fin').textContent = fin + ' N';
+                    document.getElementById('val-36-ratio').textContent = ratio + '×';
+
+                    const stroke = Math.sin(t) * 0.28;
+                    smallPiston.position.y = 0.55 - stroke;
+                    const outStroke = stroke / Math.sqrt(ratio);
+                    largePiston.position.y = 0.15 + outStroke;
+                    loadBox.position.y = largePiston.position.y + 0.52;
+
+                    const fout = fin * ratio;
+                    lblIn.el.innerHTML = `F_in = ${fin} N`;
+                    lblOut.el.innerHTML = `F_out = ${fout} N`;
+                    lblOut.setPos(1.0, loadBox.position.y + 0.7, 0);
+
+                    api.info(`<b>Pascal's Law:</b> $F_{\\text{out}} = \\left(\\frac{A_{\\text{out}}}{A_{\\text{in}}}\\right) F_{\\text{in}} = ${ratio} \\times ${fin}\\text{ N} = ${fout}\\text{ N}$`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS PROBLEM SOLVER ========== */
+        const SOLVER_CASES = {
+            ex31_e01: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.1 (E01): Atmospheric Force</div>
+                    <p class="text-xs text-slate-600 myanmar-text">မျက်နှာပြင်ဧရိယာ $A$ ပေါ်သို့ သက်ရောက်သော လေထုဖိအား၏ အား $F$ ကို ရှာပါ။</p>
+                    <div><label class="text-xs font-bold text-slate-700">Area $A$ (m²)</label><input id="sv-a" type="number" value="3" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Pressure $p$ (Pa)</label><input id="sv-p" type="number" value="100000" step="1000" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const A = parseFloat(document.getElementById('sv-a').value) || 0;
+                    const p = parseFloat(document.getElementById('sv-p').value) || 0;
+                    const F = p * A;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">p = F / A &nbsp;⇒&nbsp; F = p × A</div>
+                        <div class="text-sm font-mono">F = ${p.toLocaleString()} × ${A} = <span class="text-emerald-300 font-bold">${F.toExponential(2)} N</span> (${F.toLocaleString()} N)</div>
+                    `;
+                }
+            },
+            ex32_r26: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.2 (R26-2): Mountain Altitude</div>
+                    <p class="text-xs text-slate-600 myanmar-text">$120\\text{ m}$ တက်တိုင်း $10\\text{ mm Hg}$ ကျဆင်းလျှင် တောင်ထိပ်အမြင့်ကို ရှာပါ။</p>
+                    <div><label class="text-xs font-bold text-slate-700">Base Reading (cm Hg)</label><input id="sv-b1" type="number" value="76" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Top Reading (cm Hg)</label><input id="sv-b2" type="number" value="70.5" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const b1 = parseFloat(document.getElementById('sv-b1').value) || 0;
+                    const b2 = parseFloat(document.getElementById('sv-b2').value) || 0;
+                    const dpMm = (b1 - b2) * 10;
+                    const h = (dpMm / 10) * 120;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">Δp = (${b1} − ${b2}) cm Hg = ${(b1 - b2).toFixed(2)} cm Hg = ${dpMm.toFixed(1)} mm Hg</div>
+                        <div class="text-sm font-mono">Height = (${dpMm.toFixed(1)} / 10) × 120 m = <span class="text-emerald-300 font-bold">${h.toFixed(1)} m</span></div>
+                    `;
+                }
+            },
+            ex33_e04: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.3 (E04/Q05): Water Depth Pressure</div>
+                    <div><label class="text-xs font-bold text-slate-700">Depth $h$ (m)</label><input id="sv-h" type="number" value="5" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Liquid Density $\\rho$ (kg/m³)</label><input id="sv-rho" type="number" value="1000" step="25" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const h = parseFloat(document.getElementById('sv-h').value) || 0;
+                    const rho = parseFloat(document.getElementById('sv-rho').value) || 0;
+                    const pLiq = rho * 9.8 * h;
+                    const pTrue = 101000 + pLiq;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">p_liquid = ρ g h = ${rho} × 9.8 × ${h} = ${pLiq.toLocaleString()} Pa</div>
+                        <div class="text-sm font-mono">p_h = p_atm + p_liquid = 1.01×10⁵ + ${pLiq.toLocaleString()} = <span class="text-emerald-300 font-bold">${pTrue.toExponential(3)} Pa</span></div>
+                    `;
+                }
+            },
+            ex34_e07: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.4 (E07): Mercury Manometer</div>
+                    <div><label class="text-xs font-bold text-slate-700">Hg Height Difference $h$ (cm)</label><input id="sv-mh" type="number" value="5" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const hCm = parseFloat(document.getElementById('sv-mh').value) || 0;
+                    const hM = hCm / 100;
+                    const dp = 13600 * 9.8 * hM;
+                    const pGas = 101000 + dp;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">ρgh = 13600 × 9.8 × ${hM.toFixed(2)} = ${dp.toFixed(0)} Pa</div>
+                        <div class="text-sm font-mono">p_gas = p_atm + ρgh = 1.01×10⁵ + ${dp.toFixed(0)} = <span class="text-emerald-300 font-bold">${pGas.toExponential(3)} Pa</span> (${(76 + hCm).toFixed(1)} cm Hg)</div>
+                    `;
+                }
+            },
+            ex35_e08: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.5 (E08): Apparent Weight &amp; Density</div>
+                    <div><label class="text-xs font-bold text-slate-700">Weight in Air $w_i$ (N)</label><input id="sv-wi" type="number" value="300" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Apparent Weight in Water $w_f$ (N)</label><input id="sv-wf" type="number" value="200" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const wi = parseFloat(document.getElementById('sv-wi').value) || 1;
+                    const wf = parseFloat(document.getElementById('sv-wf').value) || 0;
+                    const fb = wi - wf;
+                    const rho = (wi / (fb || 1)) * 1000;
+                    const V = fb / (1000 * 10);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution (g = 10 m/s²)</div>
+                        <div class="text-sm font-mono">Upward Thrust F_b = w_i − w_f = ${wi} − ${wf} = ${fb} N</div>
+                        <div class="text-sm font-mono">ρ = (w_i / F_b) × 1000 = <span class="text-emerald-300 font-bold">${rho.toFixed(1)} kg/m³</span></div>
+                        <div class="text-sm font-mono">Volume V = F_b / (ρ₀ g) = <span class="text-emerald-300 font-bold">${V.toFixed(4)} m³</span></div>
+                    `;
+                }
+            },
+            ex35_e10: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.5 (E10): Helium Balloon Lift Volume</div>
+                    <div><label class="text-xs font-bold text-slate-700">Total Load Mass $m$ (kg)</label><input id="sv-bm" type="number" value="1000" step="50" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const m = parseFloat(document.getElementById('sv-bm').value) || 0;
+                    const V = m / (1.29 - 0.18);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution (ρ_air=1.29, ρ_He=0.18)</div>
+                        <div class="text-sm font-mono">Upward Thrust = Total Weight ⇒ ρ_air V g = (m + ρ_He V) g</div>
+                        <div class="text-sm font-mono">V = m / (ρ_air − ρ_He) = ${m} / (1.29 − 0.18) = <span class="text-emerald-300 font-bold">${V.toFixed(1)} m³</span></div>
+                    `;
+                }
+            },
+            ex36_e11: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 3.6 (E11): Hydraulic Press</div>
+                    <div><label class="text-xs font-bold text-slate-700">$A_{\\text{in}}$ (cm²)</label><input id="sv-ain" type="number" value="3" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">$A_{\\text{out}}$ (cm²)</label><input id="sv-aout" type="number" value="200" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Output Load $F_{\\text{out}}$ (N)</label><input id="sv-fout" type="number" value="15000" step="500" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const ain = parseFloat(document.getElementById('sv-ain').value) || 1;
+                    const aout = parseFloat(document.getElementById('sv-aout').value) || 1;
+                    const fout = parseFloat(document.getElementById('sv-fout').value) || 0;
+                    const fin = fout * (ain / aout);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">F_in / A_in = F_out / A_out</div>
+                        <div class="text-sm font-mono">F_in = ${fout} × (${ain} / ${aout}) = <span class="text-emerald-300 font-bold">${fin.toFixed(2)} N</span></div>
+                    `;
+                }
+            }
+        };
+
+        function runPhysicsSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-inputs').innerHTML = c.inputs;
+            calcSolver();
+            renderMath(document.getElementById('solver-inputs'));
+        }
+
+        function calcSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-output').innerHTML = c.calc();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. Standard atmospheric pressure at sea level equals how many mm Hg?", opts: ["76 mm Hg", "760 mm Hg", "100 mm Hg", "1013 mm Hg"], ans: 1, exp: "ပင်လယ်ရေမျက်နှာပြင်တွင် 1 atm = 760 mm Hg (76 cm Hg) ဖြစ်သည်။" },
+            { q: "2. If a simple mercury barometer tube is tilted by 30°, the vertical height of the mercury column:", opts: ["Increases", "Decreases", "Remains constant (76 cm)", "Falls to zero"], ans: 2, exp: "Barometer ၏ ဒေါင်လိုက်အမြင့် h သည် ပြင်ပလေထုဖိအားအပေါ်သာ မူတည်ပြီး ဖန်ပြွန်စောင်းခြင်းအပေါ် မူမတည်ပါ။" },
+            { q: "3. Why is mercury used in a barometer instead of water?", opts: ["Mercury is cheaper", "Water height would be over 10 m (10.34 m)", "Mercury does not freeze", "Water has higher density"], ans: 1, exp: "ပြဒါးသည် ရေထက် 13.6 ဆ ပိုသိပ်သည်း၍ ရေသုံးလျှင် 10.34 m ရှည်သော ပြွန်လိုအပ်မည်ဖြစ်သည်။" },
+            { q: "4. Pressure in a liquid at depth h depends on:", opts: ["Area of the base", "Shape of the container", "Depth h and liquid density ρ", "Total volume of liquid"], ans: 2, exp: "p = ρgh ဖြစ်၍ အနက် h နှင့် သိပ်သည်းဆ ρ အပေါ်သာ မူတည်သည်။" },
+            { q: "5. In a manometer, if gas pressure is LESS than atmospheric pressure, then:", opts: ["p_gas = p_atm + ρgh", "p_gas = p_atm − ρgh", "p_gas = ρgh", "Levels are equal"], ans: 1, exp: "p_gas < p_atm ဖြစ်လျှင် ဓာတ်ငွေ့ဘက်အရည်တက်ပြီး p_gas = p_atm − ρgh ဖြစ်သည်။" },
+            { q: "6. According to Archimedes' principle, upward thrust equals:", opts: ["Weight of the object", "Weight of the displaced fluid", "Volume of the container", "Atmospheric pressure"], ans: 1, exp: "အပေါ်ပင့်အား (Upward thrust) သည် ဖယ်ထုတ်ခံရသော အရည်/ဓာတ်ငွေ့၏ အလေးချိန်နှင့် တူညီသည်။" },
+            { q: "7. An iceberg (ρ = 920 kg/m³) floats in seawater (ρ₀ = 1025 kg/m³). About what % is submerged?", opts: ["10.2%", "50.0%", "89.8%", "95.0%"], ans: 2, exp: "V_s / V = ρ / ρ₀ = 920 / 1025 ≈ 0.898 = 89.8% နစ်မြုပ်နေသည်။" },
+            { q: "8. Which device works directly on Pascal's law as a force multiplier?", opts: ["Mercury barometer", "U-tube manometer", "Hydraulic press", "Spring balance"], ans: 2, exp: "Hydraulic press သည် Pascal's Law (F_in/A_in = F_out/A_out) အပေါ် အခြေခံ၍ Force multiplier အဖြစ် အလုပ်လုပ်သည်။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 3 Master Overview', title: 'Chapter 3: Pressure (ဖိအား)', subtitle: 'Dr. Vince Grade 11 Physics (Pages 34–59) — Summary, Formulas & Unit Conversions', label: 'Overview' },
+            '3.1-3.2': { badge: 'Sections 3.1 & 3.2 (Pages 34–39)', title: 'Atmospheric Pressure & Simple Mercury Barometer', subtitle: 'လေထုဖိအား၊ Torricelli Barometer နှင့် 3D Tube Tilt Lab', label: '3.1–3.2 Barometer' },
+            '3.3-3.4': { badge: 'Sections 3.3 & 3.4 (Pages 40–45)', title: 'Pressure in a Liquid & U-Tube Manometer', subtitle: 'p = ρgh, Dam Thickness, Manometer နှင့် 3D Depth Lab', label: '3.3–3.4 Liquid & Manometer' },
+            '3.5': { badge: 'Section 3.5 (Pages 45–54)', title: "Archimedes' Principle & Buoyancy", subtitle: 'Upward Thrust, Apparent Weight, Floating Equilibrium နှင့် 3D Buoyancy Lab', label: '3.5 Archimedes' },
+            '3.6': { badge: 'Section 3.6 (Pages 55–59)', title: "Pascal's Law & Hydraulic Machines", subtitle: 'Hydraulic Press, Brakes, Lift နှင့် 3D Force Multiplier Lab', label: "3.6 Pascal's Law" },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 3.1–3.6 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '3.1-3.2', '3.3-3.4', '3.5', '3.6', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter2.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 2: Rotational Dynamics
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter4.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 4: Power &amp; Efficiency သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '3.1-3.2') mountSim3_1();
+                if (id === '3.3-3.4') mountSim3_3();
+                if (id === '3.5') mountSim3_5();
+                if (id === '3.6') mountSim3_6();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
