@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 6: Vibration of Strings, Resonance and Vibration of Air Columns</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Stationary Wave, Vibrating String, Resonance Pipe & Spherical Intensity Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch6
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 6: Vibration &amp; Resonance</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 6: Strings, Resonance &amp; Air Columns</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Stationary Waves, Harmonics, Organ Pipes, Beats &amp; Wave Intensity</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 6 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 6 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Stationary Waves, Strings, Pipes &amp; Intensity ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('6.1')" id="nav-6.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">6.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Stationary Waves</div>
+                        <div class="text-xs opacity-80 mt-0.5">Superposition, Nodes/Antinodes &amp; 3D Wave Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('6.2')" id="nav-6.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">6.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Vibrating Strings</div>
+                        <div class="text-xs opacity-80 mt-0.5">$f_n = \frac{n}{2\ell}\sqrt{\frac{T}{\mu}}$, Harmonics &amp; 3D String Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('6.3')" id="nav-6.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">6.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Resonance, Organ Pipes &amp; Beats</div>
+                        <div class="text-xs opacity-80 mt-0.5">Closed/Open Pipes, $f_b = f_2 - f_1$ &amp; 3D Pipe Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('6.4')" id="nav-6.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">6.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Intensity of Waves &amp; Noise Limits</div>
+                        <div class="text-xs opacity-80 mt-0.5">$I = \frac{P}{4\pi r^2}$, dB Limits &amp; 3D Spherical Wave Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 6.1–6.4 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (pp. 106–124)</span>
+                    <span class="font-bold text-indigo-600">Ch 6 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-8 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- TEMPLATE: OVERVIEW -->
+    <template id="tpl-overview">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Chapter 6: Vibration of Strings, Resonance &amp; Air Columns</h2>
+                    <p class="text-sm text-slate-600 myanmar-text mt-1">
+                        တူရိယာများမှ အသံထွက်ပေါ်ပုံ၊ Stationary Waves (Standing Waves) ဖြစ်ပေါ်ပုံ၊ ကြိုးတုန်ခါမှု (Harmonics)၊ Resonance နှင့် Organ Pipes၊ Beats နှင့် အသံပြင်းအား (Wave Intensity) တို့ကို စုစည်းထားပါသည်။
+                    </p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Pages 106–124</span>
+            </div>
+
+            <!-- Master Formulas Table -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="p-3.5 font-semibold">Topic / Section</th>
+                            <th class="p-3.5 font-semibold">Key Formula / Relation</th>
+                            <th class="p-3.5 font-semibold">Conditions / Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.1 Stationary Waves</td>
+                            <td class="p-3.5">Node–Node = Antinode–Antinode = $\frac{\lambda}{2}$; $\quad$ Node–Antinode = $\frac{\lambda}{4}$</td>
+                            <td class="p-3.5">Two equal waves in opposite directions</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.2 Vibrating Strings</td>
+                            <td class="p-3.5">$\lambda_n = \frac{2\ell}{n}$, $\quad v = \sqrt{\frac{T}{\mu}}$, $\quad f_n = \frac{nv}{2\ell} = \frac{n}{2\ell}\sqrt{\frac{T}{\mu}}$</td>
+                            <td class="p-3.5">$n = 1, 2, 3, \dots$; $\mu = \frac{m}{\ell} = \rho A$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.3 Resonance Tube</td>
+                            <td class="p-3.5">$\ell_1 + c = \frac{\lambda}{4}$, $\quad \ell_2 + c = \frac{3\lambda}{4}$, $\quad \lambda = 2(\ell_2 - \ell_1)$, $\quad v = f\lambda$</td>
+                            <td class="p-3.5">$c$ = end correction</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.3 Closed Organ Pipe</td>
+                            <td class="p-3.5">$\lambda_n = \frac{4\ell}{n}$, $\quad f_n = \frac{nv}{4\ell}$</td>
+                            <td class="p-3.5"><b>Odd harmonics only:</b> $n = 1, 3, 5, \dots$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.3 Open Organ Pipe</td>
+                            <td class="p-3.5">$\lambda_n = \frac{2\ell}{n}$, $\quad f_n = \frac{nv}{2\ell}$</td>
+                            <td class="p-3.5"><b>All harmonics:</b> $n = 1, 2, 3, \dots$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.3 Beats</td>
+                            <td class="p-3.5">$f_b = |f_2 - f_1|$</td>
+                            <td class="p-3.5">Periodic loudness fluctuation</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">6.4 Wave Intensity</td>
+                            <td class="p-3.5">$I = \frac{P}{A} = \frac{P}{4\pi r^2} \implies I \propto \frac{1}{r^2}$ and $I \propto A^2$</td>
+                            <td class="p-3.5">SI Unit: $\text{W m}^{-2}$; Sound level: $\text{dB}$</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Progressive vs Stationary Comparison -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1.5">
+                    <div class="text-xs font-bold text-sky-800 uppercase">Progressive Waves (ရွေ့လျားလှိုင်း)</div>
+                    <p class="text-xs text-slate-700 myanmar-text">ဖြစ်ပေါ်ရာနေရာမှ ပြင်ပသို့ ပျံ့နှံ့ထွက်ခွာသွားပြီး စွမ်းအင် (Energy) ကို ကြားခံနယ်မှတစ်ဆင့် သယ်ဆောင်သွားသည်။ (ဥပမာ- လေထုအတွင်း စကားပြောအသံလှိုင်း၊ ရေမျက်နှာပြင်လှိုင်း)</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                    <div class="text-xs font-bold text-indigo-800 uppercase">Stationary / Standing Waves (တည်ငြိမ်လှိုင်း)</div>
+                    <p class="text-xs text-slate-700 myanmar-text">ဖြစ်ပေါ်ရာနေရာအတွင်း၌သာ ရှိနေပြီး ပြင်ပသို့ မပျံ့နှံ့ပါ။ Nodes နှင့် Antinodes များ တစ်လှည့်စီ ဖြစ်ပေါ်သည်။ (ဥပမာ- Violin ကြိုး၊ Flute ပလွေအတွင်းရှိ လှိုင်း)</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 6.1 STATIONARY WAVES -->
+    <template id="tpl-6.1">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">6.1 Stationary Waves (တည်ငြိမ်လှိုင်းများ — Pages 106–109)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    အမျိုးအစားတူ၊ Amplitude တူ၊ Velocity တူညီသော လှိုင်းနှစ်ခု ဆန့်ကျင်ဘက်ဦးတည်ရာအတိုင်း ရွေ့လျားကာ ထပ်တူကျပေါင်းစည်း (superposition) ရာမှ <b>Stationary Wave</b> ဖြစ်ပေါ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                    <div class="font-bold text-emerald-900">Constructive Interference &amp; Antinodes (A)</div>
+                    <p class="text-slate-700 myanmar-text">လှိုင်းနှစ်ခု ထပ်ပေါင်း၍ Amplitude ပိုကြီးလာခြင်း (In phase ဖြစ်ခြင်း)။ အကြီးဆုံး Amplitude ဖြင့် တုန်ခါသော အမှတ်များကို <b>Antinodes (A)</b> ဟုခေါ်သည်။</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
+                    <div class="font-bold text-rose-900">Destructive Interference &amp; Nodes (N)</div>
+                    <p class="text-slate-700 myanmar-text">လှိုင်းနှစ်ခု ဆန့်ကျင်ဘက်ထပ်ပေါင်း၍ Amplitude သေးငယ် (သို့) သုည (Completely destructive) ဖြစ်ခြင်း။ လုံးဝမရွေ့လျားဘဲ ငြိမ်နေသော အမှတ်များကို <b>Nodes (N)</b> ဟုခေါ်သည်။</p>
+                </div>
+            </div>
+
+            <div class="formula-card rounded-2xl p-5 text-white grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Successive Nodes / Antinodes</div>
+                    <div class="text-base font-bold mt-1">$$d_{N-N} = d_{A-A} = \frac{\lambda}{2}$$</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Node to Nearest Antinode</div>
+                    <div class="text-base font-bold mt-1">$$d_{N-A} = \frac{\lambda}{4}$$</div>
+                </div>
+            </div>
+
+            <!-- SVG Fig 6.3 Nodes & Antinodes -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Fig 6.3: Nodes (N) and Antinodes (A) in a Stationary Wave</div>
+                <svg viewBox="0 0 640 160" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="160" rx="14" fill="#ffffff"/>
+                    <line x1="40" y1="80" x2="600" y2="80" stroke="#94a3b8" stroke-dasharray="4 4"/>
+                    <!-- Upper and lower standing wave envelopes -->
+                    <path d="M 40 80 Q 110 20 180 80 T 320 80 T 460 80 T 600 80" fill="none" stroke="#4f46e5" stroke-width="3"/>
+                    <path d="M 40 80 Q 110 140 180 80 T 320 80 T 460 80 T 600 80" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3"/>
+                    <!-- Nodes -->
+                    <circle cx="40" cy="80" r="5" fill="#e11d48"/><text x="35" y="102" font-size="11" font-weight="700" fill="#e11d48">N</text>
+                    <circle cx="180" cy="80" r="5" fill="#e11d48"/><text x="175" y="102" font-size="11" font-weight="700" fill="#e11d48">N</text>
+                    <circle cx="320" cy="80" r="5" fill="#e11d48"/><text x="315" y="102" font-size="11" font-weight="700" fill="#e11d48">N</text>
+                    <circle cx="460" cy="80" r="5" fill="#e11d48"/><text x="455" y="102" font-size="11" font-weight="700" fill="#e11d48">N</text>
+                    <circle cx="600" cy="80" r="5" fill="#e11d48"/><text x="595" y="102" font-size="11" font-weight="700" fill="#e11d48">N</text>
+                    <!-- Antinodes -->
+                    <text x="105" y="34" font-size="11" font-weight="700" fill="#059669">A</text>
+                    <text x="245" y="34" font-size="11" font-weight="700" fill="#059669">A</text>
+                    <text x="385" y="34" font-size="11" font-weight="700" fill="#059669">A</text>
+                    <text x="525" y="34" font-size="11" font-weight="700" fill="#059669">A</text>
+                    <!-- Spacing arrows -->
+                    <line x1="40" y1="145" x2="180" y2="145" stroke="#334155" stroke-width="1.5"/>
+                    <text x="98" y="140" font-size="10.5" font-weight="700" fill="#334155">λ / 2</text>
+                    <line x1="180" y1="145" x2="250" y2="145" stroke="#059669" stroke-width="1.5"/>
+                    <text x="203" y="140" font-size="10.5" font-weight="700" fill="#059669">λ / 4</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 6.1 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 6.1: Superposition &amp; Stationary Wave</h3>
+                    <span class="text-xs text-slate-500">Incident Wave (Blue) + Reflected Wave (Amber) $\to$ Standing Wave (Emerald)</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>Loops / Harmonic Number $n$</span><span id="val-61-n" class="text-indigo-600">n = 3</span>
+                    </label>
+                    <input id="sl-61-n" type="range" min="1" max="5" step="1" value="3" class="w-full accent-indigo-600 mt-1">
+                </div>
+                <div id="sim-6-1" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 6.2 VIBRATING STRINGS -->
+    <template id="tpl-6.2">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">6.2 Vibrating Strings (ကြိုးတုန်ခါမှုနှင့် Harmonics — Pages 109–114)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    အစွန်းနှစ်ဖက်ကို တင်းကျပ်စွာ ချည်နှောင်ထားသော အရှည် $\ell$ ရှိသည့် ကြိုး (ဥပမာ- Violin, Piano) ကို တီးခတ်လိုက်သောအခါ အစွန်းနှစ်ဖက်တွင် Nodes များရှိသည့် <b>Harmonics</b> ခေါ် တည်ငြိမ်လှိုင်းများ ဖြစ်ပေါ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Wavelength &amp; Wave Speed</div>
+                    <div class="text-sm font-semibold">$$\lambda_n = \frac{2\ell}{n}, \qquad v = \sqrt{\frac{T}{\mu}}$$</div>
+                    <div class="text-xs text-indigo-200">$\mu = \frac{m}{\ell} = \rho A$ (mass per unit length, $\text{kg m}^{-1}$)</div>
+                </div>
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Harmonic Frequencies ($n = 1, 2, 3, \dots$)</div>
+                    <div class="text-sm font-semibold">$$f_n = \frac{n v}{2\ell} = \frac{n}{2\ell}\sqrt{\frac{T}{\mu}} = n f_1$$</div>
+                    <div class="text-xs text-emerald-200">$n=1$: Fundamental (1st Harmonic), $n=2$: 1st Overtone</div>
+                </div>
+            </div>
+
+            <!-- SVG Fig 6.4 Harmonics -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Fig 6.4: First Three Harmonics of a Vibrating String</div>
+                <svg viewBox="0 0 640 190" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="14" fill="#ffffff"/>
+                    <!-- n=1 -->
+                    <text x="20" y="38" font-size="11.5" font-weight="700" fill="#1e293b">n = 1 (Fundamental):</text>
+                    <path d="M 180 35 Q 340 5 500 35" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+                    <path d="M 180 35 Q 340 65 500 35" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <text x="520" y="39" font-size="11" font-weight="700" fill="#4f46e5">λ₁ = 2ℓ, f₁</text>
+                    <!-- n=2 -->
+                    <text x="20" y="95" font-size="11.5" font-weight="700" fill="#1e293b">n = 2 (1st Overtone):</text>
+                    <path d="M 180 92 Q 260 65 340 92 T 500 92" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                    <path d="M 180 92 Q 260 119 340 92 T 500 92" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <text x="520" y="96" font-size="11" font-weight="700" fill="#0284c7">λ₂ = ℓ, f₂ = 2f₁</text>
+                    <!-- n=3 -->
+                    <text x="20" y="152" font-size="11.5" font-weight="700" fill="#1e293b">n = 3 (2nd Overtone):</text>
+                    <path d="M 180 148 Q 233 122 286 148 T 393 148 T 500 148" fill="none" stroke="#059669" stroke-width="2.5"/>
+                    <path d="M 180 148 Q 233 174 286 148 T 393 148 T 500 148" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <text x="520" y="152" font-size="11" font-weight="700" fill="#059669">λ₃ = 2ℓ/3, f₃ = 3f₁</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 6.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 6.2: Vibrating String Harmonics &amp; Tension</h3>
+                    <span class="text-xs text-slate-500">Harmonic $n$ နှင့် Tension $T$ ပြောင်း၍ $v$ နှင့် $f_n$ ကို ကြည့်ပါ ($\ell = 1\text{ m}, \mu = 0.001\text{ kg/m}$)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Harmonic Number $n$</span><span id="val-62-n" class="text-indigo-600">n = 2</span>
+                        </label>
+                        <input id="sl-62-n" type="range" min="1" max="4" step="1" value="2" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>String Tension $T$</span><span id="val-62-t" class="text-amber-600">40 N</span>
+                        </label>
+                        <input id="sl-62-t" type="range" min="10" max="160" step="10" value="40" class="w-full accent-amber-600 mt-1">
+                    </div>
+                </div>
+                <div id="sim-6-2" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 6.3 RESONANCE, ORGAN PIPES & BEATS -->
+    <template id="tpl-6.3">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">6.3 Resonance Column, Organ Pipes &amp; Beats (Pages 114–121)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    ပြင်ပမှမောင်းနှင်သောကြိမ်နှုန်း (Driving frequency) သည် စနစ်၏ သဘာဝကြိမ်နှုန်း ($f_0$, Natural frequency) နှင့် တူညီသောအခါ Amplitude အမြင့်ဆုံးဖြစ်လာခြင်းကို <b>Resonance</b> ဟုခေါ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-sky-300 font-bold">Closed Organ Pipe (Clarinet)</div>
+                    <div class="text-sm font-semibold">$$f_n = \frac{nv}{4\ell} \quad (n = 1, 3, 5, \dots)$$</div>
+                    <p class="text-xs text-slate-200 myanmar-text">တစ်ဖက်ပိတ်၊ တစ်ဖက်ပွင့် — <b>Odd harmonics</b> သာ ထွက်သည်။ (ပိတ်ထားသောအစွန်း၌ Node၊ ပွင့်သောအစွန်း၌ Antinode)</p>
+                </div>
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Open Organ Pipe (Flute)</div>
+                    <div class="text-sm font-semibold">$$f_n = \frac{nv}{2\ell} \quad (n = 1, 2, 3, \dots)$$</div>
+                    <p class="text-xs text-slate-200 myanmar-text">နှစ်ဖက်လုံးပွင့် — <b>All harmonics</b> (Odd &amp; Even) ထွက်သည်။ (နှစ်ဖက်စလုံး၌ Antinodes)</p>
+                </div>
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">Resonance Tube &amp; Beats</div>
+                    <div class="text-sm font-semibold">$$\lambda = 2(\ell_2 - \ell_1), \quad v = f\lambda$$</div>
+                    <div class="text-sm font-semibold">$$f_b = |f_2 - f_1|$$</div>
+                    <p class="text-xs text-slate-200 myanmar-text">ကြိမ်နှုန်းအနည်းငယ်ကွာသော အသံနှစ်ခုပေါင်းစပ်၍ အသံအတိုးအကျယ် ဖြစ်ခြင်း (Beats)။</p>
+                </div>
+            </div>
+
+            <!-- SVG Closed vs Open Organ Pipe -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Fig 6.8 &amp; 6.9: Closed vs Open Organ Pipe Fundamental Modes</div>
+                <svg viewBox="0 0 640 165" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="165" rx="14" fill="#ffffff"/>
+                    <!-- Closed Pipe -->
+                    <text x="30" y="28" font-size="12" font-weight="700" fill="#0369a1">Closed Pipe (1st Harmonic: ℓ = λ/4)</text>
+                    <rect x="40" y="45" width="220" height="50" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+                    <line x1="260" y1="45" x2="260" y2="95" stroke="#ffffff" stroke-width="4"/>
+                    <path d="M 40 70 Q 150 52 260 48" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                    <path d="M 40 70 Q 150 88 260 92" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                    <text x="45" y="114" font-size="11" font-weight="700" fill="#e11d48">Node (Closed)</text>
+                    <text x="200" y="114" font-size="11" font-weight="700" fill="#059669">Antinode (Open)</text>
+                    <!-- Open Pipe -->
+                    <text x="350" y="28" font-size="12" font-weight="700" fill="#047857">Open Pipe (1st Harmonic: ℓ = λ/2)</text>
+                    <line x1="360" y1="45" x2="580" y2="45" stroke="#334155" stroke-width="2"/>
+                    <line x1="360" y1="95" x2="580" y2="95" stroke="#334155" stroke-width="2"/>
+                    <path d="M 360 48 Q 470 70 580 48" fill="none" stroke="#059669" stroke-width="2.5"/>
+                    <path d="M 360 92 Q 470 70 580 92" fill="none" stroke="#059669" stroke-width="2.5"/>
+                    <text x="355" y="114" font-size="11" font-weight="700" fill="#059669">Antinode</text>
+                    <text x="455" y="114" font-size="11" font-weight="700" fill="#e11d48">Node</text>
+                    <text x="535" y="114" font-size="11" font-weight="700" fill="#059669">Antinode</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 6.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 6.3: Organ Pipe &amp; Air Column Resonance</h3>
+                    <span class="text-xs text-slate-500">Closed / Open Pipe နှင့် Pipe Length $\ell$ ကို ပြောင်း၍ Fundamental Frequency ကို ကြည့်ပါ</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 block">Pipe Type</label>
+                        <select id="sl-63-type" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-white">
+                            <option value="closed">Closed Organ Pipe (Odd Harmonics)</option>
+                            <option value="open">Open Organ Pipe (All Harmonics)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Pipe Length $\ell$</span><span id="val-63-l" class="text-indigo-600">0.50 m</span>
+                        </label>
+                        <input id="sl-63-l" type="range" min="0.25" max="1.00" step="0.05" value="0.50" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                </div>
+                <div id="sim-6-3" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 6.4 INTENSITY OF WAVES -->
+    <template id="tpl-6.4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">6.4 Intensity of Waves &amp; Noise Exposure Limits (Pages 122–124)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    <b>Intensity of a wave ($I$):</b> လှိုင်းသွားရာလမ်းကြောင်းနှင့် ထောင့်မှန်ကျသော ယူနစ်ဧရိယာ ($1\text{ m}^2$) ကို တစ်စက္ကန့်အတွင်း ဖြတ်သန်းသွားသော စွမ်းအင် (သို့) ပါဝါ ($P/A$) ဖြစ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Wave Intensity &amp; Inverse Square Law</div>
+                    <div class="text-sm font-semibold">$$I = \frac{P}{A} = \frac{P}{4\pi r^2} \quad (\text{W m}^{-2})$$</div>
+                    <div class="text-sm font-semibold">$$I \propto \frac{1}{r^2} \implies I_1 r_1^2 = I_2 r_2^2, \qquad I \propto A^2$$</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2 text-xs sm:text-sm">
+                    <h3 class="font-bold text-rose-900">🔊 Decibel (dB) &amp; Ear Safety</h3>
+                    <ul class="space-y-1 text-slate-700 myanmar-text">
+                        <li>• Loudness of sound ကို <b>Decibel meter</b> ဖြင့် တိုင်းပြီး ယူနစ်မှာ <b>decibel (dB)</b> ဖြစ်သည်။</li>
+                        <li>• <b>Threshold of pain:</b> $120\text{ dB}$ (နားနာကျင်မှုစတင်သည့်အဆင့်)</li>
+                        <li>• <b>Eardrum rupture:</b> $140\text{–}150\text{ dB}$ သည် နားစည်ကွဲစေပြီး အမြဲတမ်းနားလေးစေနိုင်သည်။</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Table 6.1 -->
+            <div class="space-y-2">
+                <h3 class="text-sm font-bold text-slate-900">📋 Table 6.1: Permissible Noise Exposure Limits (Page 123)</h3>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5">Sound Level (dB)</th>
+                                <th class="p-2.5">Max Duration / Day (h)</th>
+                                <th class="p-2.5">Sound Level (dB)</th>
+                                <th class="p-2.5">Max Duration / Day (h)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr><td class="p-2 font-semibold">90 dB</td><td class="p-2">8 h</td><td class="p-2 font-semibold">102 dB</td><td class="p-2">1.5 h</td></tr>
+                            <tr><td class="p-2 font-semibold">92 dB</td><td class="p-2">6 h</td><td class="p-2 font-semibold">105 dB</td><td class="p-2">1 h</td></tr>
+                            <tr><td class="p-2 font-semibold">95 dB</td><td class="p-2">4 h</td><td class="p-2 font-semibold">110 dB</td><td class="p-2">0.5 h</td></tr>
+                            <tr><td class="p-2 font-semibold">97 dB</td><td class="p-2">3 h</td><td class="p-2 font-semibold text-rose-700">115 dB</td><td class="p-2 font-bold text-rose-700">0.25 h (or less)</td></tr>
+                            <tr><td class="p-2 font-semibold">100 dB</td><td class="p-2">2 h</td><td class="p-2">—</td><td class="p-2">—</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3D Lab 6.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 6.4: Spherical Wavefronts &amp; Inverse Square Law</h3>
+                    <span class="text-xs text-slate-500">အကွာအဝေး $r$ တိုးလာလျှင် Intensity $I = \frac{P}{4\pi r^2}$ ကျဆင်းပုံကို ကြည့်ပါ ($P = 25\text{ W}$)</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>Distance from Source $r$</span><span id="val-64-r" class="text-indigo-600">2.0 m</span>
+                    </label>
+                    <input id="sl-64-r" type="range" min="1.0" max="6.0" step="0.5" value="2.0" class="w-full accent-indigo-600 mt-1">
+                </div>
+                <div id="sim-6-4" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: WORKED EXAMPLES, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Solver -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">🧮 Chapter 6 Interactive Physics Solver (Exercise 6.1–6.4)</h2>
+                <p class="text-xs text-slate-500 myanmar-text mt-1">ပုစ္ဆာအမျိုးအစားကို ရွေးချယ်ပြီး တန်ဖိုးများပြောင်းလဲ၍ Step-by-Step တွက်နည်းကို စစ်ဆေးပါ။</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <div class="space-y-3">
+                    <label class="text-xs font-bold text-slate-700 block">Select Exercise / Topic</label>
+                    <select id="solver-case" onchange="runPhysicsSolver()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+                        <option value="ex61_node">Ex 6.1 (E01): Node Spacing &amp; Wavelength</option>
+                        <option value="ex62_harm">Ex 6.2 (E02/E03): String Harmonics fn = nv/(2ℓ)</option>
+                        <option value="ex62_tens">Ex 6.2 (Q04): Fundamental from T &amp; μ</option>
+                        <option value="ex63_pipe">Ex 6.3 (R76/E06/Q06): Closed &amp; Open Pipe</option>
+                        <option value="ex63_res">Ex 6.3 (E07): Resonance Tube Speed of Sound</option>
+                        <option value="ex63_beat">Ex 6.3 (E05/Q07): Beat Frequency fb = |f2 - f1|</option>
+                        <option value="ex64_int">Ex 6.4 (E08/R78): Sound Intensity I = P/(4πr²)</option>
+                    </select>
+                    <div id="solver-inputs" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
+                </div>
+                <div id="solver-output" class="md:col-span-2 rounded-2xl bg-slate-900 text-white p-5 space-y-2 min-h-[180px]"></div>
+            </div>
+        </div>
+
+        <!-- Exam Q&A Accordion -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">📖 Exam Concept Q&amp;A (Review Questions R69–R78)</h2>
+            <div class="space-y-2.5 text-sm">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>1. Ex 6.1 (R69): Stationary wave တွင် Nodes နှင့် Antinodes မည်သို့ ဖြစ်ပေါ်သနည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        လှိုင်းနှစ်ခု totally constructive interference ဖြစ်သောနေရာ၌ <b>Antinode</b> ဖြစ်ပေါ်ပြီး၊ totally destructive interference ဖြစ်သောနေရာ၌ <b>Node</b> ဖြစ်ပေါ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>2. Ex 6.2 (R72): ကြိုးတစ်ချောင်းရှိ Stationary wave အလျင်သည် Tension နှင့် $\mu$ ပေါ် မည်သို့ မူတည်သနည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        $v = \sqrt{\frac{T}{\mu}}$ အရ Wave velocity သည် Tension $T$ ၏ square root နှင့် တိုက်ရိုက်အချိုးကျပြီး ($\propto \sqrt{T}$), mass per unit length $\mu$ ၏ square root နှင့် ပြောင်းပြန်အချိုးကျသည် ($\propto 1/\sqrt{\mu}$).
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>3. Ex 6.3 (Q08): 440 Hz တယောနှင့် အခြားတယောတစ်လက် တီးရာ 2 Hz beats ကြားရလျှင် ဖြစ်နိုင်သောကြိမ်နှုန်းများကား အဘယ်နည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        $f_b = |f_{\text{other}} - 440| = 2\text{ Hz}$ ဖြစ်သဖြင့် ဖြစ်နိုင်သော ကြိမ်နှုန်း ၂ ခုရှိသည် — $440 + 2 = \mathbf{442\text{ Hz}}$ သို့မဟုတ် $440 - 2 = \mathbf{438\text{ Hz}}$ ဖြစ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>4. Ex 6.4 (R78): Point source မှ အကွာအဝေး ၃ ဆ တိုးသွားလျှင် Sound Intensity မည်မျှ လျော့နည်းသွားမည်နည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        $I \propto \frac{1}{r^2}$ (Inverse Square Law) အရ အကွာအဝေး $3$ ဆ တိုးလျှင် $I_2 = I_1 / 3^2 = \mathbf{\frac{1}{9} I_1}$ သို့ လျော့နည်းသွားမည်။
+                    </p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Self-Check Quiz -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">🎯 Chapter 6 Self-Check Quiz (8 Questions)</h2>
+                    <p class="text-xs text-slate-500 myanmar-text">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ။</p>
+                </div>
+                <span id="quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Score: 0 / 8</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </div>
+    </template>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        let currentArticleId = 'overview';
+        let activeScenes = [];
+
+        function goPage(url) {
+            window.location.href = url;
+        }
+
+        function clearActiveScenes() {
+            activeScenes.forEach(r => {
+                cancelAnimationFrame(r.animId);
+                r.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function init3DViewer(containerId, legendHtml, buildSceneCallback) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return null;
+
+            container.querySelectorAll('canvas, .v3d-ui').forEach(n => n.remove());
+            activeScenes = activeScenes.filter(r => {
+                if (r.cid === containerId) {
+                    cancelAnimationFrame(r.animId);
+                    r.renderer.dispose();
+                    return false;
+                }
+                return true;
+            });
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 390;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 2.2, 7.6);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-legend" style="position:absolute;top:8px;left:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;font-weight:700;color:#e2e8f0;background:rgba(15,23,42,.74);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.15);">
+                    ${legendHtml}
+                </div>
+                <button type="button" class="v3d-btn">🏷️ ရှင်းလင်းချက်: ON</button>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in" title="ချဲ့ရန်">+</button>
+                    <button type="button" data-z="out" title="ချုံ့ရန်">−</button>
+                    <button type="button" data-z="reset" title="မူလအတိုင်း">⟲</button>
+                </div>
+                <div class="v3d-labels"></div>
+                <div class="v3d-hint">👆 ဆွဲ၍လှည့်ပါ · + − ဖြင့် ချုံ့ချဲ့ပါ</div>
+                <div class="v3d-info"></div>
+            `;
+            container.appendChild(ui);
+
+            const labelBox = ui.querySelector('.v3d-labels');
+            const infoBox = ui.querySelector('.v3d-info');
+            const labels = [];
+
+            const api = {
+                label(text, pos, color = '#818cf8', obj = null) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color;
+                    el.innerHTML = text;
+                    labelBox.appendChild(el);
+                    const item = {
+                        el, obj,
+                        pos: pos.clone ? pos.clone() : new THREE.Vector3(...pos),
+                        setPos(x, y, z) { this.pos.set(x, y, z); },
+                        setVisible(v) { this.el.style.display = v ? '' : 'none'; }
+                    };
+                    labels.push(item);
+                    return item;
+                },
+                info(html) { infoBox.innerHTML = html; }
+            };
+
+            const btn = ui.querySelector('.v3d-btn');
+            btn.addEventListener('click', () => {
+                const isHidden = labelBox.style.display === 'none';
+                labelBox.style.display = isHidden ? '' : 'none';
+                infoBox.style.display = isHidden ? '' : 'none';
+                btn.textContent = '🏷️ ရှင်းလင်းချက်: ' + (isHidden ? 'ON' : 'OFF');
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(6, 10, 7);
+            scene.add(dirLight1);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const customUpdate = buildSceneCallback(rootGroup, camera, scene, api);
+            camera.lookAt(0, 0, 0);
+            const camPos0 = camera.position.clone();
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        /* ========== 3D LAB 6.1: STATIONARY WAVE SUPERPOSITION ========== */
+        function mountSim6_1() {
+            const legend = `<span><i style="color:#34d399">●</i> Standing Wave</span><span><i style="color:#f43f5e">●</i> Nodes (N)</span>`;
+            init3DViewer('sim-6-1', legend, (root, camera, scene, api) => {
+                const segs = 60;
+                const beads = [];
+                for (let i = 0; i <= segs; i++) {
+                    const b = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.08, 12, 12),
+                        new THREE.MeshPhongMaterial({ color: 0x34d399 })
+                    );
+                    b.position.x = -3.0 + (i / segs) * 6.0;
+                    root.add(b);
+                    beads.push(b);
+                }
+                const postL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 0.2), new THREE.MeshPhongMaterial({ color: 0x64748b }));
+                postL.position.set(-3.08, 0, 0);
+                root.add(postL);
+                const postR = postL.clone();
+                postR.position.x = 3.08;
+                root.add(postR);
+
+                const lblInfo = api.label('Nodes & Antinodes', [0, 1.5, 0], '#34d399', root);
+                const slN = document.getElementById('sl-61-n');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const n = parseInt(slN.value, 10);
+                    document.getElementById('val-61-n').textContent = 'n = ' + n;
+
+                    beads.forEach((b, i) => {
+                        const frac = i / segs;
+                        const env = Math.sin(n * Math.PI * frac);
+                        b.position.y = env * Math.cos(t * 4.5) * 1.1;
+                        b.material.color.setHex(Math.abs(env) < 0.12 ? 0xf43f5e : 0x34d399);
+                    });
+
+                    lblInfo.el.innerHTML = `${n} Antinodes | ${n + 1} Nodes`;
+                    api.info(`<b>Stationary Wave:</b> $n = ${n}$ loops → <b>Nodes:</b> ${n + 1}, <b>Antinodes:</b> ${n} | Node–Node = $\\lambda/2$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 6.2: VIBRATING STRING HARMONICS ========== */
+        function mountSim6_2() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Vibrating String</span><span><i style="color:#f59e0b">●</i> Tension Weight</span>`;
+            init3DViewer('sim-6-2', legend, (root, camera, scene, api) => {
+                const segs = 64;
+                const beads = [];
+                for (let i = 0; i <= segs; i++) {
+                    const b = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.075, 10, 10),
+                        new THREE.MeshPhongMaterial({ color: 0x38bdf8 })
+                    );
+                    b.position.x = -2.8 + (i / segs) * 5.6;
+                    root.add(b);
+                    beads.push(b);
+                }
+
+                const pulley = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.15, 20), new THREE.MeshPhongMaterial({ color: 0x94a3b8 }));
+                pulley.rotation.x = Math.PI / 2;
+                pulley.position.set(2.9, -0.1, 0);
+                root.add(pulley);
+
+                const weight = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.55), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                weight.position.set(3.15, -1.2, 0);
+                root.add(weight);
+
+                const lblFreq = api.label('fn', [0, 1.4, 0], '#38bdf8', root);
+                const slN = document.getElementById('sl-62-n');
+                const slT = document.getElementById('sl-62-t');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const n = parseInt(slN.value, 10);
+                    const T = parseFloat(slT.value);
+                    document.getElementById('val-62-n').textContent = 'n = ' + n;
+                    document.getElementById('val-62-t').textContent = T + ' N';
+
+                    const mu = 0.001;
+                    const v = Math.sqrt(T / mu);
+                    const fn = (n * v) / 2.0;
+
+                    beads.forEach((b, i) => {
+                        const frac = i / segs;
+                        b.position.y = Math.sin(n * Math.PI * frac) * Math.cos(t * 4 * (1 + T / 100)) * 0.9;
+                    });
+                    weight.scale.setScalar(0.7 + T / 250);
+
+                    lblFreq.el.innerHTML = `f_${n} = ${fn.toFixed(1)} Hz`;
+                    api.info(`<b>String Harmonics ($\\ell=1\\text{ m}, \\mu=0.001\\text{ kg/m}$):</b> $v = \\sqrt{T/\\mu} = ${v.toFixed(1)}\\text{ m/s}$ | $f_${n} = ${fn.toFixed(1)}\\text{ Hz}$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 6.3: ORGAN PIPE RESONANCE ========== */
+        function mountSim6_3() {
+            const legend = `<span><i style="color:#94a3b8">●</i> Organ Pipe</span><span><i style="color:#34d399">●</i> Air Column Wave</span>`;
+            init3DViewer('sim-6-3', legend, (root, camera, scene, api) => {
+                const pipe = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.55, 0.55, 4.8, 24, 1, true),
+                    new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+                );
+                pipe.rotation.z = Math.PI / 2;
+                root.add(pipe);
+
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 24), new THREE.MeshPhongMaterial({ color: 0xe11d48 }));
+                cap.rotation.z = Math.PI / 2;
+                cap.position.x = -2.4;
+                root.add(cap);
+
+                const air = [];
+                for (let i = 0; i <= 30; i++) {
+                    const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshPhongMaterial({ color: 0x34d399 }));
+                    s.position.x = -2.3 + (i / 30) * 4.6;
+                    root.add(s);
+                    air.push(s);
+                }
+
+                const lblPipe = api.label('f1', [0, 1.35, 0], '#34d399', root);
+                const selType = document.getElementById('sl-63-type');
+                const slL = document.getElementById('sl-63-l');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const type = selType.value;
+                    const L = parseFloat(slL.value);
+                    document.getElementById('val-63-l').textContent = L.toFixed(2) + ' m';
+
+                    cap.visible = (type === 'closed');
+                    pipe.scale.y = L * 1.1;
+                    cap.position.x = -2.4 * L * 1.1;
+
+                    const v = 340;
+                    const f1 = type === 'closed' ? v / (4 * L) : v / (2 * L);
+
+                    air.forEach((s, i) => {
+                        const frac = i / 30;
+                        s.position.x = (-2.3 + frac * 4.6) * L * 1.1;
+                        const amp = type === 'closed' ? Math.sin((Math.PI / 2) * frac) : Math.cos(Math.PI * frac);
+                        s.position.y = amp * Math.cos(t * 5) * 0.38;
+                    });
+
+                    lblPipe.el.innerHTML = `${type === 'closed' ? 'Closed' : 'Open'} Pipe: f₁ = ${f1.toFixed(1)} Hz`;
+                    api.info(`<b>Organ Pipe ($v = 340\\text{ m/s}$):</b> ${type === 'closed' ? '$f_1 = \\frac{v}{4\\ell}$ (Odd harmonics: $f_1, 3f_1, 5f_1$)' : '$f_1 = \\frac{v}{2\\ell}$ (All harmonics: $f_1, 2f_1, 3f_1$)'} $\\implies f_1 = ${f1.toFixed(1)}\\text{ Hz}$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 6.4: SPHERICAL INTENSITY ========== */
+        function mountSim6_4() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Sound Source (25 W)</span><span><i style="color:#38bdf8">●</i> Wavefront Sphere</span><span><i style="color:#34d399">●</i> Listener</span>`;
+            init3DViewer('sim-6-4', legend, (root, camera, scene, api) => {
+                const src = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0xb45309 }));
+                root.add(src);
+
+                const waveSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(1, 24, 24),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.35 })
+                );
+                root.add(waveSphere);
+
+                const listener = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 0.35), new THREE.MeshPhongMaterial({ color: 0x34d399 }));
+                root.add(listener);
+
+                const lblInt = api.label('I', [0, 1.65, 0], '#34d399', root);
+                const slR = document.getElementById('sl-64-r');
+
+                return () => {
+                    const r = parseFloat(slR.value);
+                    document.getElementById('val-64-r').textContent = r.toFixed(1) + ' m';
+
+                    const visR = r * 0.45;
+                    waveSphere.scale.setScalar(visR);
+                    listener.position.set(visR, 0, 0);
+
+                    const P = 25;
+                    const I = P / (4 * Math.PI * r * r);
+                    lblInt.el.innerHTML = `r = ${r.toFixed(1)} m → I = ${I.toFixed(3)} W/m²`;
+                    api.info(`<b>Inverse Square Law ($P = 25\\text{ W}$):</b> $I = \\frac{P}{4\\pi r^2} = \\frac{25}{4\\pi (${r.toFixed(1)})^2} = ${I.toFixed(3)}\\text{ W m}^{-2}$`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS SOLVER ========== */
+        const SOLVER_CASES = {
+            ex61_node: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.1 (E01): Node Spacing</div>
+                    <div><label class="text-xs font-bold text-slate-700">Distance between 2 consecutive nodes (m)</label><input id="sv-nn" type="number" value="0.5" step="0.1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const d = parseFloat(document.getElementById('sv-nn').value) || 0;
+                    const lam = 2 * d;
+                    const dNA = lam / 4;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">λ / 2 = ${d} m → λ = <span class="text-emerald-300 font-bold">${lam.toFixed(2)} m</span></div>
+                        <div class="text-sm font-mono">Antinode–Antinode = λ / 2 = <span class="text-emerald-300 font-bold">${d.toFixed(2)} m</span></div>
+                        <div class="text-sm font-mono">Node–Antinode = λ / 4 = <span class="text-emerald-300 font-bold">${dNA.toFixed(2)} m</span></div>
+                    `;
+                }
+            },
+            ex62_harm: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.2 (E02/E03): String Harmonics</div>
+                    <div><label class="text-xs font-bold text-slate-700">Length ℓ (m)</label><input id="sv-hl" type="number" value="1.98" step="0.1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Wave Velocity v (m/s)</label><input id="sv-hv" type="number" value="130" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Harmonic n</label><input id="sv-hn" type="number" value="1" min="1" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const l = parseFloat(document.getElementById('sv-hl').value) || 1;
+                    const v = parseFloat(document.getElementById('sv-hv').value) || 0;
+                    const n = parseInt(document.getElementById('sv-hn').value, 10) || 1;
+                    const f = (n * v) / (2 * l);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">f_n = (n v) / (2ℓ) = (${n} × ${v}) / (2 × ${l}) = <span class="text-emerald-300 font-bold">${f.toFixed(2)} Hz</span></div>
+                    `;
+                }
+            },
+            ex62_tens: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.2 (Q04): Fundamental from T &amp; μ</div>
+                    <div><label class="text-xs font-bold text-slate-700">Length ℓ (m)</label><input id="sv-tl" type="number" value="1" step="0.1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Tension T (N)</label><input id="sv-tt" type="number" value="48" step="2" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Mass per unit length μ (kg/m)</label><input id="sv-tmu" type="number" value="0.0003" step="0.0001" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const l = parseFloat(document.getElementById('sv-tl').value) || 1;
+                    const T = parseFloat(document.getElementById('sv-tt').value) || 0;
+                    const mu = parseFloat(document.getElementById('sv-tmu').value) || 0.0001;
+                    const f1 = (1 / (2 * l)) * Math.sqrt(T / mu);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">f₁ = (1 / 2ℓ) √(T / μ) = <span class="text-emerald-300 font-bold">${f1.toFixed(2)} Hz</span></div>
+                    `;
+                }
+            },
+            ex63_pipe: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.3 (R76/E06): Organ Pipe</div>
+                    <div><label class="text-xs font-bold text-slate-700">Pipe Type</label>
+                        <select id="sv-ptype" onchange="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm bg-white">
+                            <option value="closed">Closed Organ Pipe</option>
+                            <option value="open">Open Organ Pipe</option>
+                        </select>
+                    </div>
+                    <div><label class="text-xs font-bold text-slate-700">Length ℓ (m)</label><input id="sv-pl" type="number" value="0.4" step="0.1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Speed of Sound v (m/s)</label><input id="sv-pv" type="number" value="340" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const type = document.getElementById('sv-ptype').value;
+                    const l = parseFloat(document.getElementById('sv-pl').value) || 1;
+                    const v = parseFloat(document.getElementById('sv-pv').value) || 340;
+                    const f1 = type === 'closed' ? v / (4 * l) : v / (2 * l);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">Fundamental f₁ = <span class="text-emerald-300 font-bold">${f1.toFixed(2)} Hz</span></div>
+                        <div class="text-sm font-mono">Next Harmonics: ${type === 'closed' ? `f₃ = ${(3*f1).toFixed(1)} Hz, f₅ = ${(5*f1).toFixed(1)} Hz` : `f₂ = ${(2*f1).toFixed(1)} Hz, f₃ = ${(3*f1).toFixed(1)} Hz`}</div>
+                    `;
+                }
+            },
+            ex63_res: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.3 (E07): Resonance Tube</div>
+                    <div><label class="text-xs font-bold text-slate-700">ℓ₁ (cm)</label><input id="sv-r1" type="number" value="17.9" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">ℓ₂ (cm)</label><input id="sv-r2" type="number" value="56.7" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Tuning Fork f (Hz)</label><input id="sv-rf" type="number" value="440" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const l1 = parseFloat(document.getElementById('sv-r1').value) || 0;
+                    const l2 = parseFloat(document.getElementById('sv-r2').value) || 0;
+                    const f = parseFloat(document.getElementById('sv-rf').value) || 0;
+                    const lam = 2 * (l2 - l1) / 100;
+                    const v = f * lam;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">λ = 2(ℓ₂ - ℓ₁) = 2(${l2} - ${l1}) cm = <span class="text-emerald-300 font-bold">${lam.toFixed(3)} m</span></div>
+                        <div class="text-sm font-mono">v = f λ = ${f} × ${lam.toFixed(3)} = <span class="text-emerald-300 font-bold">${v.toFixed(1)} m s⁻¹</span></div>
+                    `;
+                }
+            },
+            ex63_beat: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.3 (E05/Q07): Beats</div>
+                    <div><label class="text-xs font-bold text-slate-700">Frequency f₁ (Hz)</label><input id="sv-b1" type="number" value="512" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Frequency f₂ (Hz)</label><input id="sv-b2" type="number" value="516" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const f1 = parseFloat(document.getElementById('sv-b1').value) || 0;
+                    const f2 = parseFloat(document.getElementById('sv-b2').value) || 0;
+                    const fb = Math.abs(f2 - f1);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">f_b = |f₂ - f₁| = |${f2} - ${f1}| = <span class="text-emerald-300 font-bold">${fb} Hz</span></div>
+                    `;
+                }
+            },
+            ex64_int: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 6.4 (E08): Sound Intensity</div>
+                    <div><label class="text-xs font-bold text-slate-700">Source Power P (W)</label><input id="sv-ip" type="number" value="25" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Distance r (m)</label><input id="sv-ir" type="number" value="2" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const P = parseFloat(document.getElementById('sv-ip').value) || 0;
+                    const r = parseFloat(document.getElementById('sv-ir').value) || 1;
+                    const I = P / (4 * Math.PI * r * r);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">I = P / (4πr²) = ${P} / (4π × ${r}²) = <span class="text-emerald-300 font-bold">${I.toFixed(3)} W m⁻²</span></div>
+                    `;
+                }
+            }
+        };
+
+        function runPhysicsSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-inputs').innerHTML = c.inputs;
+            calcSolver();
+            renderMath(document.getElementById('solver-inputs'));
+        }
+
+        function calcSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-output').innerHTML = c.calc();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. The distance between two successive nodes in a stationary wave is:", opts: ["λ", "λ/2", "λ/4", "2λ"], ans: 1, exp: "Node နှစ်ခုကြား (သို့) Antinode နှစ်ခုကြား အကွာအဝေးသည် λ/2 ဖြစ်သည်။" },
+            { q: "2. The distance from a node to the nearest antinode is:", opts: ["λ", "λ/2", "λ/4", "3λ/4"], ans: 2, exp: "Node နှင့် အနီးဆုံး Antinode ကြား အကွာအဝေးသည် λ/4 ဖြစ်သည်။" },
+            { q: "3. If the tension T of a vibrating string is quadrupled (4T), its fundamental frequency becomes:", opts: ["Half", "Doubled", "Quadrupled", "Unchanged"], ans: 1, exp: "f ∝ √T ဖြစ်သဖြင့် Tension 4 ဆတိုးလျှင် Frequency 2 ဆ (√4 = 2) တိုးမည်။" },
+            { q: "4. Which harmonics are produced in a closed organ pipe?", opts: ["Even harmonics only", "Odd harmonics only", "All harmonics", "Second harmonic only"], ans: 1, exp: "Closed organ pipe သည် Odd harmonics (n = 1, 3, 5, ...) များကိုသာ ထုတ်လုပ်သည်။" },
+            { q: "5. A flute can be modeled as an:", opts: ["Closed organ pipe", "Open organ pipe", "Resonance string", "Helical spring"], ans: 1, exp: "Flute (ပလွေ) သည် နှစ်ဖက်ပွင့် Open organ pipe ဖြစ်ပြီး Clarinet သည် Closed organ pipe ဖြစ်သည်။" },
+            { q: "6. Two tuning forks of frequencies 256 Hz and 260 Hz are sounded together. The beat frequency is:", opts: ["2 Hz", "4 Hz", "258 Hz", "516 Hz"], ans: 1, exp: "fb = f2 - f1 = 260 - 256 = 4 Hz ဖြစ်သည်။" },
+            { q: "7. Sound intensity from a point source obeys the inverse square law:", opts: ["I ∝ 1/r", "I ∝ r²", "I ∝ 1/r²", "I ∝ √r"], ans: 2, exp: "I = P / (4πr²) ဖြစ်သဖြင့် I ∝ 1/r² (Inverse Square Law) ကို လိုက်နာသည်။" },
+            { q: "8. What is the threshold of pain for human hearing?", opts: ["90 dB", "105 dB", "120 dB", "150 dB"], ans: 2, exp: "Threshold of pain သည် 120 dB ဖြစ်ပြီး 140–150 dB သည် နားစည်ကွဲစေနိုင်သည်။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 6 Master Overview', title: 'Chapter 6: Vibration of Strings, Resonance & Air Columns', subtitle: 'Dr. Vince Grade 11 Physics (Pages 106–124) — Summary, Formulas & Constants', label: 'Overview' },
+            '6.1': { badge: 'Section 6.1 (Pages 106–109)', title: 'Stationary Waves', subtitle: 'Progressive vs Stationary Waves, Superposition, Nodes/Antinodes & 3D Standing Wave Lab', label: '6.1 Stationary Waves' },
+            '6.2': { badge: 'Section 6.2 (Pages 109–114)', title: 'Vibrating Strings', subtitle: 'Harmonics (fn = nv/2ℓ), Tension v = √(T/μ) နှင့် 3D Vibrating String Lab', label: '6.2 Strings' },
+            '6.3': { badge: 'Section 6.3 (Pages 114–121)', title: 'Resonance Column, Organ Pipes & Beats', subtitle: 'Closed & Open Organ Pipes, Resonance Tube, Beats (fb = f2 - f1) & 3D Pipe Lab', label: '6.3 Resonance & Pipes' },
+            '6.4': { badge: 'Section 6.4 (Pages 122–124)', title: 'Intensity of Waves & Noise Exposure Limits', subtitle: 'I = P/(4πr²), Inverse Square Law, dB Limits (Table 6.1) & 3D Spherical Wave Lab', label: '6.4 Intensity' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 6.1–6.4 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '6.1', '6.2', '6.3', '6.4', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter5.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 5: Heat &amp; Thermal Phenomena
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter7.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 7: Refraction of Light သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '6.1') mountSim6_1();
+                if (id === '6.2') mountSim6_2();
+                if (id === '6.3') mountSim6_3();
+                if (id === '6.4') mountSim6_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
