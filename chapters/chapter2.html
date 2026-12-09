@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 2: Rotational Dynamics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Vector Product, Torque, Moment of Inertia & Angular Momentum Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch2
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Rotational Dynamics</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 2: Rotational Dynamics</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Dot/Cross Products, Torque, Moment of Inertia, Equilibrium &amp; Angular Momentum</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 2 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 2 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Torque, Moment of Inertia &amp; Conservation ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('2.1')" id="nav-2.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">2.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Scalar &amp; Vector Product</div>
+                        <div class="text-xs opacity-80 mt-0.5">Dot Product, Cross Product &amp; 3D Right-Hand Rule Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('2.2')" id="nav-2.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">2.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Turning Effect of Force</div>
+                        <div class="text-xs opacity-80 mt-0.5">Torque ($\vec{\tau} = \vec{r}\times\vec{F}$), Moment Arm &amp; 3D Lever Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('2.3')" id="nav-2.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">2.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Torque &amp; Moment of Inertia</div>
+                        <div class="text-xs opacity-80 mt-0.5">$\tau = I\alpha$, Homogenous Shapes 3D Lab &amp; Centre of Gravity</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('2.4-2.5')" id="nav-2.4-2.5" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">2.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Equilibrium &amp; Angular Momentum</div>
+                        <div class="text-xs opacity-80 mt-0.5">Static Equilibrium, $\vec{L}=I\vec{\omega}$ &amp; 3D Conservation Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 2.1–2.5 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer Tip -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200/80 text-xs text-indigo-950 flex items-start gap-2.5">
+                    <span class="text-base">⚙️</span>
+                    <span><strong>Exam Must-Know:</strong> Torque ယူနစ် $\text{N m}$ ကို <strong>joule (J)</strong> ဟု မရေးရပါ။ Static Equilibrium ဖြစ်ရန် $\sum\vec{F}=0$ နှင့် $\sum\vec{\tau}=0$ နှစ်ခုလုံး ညီမျှရမည်။</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-10 space-y-8">
+                <!-- Dynamic Article Content Rendered Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TEMPLATES FOR EACH SECTION (CLEAN KATEX)   -->
+    <!-- ========================================== -->
+
+    <!-- TEMPLATE 1: OVERVIEW -->
+    <template id="tpl-overview">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Grade 11 Physics — Chapter 2</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">Rotational Dynamics ပုံသေနည်း ဇယားချုပ် (Sections 2.1 – 2.5)</h3>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 font-semibold self-start">Pages 17–33 Summary</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="p-3">Section / Concept</th>
+                            <th class="p-3">Formula / Relation</th>
+                            <th class="p-3">Translational Analogy</th>
+                            <th class="p-3">SI Unit</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white myanmar-text">
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">2.1 Dot &amp; Cross Product</td>
+                            <td class="p-3 font-mono font-semibold text-indigo-700">$\vec{A}\cdot\vec{B}=AB\cos\theta, \; |\vec{A}\times\vec{B}|=AB\sin\theta$</td>
+                            <td class="p-3">Work $W = \vec{F}\cdot\vec{s}$, $\vec{v} = \vec{\omega}\times\vec{r}$</td>
+                            <td class="p-3">Dot: Scalar, Cross: Vector</td>
+                        </tr>
+                        <tr class="bg-slate-50/70">
+                            <td class="p-3 font-bold text-slate-900">2.2 Torque (Moment)</td>
+                            <td class="p-3 font-mono font-semibold text-sky-700">$\vec{\tau} = \vec{r}\times\vec{F}, \; \tau = Fr\sin\theta = Fd$</td>
+                            <td class="p-3">Force $\vec{F}$ (linear) $\leftrightarrow \vec{\tau}$ (rotational)</td>
+                            <td class="p-3">$\text{N m}$ (Never J)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">2.3 Moment of Inertia</td>
+                            <td class="p-3 font-mono font-semibold text-emerald-700">$I = \sum m_i r_i^2, \;\; \tau = I\alpha$</td>
+                            <td class="p-3">Mass $m$ $\leftrightarrow I$, $F = ma \leftrightarrow \tau = I\alpha$</td>
+                            <td class="p-3">$I$: $\text{kg m}^2$ (Scalar)</td>
+                        </tr>
+                        <tr class="bg-slate-50/70">
+                            <td class="p-3 font-bold text-slate-900">2.4 Static Equilibrium</td>
+                            <td class="p-3 font-mono font-semibold text-amber-700">$\sum\vec{F} = 0, \;\; \sum\vec{\tau} = 0$</td>
+                            <td class="p-3">Total CW moment = Total ACW moment</td>
+                            <td class="p-3">Balanced Forces &amp; Torques</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">2.5 Angular Momentum</td>
+                            <td class="p-3 font-mono font-semibold text-rose-700">$\vec{L} = I\vec{\omega}, \;\; I_i\omega_i = I_f\omega_f$</td>
+                            <td class="p-3">Linear momentum $\vec{p} = m\vec{v}$</td>
+                            <td class="p-3">$\text{kg m}^2\text{ s}^{-1}$ (Vector)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Formula Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-center pt-1">
+                <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                    <div class="text-xs font-bold text-indigo-800">Cross Product &amp; Torque</div>
+                    <div class="mt-1 font-bold text-slate-900">$$\tau = Fr\sin\theta = Fd$$</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
+                    <div class="text-xs font-bold text-sky-800">Newton's 2nd Law (Rotational)</div>
+                    <div class="mt-1 font-bold text-slate-900">$$\tau = I\alpha, \;\; I = \sum m_i r_i^2$$</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                    <div class="text-xs font-bold text-emerald-800">Static Equilibrium</div>
+                    <div class="mt-1 font-bold text-slate-900">$$\sum \vec{F} = 0, \;\; \sum \vec{\tau} = 0$$</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                    <div class="text-xs font-bold text-rose-800">Angular Momentum</div>
+                    <div class="mt-1 font-bold text-slate-900">$$\vec{L} = I\vec{\omega} = \text{constant}$$</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Navigation Cards -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">🧠 Chapter 2 အပိုင်းတစ်ခုချင်းစီသို့ အမြန်သွားရန်</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <button type="button" onclick="selectArticle('2.1')" class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-left hover:bg-indigo-100 transition">
+                    <div class="font-bold text-indigo-950 text-sm">2.1 Vector Products →</div>
+                    <p class="text-indigo-800 mt-1">Dot Product, Cross Product ($\vec{A}\times\vec{B}$) နှင့် 3D Right-Hand Rule Lab</p>
+                </button>
+                <button type="button" onclick="selectArticle('2.2')" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-left hover:bg-sky-100 transition">
+                    <div class="font-bold text-sky-950 text-sm">2.2 Torque &amp; Moment Arm →</div>
+                    <p class="text-sky-800 mt-1">$\vec{\tau} = \vec{r}\times\vec{F}$, Moment Arm $d=r\sin\theta$ နှင့် 3D Lever Lab</p>
+                </button>
+                <button type="button" onclick="selectArticle('2.3')" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left hover:bg-emerald-100 transition">
+                    <div class="font-bold text-emerald-950 text-sm">2.3 Moment of Inertia →</div>
+                    <p class="text-emerald-800 mt-1">$\tau = I\alpha$, Homogenous Objects (Hoop, Disk, Sphere, Rod) 3D Lab</p>
+                </button>
+                <button type="button" onclick="selectArticle('2.4-2.5')" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-left hover:bg-rose-100 transition">
+                    <div class="font-bold text-rose-950 text-sm">2.4–2.5 Equilibrium &amp; $\vec{L}$ →</div>
+                    <p class="text-rose-800 mt-1">Principle of Moments နှင့် 3D Conservation of Angular Momentum</p>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE 2: SECTION 2.1 SCALAR & VECTOR PRODUCT -->
+    <template id="tpl-2.1">
+        <!-- 3D Viewer Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interactive 3D Physics Lab 2.1</span>
+                    <h3 class="text-lg font-bold text-slate-900">Vector Cross Product ($\vec{C} = \vec{A} \times \vec{B}$) &amp; Right-Hand Rule</h3>
+                </div>
+                <button type="button" onclick="swapCrossOrder()" id="btn-swap-cross" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">🔄 Switch to B⃗ × A⃗</button>
+            </div>
+
+            <div id="viewer-2-1" class="canvas-container"></div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                    <label for="sim21-theta-slider">Angle $\theta$ between $\vec{A}$ and $\vec{B}$:</label>
+                    <span id="sim21-theta-label" class="font-mono text-indigo-700 font-bold">60°</span>
+                </div>
+                <input id="sim21-theta-slider" type="range" min="0" max="180" step="5" value="60" class="w-full accent-indigo-600 cursor-pointer">
+            </div>
+        </div>
+
+        <!-- Theory & Diagrams -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">2.1</span>
+                Scalar Product &amp; Vector Product (Pages 17–18)
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 myanmar-text">
+                <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                    <div class="font-bold text-indigo-950 text-base">1. Scalar Product (Dot Product)</div>
+                    <p>• Multiplying two vectors yields a <strong>scalar</strong>: $$\vec{A} \cdot \vec{B} = A B \cos\theta$$</p>
+                    <p>• <strong>Example:</strong> Work $W = \vec{F}\cdot\vec{s} = Fs\cos\theta$ (scalar even though $\vec{F}, \vec{s}$ are vectors).</p>
+                    <p>• <strong>Commutative:</strong> $\vec{A}\cdot\vec{B} = \vec{B}\cdot\vec{A}$.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
+                    <div class="font-bold text-sky-950 text-base">2. Vector Product (Cross Product)</div>
+                    <p>• Multiplying two vectors yields a <strong>vector</strong>: $$\vec{A} \times \vec{B} = \vec{C}, \quad C = AB\sin\theta$$</p>
+                    <p>• Direction of $\vec{C}$ is perpendicular to the plane of $\vec{A}$ and $\vec{B}$ (Right-Hand Rule).</p>
+                    <p>• <strong>Not Commutative:</strong> $\vec{A}\times\vec{B} = -(\vec{B}\times\vec{A})$. Circular velocity: $\vec{v} = \vec{\omega}\times\vec{r}$.</p>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 2.1 & 2.2 -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">ပုံပြကားချပ် (Figures 2.1 &amp; 2.2) — Cross Product Plane နှင့် Right-Hand Rule</div>
+                <svg viewBox="0 0 640 190" class="w-full min-w-[500px] h-auto">
+                    <!-- Plane parallelogram -->
+                    <polygon points="75,150 235,150 295,105 135,105" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                    <!-- Vector A -->
+                    <line x1="75" y1="150" x2="228" y2="150" stroke="#10b981" stroke-width="2.5"/>
+                    <polygon points="226,146 235,150 226,154" fill="#10b981"/>
+                    <text x="150" y="168" font-size="13" font-weight="bold" fill="#047857">A⃗</text>
+                    <!-- Vector B -->
+                    <line x1="75" y1="150" x2="130" y2="109" stroke="#f59e0b" stroke-width="2.5"/>
+                    <polygon points="126,107 135,105 131,113" fill="#f59e0b"/>
+                    <text x="90" y="122" font-size="13" font-weight="bold" fill="#b45309">B⃗</text>
+                    <!-- Angle theta -->
+                    <path d="M 110 150 A 35 35 0 0 0 100 132" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+                    <text x="115" y="142" font-size="12" font-weight="bold" fill="#4f46e5">θ</text>
+                    <!-- Vector C upward -->
+                    <line x1="75" y1="150" x2="75" y2="30" stroke="#f43f5e" stroke-width="3"/>
+                    <polygon points="70,34 75,24 80,34" fill="#f43f5e"/>
+                    <text x="85" y="42" font-size="13" font-weight="bold" fill="#be123c">C⃗ = A⃗ × B⃗ (⊥ plane)</text>
+
+                    <!-- Right box -->
+                    <rect x="335" y="25" width="285" height="140" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+                    <text x="352" y="52" font-size="12.5" font-weight="bold" fill="#1e3a8a">Right-Hand Rule (ညာလက်စည်းမျဉ်း):</text>
+                    <text x="352" y="78" font-size="11.5" fill="#1e293b">1. Index finger → Direction of A⃗</text>
+                    <text x="352" y="102" font-size="11.5" fill="#1e293b">2. Middle finger → Direction of B⃗</text>
+                    <text x="352" y="126" font-size="11.5" font-weight="bold" fill="#be123c">3. Thumb → Direction of A⃗ × B⃗</text>
+                    <text x="352" y="148" font-size="11" fill="#475569">Magnitude: C = A B sin θ</text>
+                </svg>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE 3: SECTION 2.2 TURNING EFFECT OF FORCE -->
+    <template id="tpl-2.2">
+        <!-- 3D Viewer Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Interactive 3D Physics Lab 2.2</span>
+                    <h3 class="text-lg font-bold text-slate-900">Torque ($\vec{\tau} = \vec{r} \times \vec{F}$) &amp; Moment Arm ($d = r\sin\theta$)</h3>
+                </div>
+            </div>
+
+            <div id="viewer-2-2" class="canvas-container"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                        <label for="sim22-f-slider">Applied Force ($F$):</label>
+                        <span id="sim22-f-label" class="font-mono text-rose-700 font-bold">10 N</span>
+                    </div>
+                    <input id="sim22-f-slider" type="range" min="5" max="30" step="1" value="10" class="w-full accent-rose-600 cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                        <label for="sim22-ang-slider">Angle $\theta$ between $\vec{r}$ and $\vec{F}$:</label>
+                        <span id="sim22-ang-label" class="font-mono text-sky-700 font-bold">60°</span>
+                    </div>
+                    <input id="sim22-ang-slider" type="range" min="15" max="150" step="5" value="60" class="w-full accent-sky-600 cursor-pointer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Theory & Diagrams -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm font-bold">2.2</span>
+                Turning Effect of Force / Torque (Pages 19–22)
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 myanmar-text">
+                <div class="p-5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
+                    <div class="font-bold text-sky-950 text-base">Moment of a Force (Torque $\vec{\tau}$)</div>
+                    <p>• Turning effect of a force about a pivot (fulcrum) is measured by <strong>torque</strong>: $$\vec{\tau} = \vec{r} \times \vec{F}$$</p>
+                    <p>• Magnitude: $$\tau = F r \sin\theta = F d$$</p>
+                    <p>• <strong>SI Unit:</strong> newton metre ($\text{N m}$), never written as joule (J).</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                    <div class="font-bold text-indigo-950 text-base">Moment Arm ($d = r\sin\theta$)</div>
+                    <p>• Perpendicular distance from the line of action of the force to the fulcrum ($d = r\sin\theta$).</p>
+                    <p>• If $\theta = 90^\circ$, $d = r$ and torque is maximum ($\tau_{\max} = Fr$).</p>
+                    <p>• <strong>Daily Examples (Fig 2.3):</strong> Seesaw, crowbar, opening a door, turning a nut with a spanner.</p>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 2.5 Moment Arm -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">ပုံပြကားချပ် (Figure 2.5) — Moment Arm ($d = r\sin\theta$) နှင့် Line of Action of Force</div>
+                <svg viewBox="0 0 640 185" class="w-full min-w-[500px] h-auto">
+                    <!-- Beam & Fulcrum -->
+                    <polygon points="65,105 50,135 80,135" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                    <text x="42" y="152" font-size="11" font-weight="bold" fill="#334155">Fulcrum</text>
+                    <line x1="65" y1="105" x2="235" y2="105" stroke="#1e293b" stroke-width="4"/>
+                    <text x="145" y="95" font-size="12" font-weight="bold" fill="#4f46e5">r</text>
+                    <!-- Force F at angle -->
+                    <line x1="235" y1="105" x2="285" y2="40" stroke="#f43f5e" stroke-width="2.5"/>
+                    <polygon points="279,40 288,36 286,46" fill="#f43f5e"/>
+                    <text x="292" y="45" font-size="12" font-weight="bold" fill="#be123c">F⃗</text>
+                    <!-- Line of action dashed -->
+                    <line x1="185" y1="170" x2="285" y2="40" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.5"/>
+                    <!-- Perpendicular d -->
+                    <line x1="65" y1="105" x2="205" y2="144" stroke="#10b981" stroke-width="2" stroke-dasharray="4,2"/>
+                    <text x="125" y="142" font-size="12" font-weight="bold" fill="#047857">d = r sin θ</text>
+                    <text x="242" y="100" font-size="11" font-weight="bold" fill="#334155">θ</text>
+
+                    <!-- Fig (b) 90 deg -->
+                    <polygon points="395,105 380,135 410,135" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                    <line x1="395" y1="105" x2="555" y2="105" stroke="#1e293b" stroke-width="4"/>
+                    <text x="470" y="95" font-size="12" font-weight="bold" fill="#047857">d = r (θ = 90°)</text>
+                    <line x1="555" y1="105" x2="555" y2="35" stroke="#f43f5e" stroke-width="2.5"/>
+                    <polygon points="550,38 555,28 560,38" fill="#f43f5e"/>
+                    <text x="565" y="45" font-size="12" font-weight="bold" fill="#be123c">F⃗ (Max τ = Fr)</text>
+                </svg>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE 4: SECTION 2.3 MOMENT OF INERTIA -->
+    <template id="tpl-2.3">
+        <!-- 3D Viewer Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Interactive 3D Physics Lab 2.3</span>
+                    <h3 class="text-lg font-bold text-slate-900">Moment of Inertia ($I$) of Homogenous Objects (Figure 2.8)</h3>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setShape('hoop')" id="btn-shape-hoop" class="shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Hoop ($MR^2$)</button>
+                    <button type="button" onclick="setShape('disk')" id="btn-shape-disk" class="shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700">Disk ($\frac{1}{2}MR^2$)</button>
+                    <button type="button" onclick="setShape('sphere')" id="btn-shape-sphere" class="shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700">Sphere ($\frac{2}{5}MR^2$)</button>
+                    <button type="button" onclick="setShape('rod_end')" id="btn-shape-rod_end" class="shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700">Rod End ($\frac{1}{3}ML^2$)</button>
+                    <button type="button" onclick="setShape('rod_mid')" id="btn-shape-rod_mid" class="shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700">Rod Centre ($\frac{1}{12}ML^2$)</button>
+                </div>
+            </div>
+
+            <div id="viewer-2-3" class="canvas-container"></div>
+        </div>
+
+        <!-- Theory & Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">2.3</span>
+                Relation Between Torque &amp; Moment of Inertia (Pages 23–26)
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 myanmar-text">
+                <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <div class="font-bold text-emerald-950 text-base">Derivation of $\tau = I\alpha$</div>
+                    <p>• Tangential force: $F = ma = mr\alpha$ &nbsp;⇒&nbsp; Torque: $\tau = Fr = (mr\alpha)r = mr^2\alpha$.</p>
+                    <p>• For a rigid body of particles: $$I = \sum_i m_i r_i^2, \qquad \tau = I\alpha$$</p>
+                    <p>• <strong>Moment of Inertia ($I$):</strong> Scalar quantity, SI unit $\text{kg m}^2$, depends on the chosen axis of rotation.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                    <div class="font-bold text-indigo-950 text-base">Centre of Gravity (CG)</div>
+                    <p>• A point at which all the weight of an object may be considered to act.</p>
+                    <p>• For regular shape &amp; uniform density, CG is at its geometrical centre (Fig 2.9).</p>
+                    <p>• For a uniform metre stick, weight acts at the <strong>50 cm mark</strong> (mid-point, Fig 2.10).</p>
+                </div>
+            </div>
+
+            <!-- Homogenous Objects Table (Fig 2.8) -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="p-3">Homogenous Object</th>
+                            <th class="p-3">Axis of Rotation</th>
+                            <th class="p-3">Moment of Inertia ($I$)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        <tr><td class="p-3 font-semibold">Hoop or thin cylindrical shell</td><td class="p-3">Central axis</td><td class="p-3 font-bold text-indigo-700">$I = MR^2$</td></tr>
+                        <tr class="bg-slate-50/70"><td class="p-3 font-semibold">Solid cylinder or disk</td><td class="p-3">Central axis</td><td class="p-3 font-bold text-indigo-700">$I = \frac{1}{2}MR^2$</td></tr>
+                        <tr><td class="p-3 font-semibold">Solid sphere</td><td class="p-3">Diameter through centre</td><td class="p-3 font-bold text-indigo-700">$I = \frac{2}{5}MR^2$</td></tr>
+                        <tr class="bg-slate-50/70"><td class="p-3 font-semibold">Long, thin rod</td><td class="p-3">Perpendicular through one end</td><td class="p-3 font-bold text-indigo-700">$I = \frac{1}{3}ML^2$</td></tr>
+                        <tr><td class="p-3 font-semibold">Long, thin rod</td><td class="p-3">Perpendicular through centre</td><td class="p-3 font-bold text-indigo-700">$I = \frac{1}{12}ML^2$</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE 5: SECTION 2.4 & 2.5 EQUILIBRIUM & ANGULAR MOMENTUM -->
+    <template id="tpl-2.4-2.5">
+        <!-- 3D Viewer Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Interactive 3D Physics Lab 2.4–2.5</span>
+                    <h3 class="text-lg font-bold text-slate-900">Conservation of Angular Momentum ($\vec{L} = I\vec{\omega} = \text{constant}$)</h3>
+                </div>
+            </div>
+
+            <div id="viewer-2-4" class="canvas-container"></div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                    <label for="sim24-r-slider">Mass / Arm Radius ($r$ — Pull inward to spin faster!):</label>
+                    <span id="sim24-r-label" class="font-mono text-rose-700 font-bold">2.5 m</span>
+                </div>
+                <input id="sim24-r-slider" type="range" min="0.6" max="2.5" step="0.1" value="2.5" class="w-full accent-rose-600 cursor-pointer">
+            </div>
+        </div>
+
+        <!-- Theory Cards -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-sm font-bold">2.4</span>
+                2.4 Equilibrium &amp; 2.5 Angular Momentum (Pages 26–33)
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 myanmar-text">
+                <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                    <div class="font-bold text-amber-950 text-base">2.4 Static Equilibrium &amp; Principle of Moments</div>
+                    <p>• Conditions of static equilibrium: (1) $\sum\vec{F} = 0$, (2) $\sum\vec{\tau} = 0$.</p>
+                    <p>• <strong>Principle of Moments:</strong> Total clockwise moment about the fulcrum = Total anticlockwise moment.</p>
+                    <p>• <strong>Applications (Fig 2.11):</strong> Building site crane, beam balance, seesaw.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2">
+                    <div class="font-bold text-rose-950 text-base">2.5 Angular Momentum &amp; Conservation</div>
+                    <p>• <strong>Angular Momentum:</strong> $\vec{L} = I\vec{\omega}$ (vector, SI unit: $\text{kg m}^2\text{ s}^{-1}$).</p>
+                    <p>• <strong>Conservation Law:</strong> If no net external torque ($\sum\vec{\tau} = 0$), $\vec{L}_{\text{total}} = \text{constant} \implies I_i\omega_i = I_f\omega_f$.</p>
+                    <p>• <strong>Ice Skater &amp; Diver (Fig 2.13):</strong> Pulling arms inward decreases $I$ and increases $\omega$.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE 6: WORKED EXAMPLES, SOLVER & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Dark Interactive Physics Problem Simulator -->
+        <div class="formula-card rounded-3xl p-6 sm:p-8 text-white shadow-xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">🧮 Interactive Chapter 2 Physics Problem Solver</h3>
+                <span class="text-xs text-slate-300">Exercise 2.1 – 2.5 ပုစ္ဆာများကို ရွေးချယ်၍ အဆင့်ဆင့် ကြည့်ရှုပါ</span>
+            </div>
+            <div class="max-w-xl text-xs">
+                <label class="block text-slate-300 mb-1">ပုစ္ဆာအမျိုးအစား ရွေးပါ (Select Textbook Problem)</label>
+                <select id="solver-select" onchange="runPhysicsSolver()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/20 text-white font-bold">
+                    <option value="ex21">Ex 2.1 — E01: A = 5, B = 8, θ = 60° (Dot &amp; Cross Product)</option>
+                    <option value="ex22_e02_03">Ex 2.2 — E02 (Beam 2 m, 10 N, 60°) &amp; E03 (Spanner 0.2 m, 10 N)</option>
+                    <option value="ex22_q04_06">Ex 2.2 — Q04 (Pulley), Q05 (Pendulum) &amp; Q06 (Half-metre rule)</option>
+                    <option value="ex23_all">Ex 2.3 — E04 (Two balls 0.49 kg m²), R18 (0.25 kg m²), E05 (Earth) &amp; Q10</option>
+                    <option value="ex24_e06_07">Ex 2.4 — E06 (Metre rule tension 1.5 N) &amp; E07 (Weight 1.5 N, R = 2.5 N)</option>
+                    <option value="ex24_q07_09">Ex 2.4 — Q07 (Bridge reactions), Q08 (0.875 N) &amp; Q09 (See-saw 1.01 m)</option>
+                    <option value="ex25_all">Ex 2.5 — E08 (Merry-go-round 1.56 rad/s) &amp; Q11 (ωf = ½ω)</option>
+                </select>
+            </div>
+            <div id="solver-output" class="pt-1"></div>
+        </div>
+
+        <!-- Exam Q&A -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4 text-xs sm:text-sm myanmar-text">
+            <h3 class="text-xl font-bold text-slate-900">✍️ စာမေးပွဲတွင် မေးလေ့ရှိသော Exercise 2.1 – 2.5 မေးခွန်းနှင့် အဖြေများ</h3>
+
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+                <div class="font-bold text-indigo-950">Q1 (Ex 2.1 — R014). Why is the work a scalar quantity when both force and displacement are vector quantities?</div>
+                <p class="text-slate-800"><strong>Ans:</strong> Because work is the <strong>scalar product (dot product)</strong> of force and displacement ($W = \vec{F}\cdot\vec{s}$).</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                <div class="font-bold text-sky-950">Q2 (Ex 2.2 — Q03). To get the larger turning effect of a force, how should the applied force be acted?</div>
+                <p class="text-slate-800"><strong>Ans:</strong> Since $\tau = Fr\sin\theta$, for constant $F$: (1) act at a point as far as possible from the fulcrum ($r$ max), and (2) angle $\theta$ must be $90^\circ$.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                <div class="font-bold text-emerald-950">Q3 (Ex 2.4 — R20). State the conditions of static equilibrium when a body is acted by a number of parallel forces.</div>
+                <p class="text-slate-800"><strong>Ans:</strong> (1) Resultant force is zero ($\sum\vec{F} = 0$), and (2) Resultant torque is zero ($\sum\vec{\tau} = 0$).</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                <div class="font-bold text-rose-950">Q4 (Ex 2.5 — R22 &amp; Q01). What happens to an ice skater's $\omega$ when folding arms? Is there a net torque at constant $\omega$?</div>
+                <p class="text-slate-800"><strong>Ans:</strong> (R22) Her angular velocity $\omega$ increases greatly as her moment of inertia $I$ decreases. (Q01) No, net torque is zero when $\omega$ is constant.</p>
+            </div>
+        </div>
+
+        <!-- Self-Check Quiz -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Self-Check Quiz</span>
+                <h3 class="text-xl font-bold text-slate-900">📝 နားလည်မှု စစ်ဆေးရန် မေးခွန်းများ (Chapter 2 Quiz)</h3>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </div>
+    </template>
+
+    <script>
+        // ==========================================
+        // 1. NAVIGATION & THREE.JS ENGINE MANAGER
+        // ==========================================
+        let currentArticleId = 'overview';
+        let activeScenes = [];
+
+        function goPage(url) { window.location.href = url; }
+
+        function renderMath(target = document.body) {
+            if (typeof renderMathInElement === 'function' && target) {
+                renderMathInElement(target, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function clearActiveScenes() {
+            activeScenes.forEach(item => {
+                if (item.animId) cancelAnimationFrame(item.animId);
+                if (item.renderer) item.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function init3DViewer(containerId, legendHtml, buildSceneCallback) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return null;
+
+            container.querySelectorAll('canvas, .v3d-ui').forEach(n => n.remove());
+            activeScenes = activeScenes.filter(r => {
+                if (r.cid === containerId) {
+                    cancelAnimationFrame(r.animId);
+                    r.renderer.dispose();
+                    return false;
+                }
+                return true;
+            });
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 390;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 2.6, 7.6);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-legend" style="position:absolute;top:8px;left:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;font-weight:700;color:#e2e8f0;background:rgba(15,23,42,.74);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.15);">
+                    ${legendHtml}
+                </div>
+                <button type="button" class="v3d-btn">🏷️ ရှင်းလင်းချက်: ON</button>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in" title="ချဲ့ရန်">+</button>
+                    <button type="button" data-z="out" title="ချုံ့ရန်">−</button>
+                    <button type="button" data-z="reset" title="မူလအတိုင်း">⟲</button>
+                </div>
+                <div class="v3d-labels"></div>
+                <div class="v3d-hint">👆 ဆွဲ၍လှည့်ပါ · + − ဖြင့် ချုံ့ချဲ့ပါ</div>
+                <div class="v3d-info"></div>
+            `;
+            container.appendChild(ui);
+
+            const labelBox = ui.querySelector('.v3d-labels');
+            const infoBox = ui.querySelector('.v3d-info');
+            const labels = [];
+
+            const api = {
+                label(text, pos, color = '#818cf8', obj = null) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color;
+                    el.innerHTML = text;
+                    labelBox.appendChild(el);
+                    const item = {
+                        el, obj,
+                        pos: pos.clone ? pos.clone() : new THREE.Vector3(...pos),
+                        setPos(x, y, z) { this.pos.set(x, y, z); },
+                        setVisible(v) { this.el.style.display = v ? '' : 'none'; }
+                    };
+                    labels.push(item);
+                    return item;
+                },
+                info(html) { infoBox.innerHTML = html; }
+            };
+
+            const btn = ui.querySelector('.v3d-btn');
+            btn.addEventListener('click', () => {
+                const isHidden = labelBox.style.display === 'none';
+                labelBox.style.display = isHidden ? '' : 'none';
+                infoBox.style.display = isHidden ? '' : 'none';
+                btn.textContent = '🏷️ ရှင်းလင်းချက်: ' + (isHidden ? 'ON' : 'OFF');
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(6, 10, 7);
+            scene.add(dirLight1);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const customUpdate = buildSceneCallback(rootGroup, camera, scene, api);
+            camera.lookAt(0, 0, 0);
+            const camPos0 = camera.position.clone();
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        // ==========================================
+        // 2. THREE.JS 3D SIMULATIONS FOR CHAPTER 2
+        // ==========================================
+        let crossOrder = 1;
+        let sim21Update = null;
+        function swapCrossOrder() {
+            crossOrder *= -1;
+            document.getElementById('btn-swap-cross').textContent = crossOrder > 0 ? '🔄 Switch to B⃗ × A⃗' : '🔄 Switch to A⃗ × B⃗';
+            if (sim21Update) sim21Update();
+        }
+
+        function mountSim2_1() {
+            const legend = `
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:4px;"></i>Vector A⃗</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-right:4px;"></i>Vector B⃗</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f43f5e;margin-right:4px;"></i>Cross Product C⃗</span>
+            `;
+            init3DViewer('viewer-2-1', legend, (group, camera, scene, ui) => {
+                camera.position.set(1.2, 2.8, 7.2);
+                const grid = new THREE.GridHelper(8, 8, 0x334155, 0x1e293b);
+                group.add(grid);
+
+                const arrA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 2.4, 0x10b981, 0.3, 0.16);
+                const arrB = new THREE.ArrowHelper(new THREE.Vector3(0.5, 0, -0.86), new THREE.Vector3(), 2.4, 0xf59e0b, 0.3, 0.16);
+                const arrC = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 2.2, 0xf43f5e, 0.32, 0.18);
+                group.add(arrA, arrB, arrC);
+
+                ui.label('A⃗ (5 units)', [2.5, 0.3, 0], '#10b981');
+                const lblB = ui.label('B⃗ (8 units)', [1.2, 0.3, -2.0], '#f59e0b');
+                const lblC = ui.label('C⃗ = A⃗ × B⃗', [0, 2.4, 0], '#f43f5e');
+
+                let deg = 60;
+                function sync() {
+                    const rad = deg * Math.PI / 180;
+                    const bx = Math.cos(rad), bz = -Math.sin(rad);
+                    arrB.setDirection(new THREE.Vector3(bx, 0, bz));
+                    lblB.setPos(bx * 2.4, 0.3, bz * 2.4);
+
+                    const magDot = 5 * 8 * Math.cos(rad);
+                    const magCross = 5 * 8 * Math.sin(rad);
+                    const cDir = new THREE.Vector3(0, crossOrder, 0);
+                    arrC.setDirection(cDir);
+                    const cLen = Math.max(0.08, (magCross / 40) * 2.5);
+                    arrC.setLength(cLen, 0.28, 0.16);
+                    lblC.setPos(0, crossOrder * (cLen + 0.3), 0);
+                    lblC.el.innerHTML = crossOrder > 0 ? 'C⃗ = A⃗ × B⃗' : '−C⃗ = B⃗ × A⃗';
+
+                    ui.info(`<b>θ = ${deg}°</b> &nbsp;|&nbsp; <b>A⃗·B⃗ = ${magDot.toFixed(2)}</b> &nbsp;|&nbsp; <b>|A⃗ × B⃗| = ${magCross.toFixed(2)}</b> (${crossOrder > 0 ? 'Upward' : 'Downward'})`);
+                }
+                sim21Update = sync;
+                document.getElementById('sim21-theta-slider').addEventListener('input', e => {
+                    deg = parseFloat(e.target.value);
+                    document.getElementById('sim21-theta-label').textContent = deg + '°';
+                    sync();
+                });
+                sync();
+            });
+        }
+
+        function mountSim2_2() {
+            const legend = `
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#818cf8;margin-right:4px;"></i>r⃗ Lever Arm</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f43f5e;margin-right:4px;"></i>Force F⃗</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:4px;"></i>Torque τ⃗ = r⃗ × F⃗</span>
+            `;
+            init3DViewer('viewer-2-2', legend, (group, camera, scene, ui) => {
+                camera.position.set(1.0, 3.0, 7.2);
+                const grid = new THREE.GridHelper(8, 8, 0x334155, 0x1e293b);
+                grid.position.y = -0.3;
+                group.add(grid);
+
+                const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                group.add(pivot);
+
+                const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0x4f46e5 }));
+                beam.position.set(1.3, 0, 0);
+                group.add(beam);
+
+                const arrF = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(2.6, 0, 0), 1.8, 0xf43f5e, 0.28, 0.15);
+                const arrTau = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.25, 0), 1.8, 0x34d399, 0.3, 0.16);
+                group.add(arrF, arrTau);
+
+                ui.label('Fulcrum (Pivot)', [0, -0.45, 0], '#94a3b8');
+                const lblF = ui.label('F⃗', [2.6, 0.3, -1.5], '#f43f5e');
+                const lblTau = ui.label('τ⃗ = r⃗ × F⃗', [0, 2.2, 0], '#34d399');
+
+                let F = 10, deg = 60, r = 2.0;
+                function sync() {
+                    const rad = deg * Math.PI / 180;
+                    const fx = Math.cos(rad), fz = -Math.sin(rad);
+                    arrF.setDirection(new THREE.Vector3(fx, 0, fz));
+                    const fLen = 0.8 + (F / 30) * 1.5;
+                    arrF.setLength(fLen, 0.25, 0.14);
+                    lblF.setPos(2.6 + fx * fLen, 0.3, fz * fLen);
+
+                    const d = r * Math.sin(rad);
+                    const tau = F * d;
+                    const tLen = Math.max(0.3, (tau / 60) * 2.4);
+                    arrTau.setLength(tLen, 0.28, 0.15);
+                    lblTau.setPos(0, tLen + 0.45, 0);
+
+                    ui.info(`<b>r = 2.0 m</b> | <b>F = ${F} N</b> | <b>d = r sin θ = ${d.toFixed(3)} m</b> | <b>τ = Fd = ${tau.toFixed(2)} N m</b>`);
+                }
+                document.getElementById('sim22-f-slider').addEventListener('input', e => {
+                    F = parseFloat(e.target.value);
+                    document.getElementById('sim22-f-label').textContent = F + ' N';
+                    sync();
+                });
+                document.getElementById('sim22-ang-slider').addEventListener('input', e => {
+                    deg = parseFloat(e.target.value);
+                    document.getElementById('sim22-ang-label').textContent = deg + '°';
+                    sync();
+                });
+                sync();
+            });
+        }
+
+        let shapeControl = { set: null };
+        function setShape(s) { if (shapeControl.set) shapeControl.set(s); }
+
+        function mountSim2_3() {
+            const legend = `
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:4px;"></i>Rotating Body</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8;margin-right:4px;"></i>Axis of Rotation</span>
+            `;
+            init3DViewer('viewer-2-3', legend, (group, camera, scene, ui) => {
+                camera.position.set(0, 2.5, 6.8);
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.8, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                group.add(shaft);
+
+                const bodyGroup = new THREE.Group();
+                group.add(bodyGroup);
+                const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, transparent: true, opacity: 0.85 });
+
+                function buildShape(type) {
+                    while (bodyGroup.children.length) bodyGroup.remove(bodyGroup.children[0]);
+                    document.querySelectorAll('.shape-btn').forEach(b => b.className = 'shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700');
+                    document.getElementById('btn-shape-' + type).className = 'shape-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white';
+
+                    if (type === 'hoop') {
+                        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.8, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+                        bodyGroup.add(m);
+                        ui.info('<b>Hoop / Thin Cylindrical Shell:</b> I = MR² (Mass is farthest from axis → Largest I)');
+                    } else if (type === 'disk') {
+                        bodyGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.7, 40), mat));
+                        ui.info('<b>Solid Cylinder / Disk:</b> I = ½ MR²');
+                    } else if (type === 'sphere') {
+                        bodyGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 32), mat));
+                        ui.info('<b>Solid Sphere:</b> I = ⅖ MR² (Earth: 9.622 × 10³⁷ kg m²)');
+                    } else if (type === 'rod_end') {
+                        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.2, 20), mat);
+                        rod.rotation.z = Math.PI / 2;
+                        rod.position.x = 1.6;
+                        bodyGroup.add(rod);
+                        ui.info('<b>Thin Rod (Axis through End):</b> I = ⅓ ML² (Larger than through centre by ¼ ML²)');
+                    } else {
+                        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 20), mat);
+                        rod.rotation.z = Math.PI / 2;
+                        bodyGroup.add(rod);
+                        ui.info('<b>Thin Rod (Axis through Centre):</b> I = ¹⁄₁₂ ML²');
+                    }
+                }
+                shapeControl.set = buildShape;
+                buildShape('hoop');
+
+                return (dt) => { bodyGroup.rotation.y += 1.6 * dt; };
+            });
+        }
+
+        function mountSim2_4() {
+            const legend = `
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:4px;"></i>Disc + Mass</span>
+                <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f43f5e;margin-right:4px;"></i>L⃗ = Iω⃗ (Constant)</span>
+            `;
+            init3DViewer('viewer-2-4', legend, (group, camera, scene, ui) => {
+                camera.position.set(0, 3.0, 7.2);
+                const grid = new THREE.GridHelper(8, 8, 0x334155, 0x1e293b);
+                grid.position.y = -0.3;
+                group.add(grid);
+
+                const rotGroup = new THREE.Group();
+                group.add(rotGroup);
+
+                const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.15, 48), new THREE.MeshStandardMaterial({ color: 0x312e81, transparent: true, opacity: 0.75 }));
+                rotGroup.add(disc);
+
+                const m1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                const m2 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                rotGroup.add(m1, m2);
+
+                const arrL = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.1, 0), 2.0, 0xf43f5e, 0.3, 0.16);
+                group.add(arrL);
+                ui.label('L⃗ = Iω⃗ (Constant)', [0, 2.3, 0], '#f43f5e');
+
+                let r = 2.5;
+                const I_disc = 312.5; // 1/2 * 100 * 2.5^2
+                const m_child = 30;
+                const L_const = (I_disc + m_child * 2.5 * 2.5) * 1.0; // 500
+
+                function sync() {
+                    m1.position.set(r, 0.2, 0);
+                    m2.position.set(-r, 0.2, 0);
+                }
+                document.getElementById('sim24-r-slider').addEventListener('input', e => {
+                    r = parseFloat(e.target.value);
+                    document.getElementById('sim24-r-label').textContent = r.toFixed(1) + ' m';
+                    sync();
+                });
+                sync();
+
+                return (dt) => {
+                    const I_tot = I_disc + m_child * r * r;
+                    const omega = L_const / I_tot;
+                    rotGroup.rotation.y += omega * dt * 1.4;
+                    ui.info(`<b>r = ${r.toFixed(1)} m</b> &nbsp;|&nbsp; <b>I = ${I_tot.toFixed(1)} kg m²</b> &nbsp;|&nbsp; <b>ω = L/I = ${omega.toFixed(2)} rad/s</b> (L = 500 constant)`);
+                };
+            });
+        }
+
+        // ==========================================
+        // 3. SOLVER & QUIZ
+        // ==========================================
+        const SOLVER_CASES = {
+            ex21: { formula: 'A⃗·B⃗ = AB cos θ, |A⃗×B⃗| = AB sin θ', steps: 'A⃗·B⃗ = 5 × 8 × cos 60° = 20 | |A⃗×B⃗| = 5 × 8 × sin 60° = 34.64 (⊥ to both A⃗ and B⃗)', result: 'Dot = 20, Cross = 34.64' },
+            ex22_e02_03: { formula: 'd = r sin θ, τ = F d', steps: 'E02: d = 2 sin 60° = 1.732 m, τ = 10 × 1.732 = 17.32 N m | E03: (i) τ = 10 × 0.2 = 2 N m, (ii) τ = 10 × 0.1 = 1 N m', result: 'E02: 17.32 N m | E03: 2 N m, 1 N m' },
+            ex22_q04_06: { formula: 'τ = F d = F r sin θ', steps: 'Q04: 40 × 0.2 = 8 N m | Q05: F = 0.5×9.8 = 4.9 N, d = 0.8 sin 20° = 0.2736 m, τ = 1.341 N m | Q06: (i) 5×0.25 = 1.25 N m, (ii) 5×0.35 = 1.75 N m', result: 'Q04: 8 N m | Q05: 1.341 N m | Q06: 1.25 N m, 1.75 N m' },
+            ex23_all: { formula: 'I = ∑ mᵢ rᵢ², I_earth = ⅖ MR²', steps: 'E04: 1(0.2)² + 5(0.3)² = 0.49 kg m² | R18: 1(0.5)² + 5(0)² = 0.25 kg m² | E05: 0.4 × 5.91×10²⁴ × (6.38×10⁶)² = 9.622×10³⁷ kg m² | Q10: End (⅓ML²) > Centre (¹⁄₁₂ML²) by ¼ML²', result: 'E04: 0.49, R18: 0.25, E05: 9.622×10³⁷ kg m²' },
+            ex24_e06_07: { formula: 'Total CW moment = Total ACW moment, ∑F = 0', steps: 'E06: 4 × 0.3 = F × 0.8 ⇒ F = 1.5 N | E07: w × 0.2 = 1 × 0.3 ⇒ w = 1.5 N, R = 1 + 1.5 = 2.5 N', result: 'E06: 1.5 N | E07: w = 1.5 N, R = 2.5 N' },
+            ex24_q07_09: { formula: 'Total CW moment = Total ACW moment', steps: 'Q07: 4500(8) + 800(4) = F_B(16) ⇒ F_B = 2450 N, F_A = 2850 N | Q08: w(0.4) = 1(0.35) ⇒ w = 0.875 N | Q09: 65g(0.7) = 45g(d₁) ⇒ d₁ = 1.01 m', result: 'Q07: 2850 N, 2450 N | Q08: 0.875 N | Q09: 1.01 m' },
+            ex25_all: { formula: 'Lᵢ = Lf ⇒ Iᵢωᵢ = Ifωf', steps: 'E08: [½(100)(2.5²) + 30(2.5²)](1) = [½(100)(2.5²) + 30(0.5²)]ωf ⇒ 500 = 320ωf ⇒ ωf = 1.56 rad/s | Q11: Iω = 2Iωf ⇒ ωf = ½ω', result: 'E08: 1.56 rad s⁻¹ | Q11: ½ ω' }
+        };
+
+        function runPhysicsSolver() {
+            const key = document.getElementById('solver-select')?.value || 'ex21';
+            const d = SOLVER_CASES[key];
+            const out = document.getElementById('solver-output');
+            if (out && d) {
+                out.innerHTML = `<div class="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-2 text-xs sm:text-sm myanmar-text">
+                    <div class="font-bold text-amber-300">Formula: <span class="font-mono text-white">${d.formula}</span></div>
+                    <div class="font-mono text-xs sm:text-sm text-sky-200 bg-slate-900/70 p-3 rounded-xl border border-white/10">${d.steps}</div>
+                    <div class="font-bold text-emerald-300">✅ Final Answer: <span class="text-white">${d.result}</span></div>
+                </div>`;
+            }
+        }
+
+        const quizQuestions = [
+            { q: "1. Torque ၏ SI ယူနစ်မှာ အဘယ်နည်း။", options: ["joule (J)", "newton metre (N m)", "kg m²", "watt (W)"], answer: 1, explanation: "Torque ၏ SI ယူနစ်မှာ N m ဖြစ်ပြီး Work/Energy ၏ ယူနစ် joule (J) ဟု ဘယ်တော့မှ မရေးရပါ။" },
+            { q: "2. ရှည်လျားပါးလွှာသော တုတ်ချောင်း (thin rod) တစ်ခုကို မည်သည့်ဝင်ရိုးမှ လှည့်လျှင် Moment of inertia (I) ပိုကြီးသနည်း။", options: ["အလယ်ဗဟို (Centre) မှ လှည့်လျှင်", "အစွန်းတစ်ဖက် (One end) မှ လှည့်လျှင်", "နှစ်ခုလုံး တူညီသည်", "ဒြပ်ထုပေါ် မမူတည်ပါ"], answer: 1, explanation: "အစွန်းမှ လှည့်လျှင် I = ⅓ ML² ဖြစ်ပြီး အလယ်မှ လှည့်လျှင် I = ¹⁄₁₂ ML² ဖြစ်သဖြင့် အစွန်းမှ လှည့်ခြင်းက ¼ ML² ပိုကြီးပါသည်။" },
+            { q: "3. Static Equilibrium ဖြစ်နေသော အရာဝတ္ထုတစ်ခုအတွက် လိုအပ်သော အခြေအနေများမှာ အဘယ်နည်း။", options: ["∑F = 0 တစ်ခုတည်းသာ", "∑τ = 0 တစ်ခုတည်းသာ", "∑F = 0 နှင့် ∑τ = 0 နှစ်ခုလုံး", "ω ကိန်းသေဖြစ်ရန်သာ"], answer: 2, explanation: "Static equilibrium တွင် Linear motion နှင့် Rotational motion နှစ်ခုလုံး မရှိစေရန် Resultant force နှင့် Resultant torque နှစ်ခုလုံး သုညဖြစ်ရမည်။" },
+            { q: "4. Ice skater တစ်ဦး လက်များကို ကိုယ်တွင်းသို့ စုသိမ်းလိုက်သောအခါ ၎င်း၏ Angular speed (ω) မည်သို့ ပြောင်းလဲသနည်း။", options: ["လျော့နည်းသွားသည်", "တိုးမြင့်လာသည်", "မပြောင်းလဲပါ", "သုည ဖြစ်သွားသည်"], answer: 1, explanation: "L = Iω = constant ဖြစ်သဖြင့် လက်များကို စုသိမ်းလိုက်သောအခါ I လျော့နည်းသွားပြီး ω တိုးမြင့်လာပါသည်။" }
+        ];
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+            container.innerHTML = '';
+            quizQuestions.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+                const title = document.createElement('h4');
+                title.className = 'font-bold text-slate-900 text-sm sm:text-base myanmar-text';
+                title.textContent = item.q;
+                card.appendChild(title);
+
+                const optsGrid = document.createElement('div');
+                optsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+                const feedback = document.createElement('div');
+                feedback.className = 'hidden text-xs sm:text-sm p-3.5 rounded-xl border myanmar-text';
+
+                item.options.forEach((optText, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-xs sm:text-sm font-medium text-slate-700 transition';
+                    btn.textContent = optText;
+                    btn.addEventListener('click', () => {
+                        const isCorrect = oIdx === item.answer;
+                        feedback.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+                        if (isCorrect) {
+                            feedback.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                            feedback.innerHTML = `<strong>✅ မှန်ကန်ပါသည်!</strong> ${item.explanation}`;
+                        } else {
+                            feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                            feedback.innerHTML = `<strong>❌ ပြန်လည်စဉ်းစားကြည့်ပါ:</strong> ${item.explanation}`;
+                        }
+                    });
+                    optsGrid.appendChild(btn);
+                });
+                card.appendChild(optsGrid);
+                card.appendChild(feedback);
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4. ARTICLE METADATA & CONTROLLER
+        // ==========================================
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 2 Master Summary Table', title: 'Rotational Dynamics ဇယားချုပ်နှင့် အနှစ်ချုပ်', subtitle: 'Dot/Cross Products, Torque, Moment of Inertia, Equilibrium နှင့် Angular Momentum', label: 'Summary Table' },
+            '2.1': { badge: 'Section 2.1 (Pages 17–18)', title: 'Scalar Product and Vector Product', subtitle: 'Dot Product (A⃗·B⃗), Cross Product (A⃗×B⃗) နှင့် 3D Right-Hand Rule Lab', label: '2.1 Products' },
+            '2.2': { badge: 'Section 2.2 (Pages 19–22)', title: 'Turning Effect of Force (Torque)', subtitle: 'τ⃗ = r⃗ × F⃗, Moment Arm (d = r sin θ) နှင့် 3D Lever Arm Lab', label: '2.2 Torque' },
+            '2.3': { badge: 'Section 2.3 (Pages 23–26)', title: 'Relation Between Torque & Moment of Inertia', subtitle: 'τ = Iα, Homogenous Objects 3D Lab နှင့် Centre of Gravity', label: '2.3 Inertia' },
+            '2.4-2.5': { badge: 'Sections 2.4 & 2.5 (Pages 26–33)', title: 'Equilibrium & Conservation of Angular Momentum', subtitle: 'Principle of Moments, L⃗ = Iω⃗ နှင့် 3D Conservation Lab', label: '2.4–2.5 Equilibrium & L' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 2.1–2.5 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '2.1', '2.2', '2.3', '2.4-2.5', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('../chapters.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> မာတိကာ (All 12 Chapters)
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter3.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 3: Pressure သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '2.1') mountSim2_1();
+                if (id === '2.2') mountSim2_2();
+                if (id === '2.3') mountSim2_3();
+                if (id === '2.4-2.5') mountSim2_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
