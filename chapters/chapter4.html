@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 4: Power and Efficiency</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Crane Power, Inclined Plane, Coiled Spring & Wind Turbine Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch4
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 4: Power &amp; Efficiency</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 4: Power &amp; Efficiency</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Power &amp; Units, Simple Machines ($MA, VR$), Hooke's Law &amp; Sources of Energy</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 4 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 4 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Power, Efficiency, Hooke's Law &amp; Energy ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('4.1')" id="nav-4.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">4.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Power &amp; Its Units</div>
+                        <div class="text-xs opacity-80 mt-0.5">$P = W/t = Fv$, hp/Watt &amp; 3D Crane Power Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('4.2')" id="nav-4.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">4.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Efficiency &amp; Simple Machines</div>
+                        <div class="text-xs opacity-80 mt-0.5">$MA$, $VR$, $\text{eff} = \frac{MA}{VR}\times 100\%$ &amp; 3D Inclined Plane Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('4.3')" id="nav-4.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">4.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Stretching of Coiled Spring</div>
+                        <div class="text-xs opacity-80 mt-0.5">Hooke's Law ($F = kx$), $PE = \frac{1}{2}kx^2$ &amp; 3D Spring Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('4.4')" id="nav-4.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">4.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Sources of Energy</div>
+                        <div class="text-xs opacity-80 mt-0.5">Renewable vs Non-Renewable &amp; 3D Wind Turbine Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 4.1–4.4 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 text-center font-medium">
+                    Dr. Vince's Grade 11 Physics (Pages 60–81)<br>
+                    <span class="text-indigo-600 font-semibold">Interactive 3D &amp; Visual Study Guide</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+            <div id="content-container" class="max-w-5xl mx-auto space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 1. OVERVIEW -->
+    <template id="tpl-overview">
+        <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-indigo-500/20">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Dr. Vince's Grade 11 Physics • Pages 60–81</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 tracking-tight">Chapter 4: Power and Efficiency</h2>
+                    <p class="mt-2 text-sm text-indigo-100/90 myanmar-text max-w-3xl">
+                        အလုပ်ပြီးမြောက်မှုနှုန်း (Power) နှင့် ယူနစ်များ၊ ရိုးရှင်းစက်ပစ္စည်း ၆ မျိုး၏ Mechanical Advantage ($MA$)၊ Velocity Ratio ($VR$) နှင့် စွမ်းဆောင်ရည် (Efficiency)၊ စပရိန်ဆွဲဆန့်ခြင်းနှင့် Hooke's Law၊ ထို့အပြင် ပြန်လည်ပြည့်ဖြိုးမြဲ (Renewable) နှင့် မပြည့်ဖြိုးနိုင်သော (Non-renewable) စွမ်းအင်အရင်းအမြစ်များကို 3D Lab များဖြင့် လေ့လာနိုင်ပါသည်။
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 text-xs space-y-1.5 min-w-[245px]">
+                    <div class="text-indigo-200 font-bold uppercase tracking-wider">Power Unit Conversions</div>
+                    <div class="text-lg font-extrabold text-emerald-300">$1\text{ W} = 1\text{ J s}^{-1} = 10^7\text{ erg s}^{-1}$</div>
+                    <div class="text-slate-200">$1\text{ hp} = 550\text{ ft-lb s}^{-1} = 746\text{ W}$</div>
+                    <div class="text-slate-300">$1\text{ kW} = 10^3\text{ W}, \quad 1\text{ MW} = 10^6\text{ W}$</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master Formula Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">📐 Chapter 4 အဓိက ပုံသေနည်းများနှင့် ဥပဒေသများ ဇယားချုပ်</h3>
+                <span class="text-xs font-semibold text-indigo-600">Sections 4.1 – 4.4</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <th class="p-4 font-bold">အပိုင်း (Topic)</th>
+                            <th class="p-4 font-bold">အဓိက ပုံသေနည်း (Formula)</th>
+                            <th class="p-4 font-bold">အဓိပ္ပာယ်နှင့် မှတ်သားရန် (Key Idea)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 myanmar-text">
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">4.1 Work &amp; Power</td>
+                            <td class="p-4 font-mono">$W = Fs\cos\theta = mgh$<br>$P = \dfrac{W}{t} = Fv$</td>
+                            <td class="p-4 text-slate-600">Power သည် အလုပ်လုပ်နှုန်းဖြစ်ပြီး SI ယူနစ်မှာ Watt (W) ဖြစ်သည်။ အလျင်တူလျှင် $P = Fv$ ဖြစ်သည်။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">4.2 Efficiency &amp; Machines</td>
+                            <td class="p-4 font-mono">$MA = \dfrac{L}{E}$, $\quad VR = \dfrac{s_{\text{effort}}}{s_{\text{load}}}$<br>$\text{eff} = \dfrac{W_{\text{out}}}{W_{\text{in}}}\times 100\% = \dfrac{MA}{VR}\times 100\%$</td>
+                            <td class="p-4 text-slate-600">လက်တွေ့တွင် ပွတ်တိုက်အားကြောင့် $W_{\text{in}} > W_{\text{out}}$ ဖြစ်သဖြင့် Efficiency သည် $100\%$ ထက် အမြဲနည်းသည်။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">4.3 Coiled Spring &amp; Hooke's Law</td>
+                            <td class="p-4 font-mono">$F = kx$<br>$W = \Delta PE = \frac{1}{2}Fx = \frac{1}{2}kx^2$</td>
+                            <td class="p-4 text-slate-600">Elastic limit အတွင်း ဆွဲဆန့်မှု ($x$) သည် သက်ရောက်အား ($F$) နှင့် တိုက်ရိုက်အချိုးကျသည်။ $k$ သည် Spring constant ($\text{N m}^{-1}$) ဖြစ်သည်။</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="p-4 font-bold text-indigo-700">4.4 Sources of Energy</td>
+                            <td class="p-4 font-mono">Conventional (Non-renewable)<br>vs Non-conventional (Renewable)</td>
+                            <td class="p-4 text-slate-600">Solar, Wind, Hydro, Tidal, Geothermal, Biomass တို့သည် Renewable ဖြစ်ပြီး Coal, Oil, Gas, Nuclear တို့သည် Non-renewable ဖြစ်သည်။</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Jump Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button type="button" onclick="selectArticle('4.1')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Section 4.1</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Power &amp; Its Units</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">3D Crane Lifting Lab ဖြင့် $P = mgh/t = Fv$ နှင့် Horsepower တွက်ချက်ပုံကို စမ်းသပ်ပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('4.2')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Section 4.2</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Efficiency &amp; Simple Machines</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">3D Inclined Plane Lab ဖြင့် $MA$, $VR$ နှင့် Efficiency % ကို လက်တွေ့ကြည့်ရှုပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('4.3')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Section 4.3</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Hooke's Law &amp; Spring</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">3D Coiled Spring Lab ဖြင့် $F = kx$ နှင့် Elastic Potential Energy $\frac{1}{2}kx^2$ ကို စမ်းသပ်ပါ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('4.4')" class="text-left p-5 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition group">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">Section 4.4</span>
+                    <span class="text-indigo-500 group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold text-slate-900 mt-3">Sources of Energy</h4>
+                <p class="text-xs text-slate-500 mt-1 myanmar-text">3D Wind Turbine Lab နှင့် Solar/Hydro/Geothermal/Biomass/Nuclear စွမ်းအင်များ။</p>
+            </button>
+
+            <button type="button" onclick="selectArticle('worked')" class="text-left p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white hover:shadow-md transition group md:col-span-2">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">Exercises 4.1 – 4.4</span>
+                    <span class="text-white group-hover:translate-x-1 transition">→</span>
+                </div>
+                <h4 class="font-bold mt-3">Interactive Physics Solver, Exam Q&amp;A &amp; Self-Check Quiz</h4>
+                <p class="text-xs text-indigo-100 mt-1 myanmar-text">Exercise 4.1 မှ 4.4 အထိ ပုစ္ဆာအားလုံး၏ တွက်နည်းအဆင့်ဆင့်၊ စာမေးပွဲမေးခွန်းများနှင့် Quiz</p>
+            </button>
+        </div>
+    </template>
+
+    <!-- 2. SECTION 4.1: POWER AND ITS UNITS -->
+    <template id="tpl-4.1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">4.1 Work, Power &amp; Its Units</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Work (အလုပ်):</b> သက်ရောက်အား ($\vec{F}$) နှင့် ရွေ့လျားမှု ($\vec{s}$) တို့၏ Scalar product ဖြစ်သည်။ $W = \vec{F}\cdot\vec{s} = Fs\cos\theta$။ ဝတ္ထုတစ်ခုကို အမြင့် $h$ သို့ မတင်လျှင် အလုပ်သည် Potential energy ပြောင်းလဲမှုနှင့် တူညီသည် ($W = \Delta PE = mgh$)။
+                    </p>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Power (စွမ်းအား / အလုပ်လုပ်နှုန်း):</b> အချိန်တစ်ယူနစ်အတွင်း ပြီးမြောက်သော အလုပ်ပမာဏ (The rate of doing work) ဖြစ်သည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Power Equations</div>
+                        <div class="text-base">$$P = \frac{W}{t} = \frac{mgh}{t} \qquad \text{and} \qquad P = \frac{Fs}{t} = F\bar{v} = Fv$$</div>
+                        <ul class="text-xs text-indigo-100 list-disc pl-4 space-y-1 myanmar-text">
+                            <li><b>1 watt (W):</b> 1 စက္ကန့်အတွင်း 1 joule အလုပ်ပြီးမြောက်လျှင် 1 watt ဖြစ်သည် ($1\text{ W} = 1\text{ J s}^{-1}$).</li>
+                            <li><b>CGS System:</b> $\text{erg s}^{-1}$ ($1\text{ W} = 10^7\text{ erg s}^{-1}$).</li>
+                            <li><b>British Engineering System:</b> Horsepower ($\text{hp}$). 1 စက္ကန့်တွင် $550\text{ ft-lb}$ အလုပ်ပြီးလျှင် $1\text{ hp}$ ဖြစ်သည်။</li>
+                            <li>$1\text{ hp} = 550\text{ ft-lb s}^{-1} = 746\text{ W} = 746 \times 10^7\text{ erg s}^{-1}$</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-950 myanmar-text space-y-1.5">
+                        <div class="font-bold">💡 လက်တွေ့အသုံးချမှုနှင့် Exercise Concept (R43)</div>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>ကားအင်ဂျင်၊ ရေစုပ်စက်၊ ရေခဲသေတ္တာ၊ လေအေးပေးစက်နှင့် မီးသီးများကို ၎င်းတို့၏ Power consumption ($\text{W}$, $\text{kW}$, $\text{hp}$) ဖြင့် သတ်မှတ်သည်။</li>
+                            <li><b>R43 (1):</b> အလေးချိန်မတူသော ကျောင်းသား ၂ ဦး အချိန်တူအတွင်း လှေကားထိပ်သို့ တက်လျှင် အလေးချိန်ပိုများသူက $\Delta PE = mgh$ ပိုများ၍ Power ပိုသုံးရသည်။</li>
+                            <li><b>R43 (2):</b> ပြီးမြောက်သောအလုပ်ချင်း မတူပါက Power အစား အလုပ်ပမာဏ (Work done) အလိုက် လုပ်ခပေးခြင်းက ပိုမိုသင့်လျော်သည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Crane Lifting Power ($P = mgh/t = Fv$)</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">Load Mass ($m$) နှင့် Lifting Speed ($v$) ကို ပြောင်းလဲပြီး Power (W &amp; hp) ကို ကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-4-1" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Load Mass ($m$)</span>
+                                <span id="val-41-m" class="text-indigo-600">200 kg</span>
+                            </label>
+                            <input id="sl-41-m" type="range" min="50" max="1000" step="50" value="200" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Lifting Speed ($v$)</span>
+                                <span id="val-41-v" class="text-indigo-600">0.50 m/s</span>
+                            </label>
+                            <input id="sl-41-v" type="range" min="0.1" max="2.5" step="0.1" value="0.5" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Fig 4.1 -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Work Done by Force &amp; Lifting (Fig 4.1)</h4>
+                    <svg viewBox="0 0 500 175" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- (a) Pushing/Pulling at angle -->
+                        <line x1="25" y1="135" x2="230" y2="135" stroke="#64748b" stroke-width="2"/>
+                        <rect x="65" y="95" width="55" height="40" rx="5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+                        <path d="M 120 115 L 185 115 M 179 110 L 186 115 L 179 120" stroke="#059669" stroke-width="2" fill="none"/>
+                        <text x="195" y="119" font-size="11" font-weight="bold" fill="#059669">s</text>
+                        <path d="M 120 115 L 175 75 M 167 74 L 176 74 L 172 82" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+                        <text x="182" y="75" font-size="11" font-weight="bold" fill="#dc2626">F</text>
+                        <path d="M 145 115 A 25 25 0 0 0 140 100" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="150" y="106" font-size="10" font-weight="bold" fill="#1e293b">θ</text>
+                        <text x="125" y="160" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">(a) W = F s cos θ</text>
+
+                        <!-- (b) Lifting height h -->
+                        <line x1="280" y1="135" x2="475" y2="135" stroke="#64748b" stroke-width="2"/>
+                        <line x1="340" y1="45" x2="440" y2="45" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                        <rect x="360" y="30" width="45" height="32" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <text x="382" y="50" font-size="10" font-weight="bold" text-anchor="middle" fill="#78350f">m</text>
+                        <path d="M 382 62 L 382 95 M 377 88 L 382 96 L 387 88" stroke="#dc2626" stroke-width="2" fill="none"/>
+                        <text x="394" y="88" font-size="10" font-weight="bold" fill="#dc2626">mg</text>
+                        <line x1="330" y1="45" x2="330" y2="135" stroke="#2563eb" stroke-width="1.5"/>
+                        <text x="315" y="95" font-size="11" font-weight="bold" fill="#2563eb">h</text>
+                        <text x="380" y="160" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">(b) W = ΔPE = mgh</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. SECTION 4.2: EFFICIENCY & SIMPLE MACHINES -->
+    <template id="tpl-4.2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">4.2 Efficiency &amp; Simple Machines</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Simple Machine (ရိုးရှင်းစက်ပစ္စည်း):</b> အားပမာဏကို ချဲ့ထွင်ပေးပြီး (amplifies force) နေရာပြောင်းလဲပေးနိုင်သော စက်ပစ္စည်းဖြစ်သည်။ ရိုးရှင်းစက် ၆ မျိုးမှာ <b>Lever (ကော်တံ)၊ Wheel and axle (ဘီးနှင့်ဝင်ရိုး)၊ Pulley (စက်သီး)၊ Inclined plane (စောင်းပြင်)၊ Screw (ဝက်အူ)</b> နှင့် <b>Wedge (သပ်)</b> တို့ ဖြစ်ကြသည်။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">MA, VR &amp; Efficiency Formulae</div>
+                        <div class="text-base">$$MA = \frac{L}{E}, \qquad VR = \frac{s_{\text{effort}}}{s_{\text{load}}}$$</div>
+                        <div class="text-base">$$\text{efficiency} = \frac{W_{\text{out}}}{W_{\text{in}}} \times 100\% = \frac{MA}{VR} \times 100\%$$</div>
+                        <ul class="text-xs text-indigo-100 list-disc pl-4 space-y-1 myanmar-text">
+                            <li><b>Mechanical Advantage ($MA$):</b> ဝန် ($L$) နှင့် စိုက်ထုတ်အား ($E$) အချိုးဖြစ်ပြီး ပွတ်တိုက်အား (friction) အပေါ် မူတည်သည်။</li>
+                            <li><b>Velocity Ratio ($VR$):</b> $E$ ရွေ့သွားသောအကွာအဝေး ($s_{\text{effort}}$) နှင့် $L$ ရွေ့သွားသောအကွာအဝေး ($s_{\text{load}}$) အချိုးဖြစ်ပြီး ပုံမှန်အားဖြင့် $1$ ထက် များစွာကြီးသည်။</li>
+                            <li><b>100% Efficiency မဖြစ်နိုင်ရခြင်း (R47):</b> လက်တွေ့တွင် ပွတ်တိုက်အားကြောင့် $W_{\text{in}}$ သည် $W_{\text{out}}$ ထက် အမြဲပိုများသဖြင့် Efficiency သည် $100\%$ ထက် အမြဲနည်းသည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Inclined Plane ($MA$, $VR$ &amp; Efficiency)</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">စောင်းပြင်အမြင့် ($h$) နှင့် စိုက်ထုတ်အား ($E$) ကို ပြောင်းလဲပြီး စွမ်းဆောင်ရည်ကို ကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-4-2" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Plane Height $h$ ($L_{\text{plane}}=13\text{ m}$)</span>
+                                <span id="val-42-h" class="text-indigo-600">5.0 m</span>
+                            </label>
+                            <input id="sl-42-h" type="range" min="2" max="10" step="0.5" value="5" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Effort Force ($E$) for 40 kg Box</span>
+                                <span id="val-42-e" class="text-indigo-600">200 N</span>
+                            </label>
+                            <input id="sl-42-e" type="range" min="160" max="400" step="10" value="200" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: 6 Simple Machines / Inclined Plane -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Inclined Plane &amp; Pulley (Figs 4.2 &amp; 4.3)</h4>
+                    <svg viewBox="0 0 500 175" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- Inclined plane -->
+                        <polygon points="40,140 230,140 230,55" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                        <g transform="translate(135,96) rotate(-24)">
+                            <rect x="-20" y="-22" width="40" height="22" rx="3" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+                            <path d="M 20 -11 L 58 -11 M 52 -15 L 59 -11 L 52 -7" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+                            <text x="64" y="-7" font-size="10" font-weight="bold" fill="#dc2626">E</text>
+                        </g>
+                        <text x="242" y="102" font-size="10" font-weight="bold" fill="#1e293b">h (s_load)</text>
+                        <text x="120" y="82" font-size="10" font-weight="bold" fill="#2563eb" transform="rotate(-24 120 82)">s_effort</text>
+                        <text x="135" y="162" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Inclined Plane: VR = s_effort / h</text>
+
+                        <!-- Pulley -->
+                        <line x1="310" y1="22" x2="450" y2="22" stroke="#334155" stroke-width="4"/>
+                        <line x1="380" y1="22" x2="380" y2="55" stroke="#475569" stroke-width="2"/>
+                        <circle cx="380" cy="65" r="22" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                        <line x1="358" y1="65" x2="358" y2="120" stroke="#475569" stroke-width="2"/>
+                        <rect x="342" y="120" width="32" height="26" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                        <text x="358" y="137" font-size="10" font-weight="bold" text-anchor="middle" fill="#78350f">L</text>
+                        <path d="M 402 65 L 402 128 M 397 121 L 402 129 L 407 121" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+                        <text x="415" y="125" font-size="10.5" font-weight="bold" fill="#dc2626">Effort (E)</text>
+                        <text x="380" y="162" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Pulley: MA = L / E</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. SECTION 4.3: STRETCHING OF COILED SPRING -->
+    <template id="tpl-4.3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">4.3 Stretching of Coiled Spring &amp; Hooke's Law</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Elasticity (ပြန်ကန်သတ္တိ):</b> သက်ရောက်အားကို ဖယ်ရှားလိုက်သောအခါ မူလပုံသဏ္ဌာန်နှင့် အရွယ်အစားသို့ ပြန်လည်ရောက်ရှိနိုင်သော ဂုဏ်သတ္တိဖြစ်သည်။<br>
+                        <b>Elastic Limit:</b> ထိုကန့်သတ်ချက်ထက် ကျော်လွန်ဆွဲဆန့်လျှင် မူလပုံသဏ္ဌာန်သို့ ပြန်မရောက်နိုင်တော့သော အတိုင်းအတာ (ဝတ္ထုတစ်ခုနှင့်တစ်ခု မတူညီပါ)။
+                    </p>
+                    <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Hooke's Law &amp; Elastic Potential Energy</div>
+                        <div class="text-base">$$F = k x \qquad \text{and} \qquad W = \Delta PE = \frac{1}{2} F x = \frac{1}{2} k x^2$$</div>
+                        <ul class="text-xs text-indigo-100 list-disc pl-4 space-y-1 myanmar-text">
+                            <li><b>Hooke's Law:</b> Elastic limit မကျော်လွန်သမျှ ဆွဲဆန့်မှု (extension/strain $x$) သည် သက်ရောက်အား (stress $F$) နှင့် တိုက်ရိုက်အချိုးကျသည်။</li>
+                            <li>$k$ သည် <b>Spring constant</b> ဖြစ်ပြီး SI ယူနစ်မှာ $\text{N m}^{-1}$ ဖြစ်သည်။</li>
+                            <li>$F$–$x$ မျဉ်းဖြောင့်ဂရပ်အောက်ရှိ တြိဂံဧရိယာ ($\frac{1}{2}Fx = \frac{1}{2}kx^2$) သည် စပရိန်ထဲတွင် သိုလှောင်ထားသော <b>Elastic Potential Energy</b> ဖြစ်သည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Coiled Spring &amp; Hooke's Law</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">Load ($F$) နှင့် Spring Constant ($k$) ကို ပြောင်းလဲပြီး Extension ($x$) နှင့် $PE$ ကို ကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-4-3" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Applied Load ($F$)</span>
+                                <span id="val-43-f" class="text-indigo-600">25 N</span>
+                            </label>
+                            <input id="sl-43-f" type="range" min="0" max="100" step="5" value="25" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Spring Constant ($k$)</span>
+                                <span id="val-43-k" class="text-indigo-600">200 N/m</span>
+                            </label>
+                            <input id="sl-43-k" type="range" min="100" max="600" step="25" value="200" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Fig 4.5 -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Force-Extension Graph &amp; Stored Energy (Fig 4.5)</h4>
+                    <svg viewBox="0 0 500 180" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- Axes -->
+                        <line x1="70" y1="145" x2="260" y2="145" stroke="#334155" stroke-width="2"/>
+                        <line x1="70" y1="145" x2="70" y2="25" stroke="#334155" stroke-width="2"/>
+                        <polygon points="70,145 220,145 220,45" fill="#bfdbfe" opacity="0.8"/>
+                        <line x1="70" y1="145" x2="220" y2="45" stroke="#2563eb" stroke-width="3"/>
+                        <line x1="220" y1="45" x2="220" y2="145" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+                        <text x="165" y="120" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Area = ½ F x = ½ k x²</text>
+                        <text x="220" y="162" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Extension (x)</text>
+                        <text x="45" y="85" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b" transform="rotate(-90 45 85)">Force (F)</text>
+
+                        <!-- Spring Comparison -->
+                        <line x1="330" y1="25" x2="450" y2="25" stroke="#334155" stroke-width="4"/>
+                        <path d="M 355 25 L 355 38 L 347 43 L 363 49 L 347 55 L 363 61 L 355 66 L 355 80" fill="none" stroke="#475569" stroke-width="2"/>
+                        <text x="355" y="96" font-size="10" font-weight="bold" text-anchor="middle" fill="#475569">ℓ₀</text>
+                        <path d="M 420 25 L 420 38 L 412 46 L 428 56 L 412 66 L 428 76 L 412 86 L 428 96 L 420 104 L 420 118" fill="none" stroke="#059669" stroke-width="2"/>
+                        <rect x="406" y="118" width="28" height="22" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                        <text x="420" y="133" font-size="10" font-weight="bold" text-anchor="middle" fill="#78350f">F</text>
+                        <line x1="368" y1="80" x2="404" y2="80" stroke="#dc2626" stroke-width="1" stroke-dasharray="3,2"/>
+                        <line x1="368" y1="118" x2="404" y2="118" stroke="#dc2626" stroke-width="1" stroke-dasharray="3,2"/>
+                        <text x="386" y="103" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#dc2626">x</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 5. SECTION 4.4: SOURCES OF ENERGY -->
+    <template id="tpl-4.4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-xl font-bold text-slate-900">4.4 Sources of Energy (စွမ်းအင်အရင်းအမြစ်များ)</h2>
+                    <p class="text-sm text-slate-700 myanmar-text">
+                        <b>Energy (စွမ်းအင်):</b> အလုပ်လုပ်နိုင်စွမ်း (ability to do work) ဖြစ်သည်။ စွမ်းအင်အရင်းအမြစ်များကို အဓိကအားဖြင့် ၂ မျိုးခွဲခြားနိုင်သည်။
+                    </p>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="p-3 font-bold">Conventional (Non-renewable)</th>
+                                    <th class="p-3 font-bold">Non-conventional (Renewable)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="p-2.5">Coal (ကျောက်မီးသွေး)</td><td class="p-2.5">Solar energy (နေရောင်ခြည်)</td></tr>
+                                <tr><td class="p-2.5">Petroleum / Oil &amp; Natural Gas</td><td class="p-2.5">Wind energy (လေစွမ်းအင်)</td></tr>
+                                <tr><td class="p-2.5">Nuclear energy (Uranium/Thorium)</td><td class="p-2.5">Hydro &amp; Tidal energy (ရေအား/ဒီရေ)</td></tr>
+                                <tr><td class="p-2.5">Electricity, Firewood, Straw</td><td class="p-2.5">Geothermal &amp; Biomass energy</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 myanmar-text space-y-1.5">
+                        <div class="font-bold">🌱 Renewable Energy အဓိကအချက်များ</div>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Solar Energy:</b> Photovoltaic cells ဖြင့် နေရောင်ခြည်ကို DC လျှပ်စစ်အဖြစ် တိုက်ရိုက်ပြောင်းလဲသည်။</li>
+                            <li><b>Wind Energy:</b> Pitch control (blade angle)၊ Yaw drive (လေလာရာဘက်လှည့်)၊ Nacelle (generator &amp; gearbox)၊ Anemometer (လေတိုက်နှုန်း) နှင့် Wind vane (လေတိုက်ရာအရပ်) တို့ ပါဝင်သည်။</li>
+                            <li><b>Hydro &amp; Tidal:</b> ရေကာတာမှစီးကျရေနှင့် ဒီရေအတက်အကျ (twice-daily tidal currents) ဖြင့် Turbine လည်စေသည်။</li>
+                            <li><b>Geothermal &amp; Biomass:</b> ကမ္ဘာ့မြေအောက်အပူ (volcanism areas) နှင့် အပင်/တိရစ္ဆာန်အညစ်အကြေး (methane, ethanol, biodiesel) မှ စွမ်းအင်ထုတ်သည်။</li>
+                            <li><b>အကျိုးကျေးဇူးများ:</b> အခမဲ့ရရှိနိုင်ခြင်း၊ ရေရှည်တည်တံ့ခြင်းနှင့် ဖန်လုံအိမ်ဓာတ်ငွေ့ (GHG: $\text{CO}_2, \text{CH}_4, \text{NO}, \text{CFC-12}, \text{HFC-23}, \text{SF}_6, \text{NF}_3$) ထုတ်လွှတ်မှု အနည်းဆုံး/သုည ဖြစ်ခြင်း။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔬 3D Lab: Wind Turbine Energy Generator</h3>
+                            <p class="text-xs text-slate-500 myanmar-text">Wind Speed နှင့် Blade Pitch Angle ကို ပြောင်းလဲပြီး 3D Turbine လည်ပတ်မှုကို ကြည့်ပါ။</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Interactive 3D</span>
+                    </div>
+
+                    <div id="sim-4-4" class="canvas-container"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Wind Speed</span>
+                                <span id="val-44-ws" class="text-indigo-600">8 m/s</span>
+                            </label>
+                            <input id="sl-44-ws" type="range" min="2" max="20" step="1" value="8" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Yaw Direction</span>
+                                <span id="val-44-yaw" class="text-indigo-600">0°</span>
+                            </label>
+                            <input id="sl-44-yaw" type="range" min="-45" max="45" step="5" value="0" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Diagram: Solar PV & Hydroelectric -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-bold text-sm text-slate-900 mb-3">📐 SVG Diagram: Solar Cell &amp; Hydroelectric Dam (Figs 4.8 &amp; 4.10)</h4>
+                    <svg viewBox="0 0 500 170" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100">
+                        <!-- Solar Cell -->
+                        <rect x="35" y="70" width="160" height="22" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                        <rect x="35" y="92" width="160" height="22" fill="#3b82f6" stroke="#1e40af" stroke-width="1.5"/>
+                        <text x="115" y="85" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0c4a6e">n-type semiconductor (-)</text>
+                        <text x="115" y="107" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#ffffff">p-type semiconductor (+)</text>
+                        <path d="M 75 30 L 95 65 M 115 30 L 135 65" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+                        <text x="105" y="24" font-size="10" font-weight="bold" text-anchor="middle" fill="#d97706">Sunlight</text>
+                        <text x="115" y="150" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Solar PV Cell (DC Output)</text>
+
+                        <!-- Hydro Dam -->
+                        <polygon points="270,130 330,130 315,45 270,45" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                        <rect x="240" y="55" width="35" height="75" fill="#60a5fa" opacity="0.7"/>
+                        <path d="M 275 110 L 385 110 L 385 128" fill="none" stroke="#2563eb" stroke-width="8"/>
+                        <circle cx="385" cy="112" r="14" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <text x="385" y="116" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#78350f">Gen</text>
+                        <text x="360" y="150" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Hydroelectric Power Plant</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 6. WORKED EXAMPLES, EXAM Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Problem Solver -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Interactive Simulator</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">🧮 Chapter 4 Physics Problem Solver (Exercises 4.1 – 4.3)</h2>
+                </div>
+                <select id="solver-case" onchange="runPhysicsSolver()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800">
+                    <option value="ex41_e01">Ex 4.1 (E01/E02): Work &amp; Power Lifting ($P = mgh/t$)</option>
+                    <option value="ex41_e03">Ex 4.1 (E03/Q02): Power, Force &amp; Velocity ($P = Fv$)</option>
+                    <option value="ex42_e04">Ex 4.2 (E04/Q09): Machine $MA$, $VR$ &amp; Efficiency</option>
+                    <option value="ex42_e06">Ex 4.2 (E06): Inclined Plane Efficiency</option>
+                    <option value="ex43_e07">Ex 4.3 (E07/E08): Hooke's Law &amp; Spring Energy</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3" id="solver-inputs"></div>
+                <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-5 space-y-3" id="solver-output"></div>
+            </div>
+        </div>
+
+        <!-- Exam Q&A Accordion -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">📝 စာမေးပွဲမေးခွန်းများနှင့် အဖြေများ (Exercises 4.1 – 4.4 Key Q&amp;A)</h2>
+            <div class="space-y-3 myanmar-text text-sm">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>1. Ex 4.1 (R43): အလေးချိန်မတူသော ကျောင်းသား ၂ ဦး အချိန်တူအတွင်း လှေကားတက်လျှင် မည်သူက Power ပိုသုံးသနည်း?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        အလေးချိန်ပိုများသော ကျောင်းသားက Power ပိုသုံးရသည်။ အကြောင်းမှာ Potential energy ပြောင်းလဲမှု ($\Delta PE = mgh$) နှင့် အလုပ်ပမာဏ ($W$) ပိုများပြီး အချိန် $t$ တူညီသောကြောင့် $P = W/t$ ပိုကြီးသောကြောင့်ဖြစ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>2. Ex 4.2 (R47): Efficiency 100% ရှိသော စက်တစ်လုံး တည်ဆောက်ရန် ဖြစ်နိုင်ပါသလား? ရှင်းပြပါ။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        လက်တွေ့တွင် မဖြစ်နိုင်ပါ။ စက်ပစ္စည်းများတွင် ပွတ်တိုက်အား (friction) ကြောင့် စွမ်းအင်အချို့ ဆုံးရှုံးရသဖြင့် Input work ($W_{\text{in}}$) သည် Output work ($W_{\text{out}}$) ထက် အမြဲပိုများသည်။ ထို့ကြောင့် Efficiency သည် $100\%$ ထက် အမြဲနည်းသည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>3. Ex 4.3 (R49): မတူညီသော Elastic bodies များ၏ Elastic limit သည် တူညီပါသလား?</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        မတူညီပါ (Different)။ အရာဝတ္ထုအမျိုးအစားအလိုက် Elastic limit ကွဲပြားသည်။ ကြိုး (threads) နှင့် သားရေကွင်း (rubber bands) များတွင်လည်း Elasticity ဂုဏ်သတ္တိရှိသည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>4. Ex 4.4 (R54): Renewable နှင့် Non-renewable စွမ်းအင်အရင်းအမြစ်များကို ဥပမာနှင့်တကွ ဖော်ပြပါ။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed">
+                        <b>Renewable (Non-conventional):</b> Solar energy, Wind energy, Hydro energy, Tidal energy, Geothermal energy, Biomass energy.<br>
+                        <b>Non-renewable (Conventional):</b> Coal, Petroleum (oil), Natural gas, Nuclear energy, Firewood, Straw.
+                    </p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Self-Check Quiz -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">🎯 Chapter 4 Self-Check Quiz (8 Questions)</h2>
+                    <p class="text-xs text-slate-500 myanmar-text">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ။</p>
+                </div>
+                <span id="quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Score: 0 / 8</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </div>
+    </template>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        let currentArticleId = 'overview';
+        let activeScenes = [];
+
+        function goPage(url) {
+            window.location.href = url;
+        }
+
+        function clearActiveScenes() {
+            activeScenes.forEach(r => {
+                cancelAnimationFrame(r.animId);
+                r.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function init3DViewer(containerId, legendHtml, buildSceneCallback) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return null;
+
+            container.querySelectorAll('canvas, .v3d-ui').forEach(n => n.remove());
+            activeScenes = activeScenes.filter(r => {
+                if (r.cid === containerId) {
+                    cancelAnimationFrame(r.animId);
+                    r.renderer.dispose();
+                    return false;
+                }
+                return true;
+            });
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 390;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 2.2, 7.6);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-legend" style="position:absolute;top:8px;left:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;font-weight:700;color:#e2e8f0;background:rgba(15,23,42,.74);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.15);">
+                    ${legendHtml}
+                </div>
+                <button type="button" class="v3d-btn">🏷️ ရှင်းလင်းချက်: ON</button>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in" title="ချဲ့ရန်">+</button>
+                    <button type="button" data-z="out" title="ချုံ့ရန်">−</button>
+                    <button type="button" data-z="reset" title="မူလအတိုင်း">⟲</button>
+                </div>
+                <div class="v3d-labels"></div>
+                <div class="v3d-hint">👆 ဆွဲ၍လှည့်ပါ · + − ဖြင့် ချုံ့ချဲ့ပါ</div>
+                <div class="v3d-info"></div>
+            `;
+            container.appendChild(ui);
+
+            const labelBox = ui.querySelector('.v3d-labels');
+            const infoBox = ui.querySelector('.v3d-info');
+            const labels = [];
+
+            const api = {
+                label(text, pos, color = '#818cf8', obj = null) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color;
+                    el.innerHTML = text;
+                    labelBox.appendChild(el);
+                    const item = {
+                        el, obj,
+                        pos: pos.clone ? pos.clone() : new THREE.Vector3(...pos),
+                        setPos(x, y, z) { this.pos.set(x, y, z); },
+                        setVisible(v) { this.el.style.display = v ? '' : 'none'; }
+                    };
+                    labels.push(item);
+                    return item;
+                },
+                info(html) { infoBox.innerHTML = html; }
+            };
+
+            const btn = ui.querySelector('.v3d-btn');
+            btn.addEventListener('click', () => {
+                const isHidden = labelBox.style.display === 'none';
+                labelBox.style.display = isHidden ? '' : 'none';
+                infoBox.style.display = isHidden ? '' : 'none';
+                btn.textContent = '🏷️ ရှင်းလင်းချက်: ' + (isHidden ? 'ON' : 'OFF');
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(6, 10, 7);
+            scene.add(dirLight1);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const customUpdate = buildSceneCallback(rootGroup, camera, scene, api);
+            camera.lookAt(0, 0, 0);
+            const camPos0 = camera.position.clone();
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        /* ========== 3D LAB 4.1: CRANE LIFTING POWER ========== */
+        function mountSim4_1() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Crane Tower</span><span><i style="color:#38bdf8">●</i> Load (mg)</span><span><i style="color:#34d399">●</i> Power Output</span>`;
+            init3DViewer('sim-4-1', legend, (root, camera, scene, api) => {
+                const ground = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 4), new THREE.MeshPhongMaterial({ color: 0x334155 }));
+                ground.position.set(0, -2.0, 0);
+                root.add(ground);
+
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.0, 0.45), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                tower.position.set(-1.5, 0.1, 0);
+                root.add(tower);
+
+                const boom = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.3, 0.35), new THREE.MeshPhongMaterial({ color: 0xfbbf24 }));
+                boom.position.set(0.1, 2.0, 0);
+                root.add(boom);
+
+                const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 8), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
+                root.add(cable);
+
+                const load = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.95), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                root.add(load);
+
+                const lblLoad = api.label('Load', [1.2, 0, 0], '#38bdf8', root);
+                const lblPower = api.label('P = Fv', [0.1, 2.4, 0], '#34d399', root);
+
+                const slM = document.getElementById('sl-41-m');
+                const slV = document.getElementById('sl-41-v');
+                let yOff = -1.2;
+
+                return (dt) => {
+                    const m = parseFloat(slM.value);
+                    const v = parseFloat(slV.value);
+                    document.getElementById('val-41-m').textContent = m + ' kg';
+                    document.getElementById('val-41-v').textContent = v.toFixed(2) + ' m/s';
+
+                    yOff += dt * v * 0.9;
+                    if (yOff > 1.1) yOff = -1.3;
+
+                    load.position.set(1.2, yOff, 0);
+                    const cableLen = 1.9 - (yOff + 0.42);
+                    cable.scale.y = cableLen;
+                    cable.position.set(1.2, yOff + 0.42 + cableLen / 2, 0);
+
+                    const F = m * 9.8;
+                    const P = F * v;
+                    const hp = P / 746;
+
+                    lblLoad.el.innerHTML = `m=${m}kg (W=${F.toFixed(0)}N)`;
+                    lblLoad.setPos(1.2, yOff - 0.65, 0);
+                    lblPower.el.innerHTML = `P = ${P.toFixed(0)} W (${hp.toFixed(2)} hp)`;
+
+                    api.info(`<b>Crane Power:</b> $F = mg = ${F.toFixed(0)}\\text{ N}$ | $P = Fv = ${P.toFixed(0)}\\text{ W} = ${(P/1000).toFixed(2)}\\text{ kW} = ${hp.toFixed(2)}\\text{ hp}$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 4.2: INCLINED PLANE EFFICIENCY ========== */
+        function mountSim4_2() {
+            const legend = `<span><i style="color:#94a3b8">●</i> Inclined Plane</span><span><i style="color:#38bdf8">●</i> 40 kg Box</span><span><i style="color:#f43f5e">●</i> Effort E</span>`;
+            init3DViewer('sim-4-2', legend, (root, camera, scene, api) => {
+                const base = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.2, 2.5), new THREE.MeshPhongMaterial({ color: 0x334155 }));
+                base.position.set(0, -1.6, 0);
+                root.add(base);
+
+                const rampGroup = new THREE.Group();
+                rampGroup.position.set(-2.2, -1.5, 0);
+                root.add(rampGroup);
+
+                const ramp = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.16, 1.4), new THREE.MeshPhongMaterial({ color: 0x64748b }));
+                ramp.position.set(2.3, 0, 0);
+                rampGroup.add(ramp);
+
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.6, 0.75), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                rampGroup.add(box);
+
+                const lblEff = api.label('Efficiency', [0, 1.4, 0], '#34d399', root);
+                const lblBox = api.label('40 kg', [0, 0.5, 0], '#38bdf8', box);
+
+                const slH = document.getElementById('sl-42-h');
+                const slE = document.getElementById('sl-42-e');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const h = parseFloat(slH.value);
+                    const E = parseFloat(slE.value);
+                    document.getElementById('val-42-h').textContent = h.toFixed(1) + ' m';
+                    document.getElementById('val-42-e').textContent = E + ' N';
+
+                    const L_plane = 13.0;
+                    const angle = Math.asin(Math.min(0.95, h / L_plane));
+                    rampGroup.rotation.z = angle;
+
+                    const posAlong = 1.0 + ((Math.sin(t * 1.2) * 0.5 + 0.5) * 2.8);
+                    box.position.set(posAlong, 0.38, 0);
+
+                    const L = 40 * 9.8; // 392 N
+                    const MA = L / E;
+                    const VR = L_plane / h;
+                    const eff = Math.min(99.9, (MA / VR) * 100);
+
+                    lblEff.el.innerHTML = `Eff = ${eff.toFixed(1)}%`;
+                    lblBox.el.innerHTML = `L=${L.toFixed(0)}N | E=${E}N`;
+
+                    api.info(`<b>Inclined Plane:</b> $MA = \\frac{${L.toFixed(0)}}{${E}} = ${MA.toFixed(2)}$ | $VR = \\frac{13}{${h.toFixed(1)}} = ${VR.toFixed(2)}$ | <b>Efficiency</b> = ${eff.toFixed(1)}%`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 4.3: COILED SPRING & HOOKE'S LAW ========== */
+        function mountSim4_3() {
+            const legend = `<span><i style="color:#cbd5e1">●</i> Spring Coil</span><span><i style="color:#f59e0b">●</i> Hanging Load</span>`;
+            init3DViewer('sim-4-3', legend, (root, camera, scene, api) => {
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 0.6), new THREE.MeshPhongMaterial({ color: 0x475569 }));
+                topBar.position.set(0, 2.2, 0);
+                root.add(topBar);
+
+                const coils = [];
+                const numCoils = 10;
+                const coilMat = new THREE.MeshPhongMaterial({ color: 0xcbd5e1, shininess: 90 });
+                for (let i = 0; i < numCoils; i++) {
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 12, 24), coilMat);
+                    ring.rotation.x = Math.PI / 2;
+                    root.add(ring);
+                    coils.push(ring);
+                }
+
+                const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.7, 24), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                root.add(weight);
+
+                const lblExt = api.label('x', [1.1, 0, 0], '#38bdf8', root);
+                const lblPE = api.label('PE', [-1.2, -0.5, 0], '#34d399', root);
+
+                const slF = document.getElementById('sl-43-f');
+                const slK = document.getElementById('sl-43-k');
+
+                return () => {
+                    const F = parseFloat(slF.value);
+                    const k = parseFloat(slK.value);
+                    document.getElementById('val-43-f').textContent = F + ' N';
+                    document.getElementById('val-43-k').textContent = k + ' N/m';
+
+                    const x = F / k;
+                    const pe = 0.5 * k * x * x;
+
+                    const restLen = 1.6;
+                    const stretchedLen = restLen + Math.min(2.2, x * 2.5);
+                    for (let i = 0; i < numCoils; i++) {
+                        const frac = (i + 0.5) / numCoils;
+                        coils[i].position.y = 2.05 - frac * stretchedLen;
+                    }
+                    weight.position.y = 2.05 - stretchedLen - 0.35;
+
+                    lblExt.el.innerHTML = `x = ${(x * 100).toFixed(1)} cm`;
+                    lblExt.setPos(1.1, weight.position.y + 0.3, 0);
+                    lblPE.el.innerHTML = `PE = ${pe.toFixed(2)} J`;
+                    lblPE.setPos(-1.2, weight.position.y, 0);
+
+                    api.info(`<b>Hooke's Law:</b> $x = \\frac{F}{k} = \\frac{${F}}{${k}} = ${x.toFixed(3)}\\text{ m}$ (${(x*100).toFixed(1)} cm) | <b>Elastic PE:</b> $\\frac{1}{2}kx^2 = ${pe.toFixed(2)}\\text{ J}$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 4.4: WIND TURBINE GENERATOR ========== */
+        function mountSim4_4() {
+            const legend = `<span><i style="color:#e2e8f0">●</i> Rotor Blades</span><span><i style="color:#38bdf8">●</i> Nacelle (Generator)</span>`;
+            init3DViewer('sim-4-4', legend, (root, camera, scene, api) => {
+                const ground = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.2, 32), new THREE.MeshPhongMaterial({ color: 0x065f46 }));
+                ground.position.set(0, -2.1, 0);
+                root.add(ground);
+
+                const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 3.4, 24), new THREE.MeshPhongMaterial({ color: 0xe2e8f0 }));
+                tower.position.set(0, -0.35, 0);
+                root.add(tower);
+
+                const yawGroup = new THREE.Group();
+                yawGroup.position.set(0, 1.35, 0);
+                root.add(yawGroup);
+
+                const nacelle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 1.15), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                yawGroup.add(nacelle);
+
+                const rotorGroup = new THREE.Group();
+                rotorGroup.position.set(0, 0, 0.65);
+                yawGroup.add(rotorGroup);
+
+                const hub = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshPhongMaterial({ color: 0xf8fafc }));
+                rotorGroup.add(hub);
+
+                const bladeMat = new THREE.MeshPhongMaterial({ color: 0xf8fafc });
+                for (let i = 0; i < 3; i++) {
+                    const bWrap = new THREE.Group();
+                    bWrap.rotation.z = (i * 2 * Math.PI) / 3;
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, 0.05), bladeMat);
+                    blade.position.y = 0.95;
+                    bWrap.add(blade);
+                    rotorGroup.add(bWrap);
+                }
+
+                const lblNacelle = api.label('Nacelle (Generator)', [0, 1.9, 0], '#38bdf8', root);
+                const lblPower = api.label('Output', [1.4, -0.5, 0], '#34d399', root);
+
+                const slWs = document.getElementById('sl-44-ws');
+                const slYaw = document.getElementById('sl-44-yaw');
+
+                return (dt) => {
+                    const ws = parseFloat(slWs.value);
+                    const yaw = parseFloat(slYaw.value);
+                    document.getElementById('val-44-ws').textContent = ws + ' m/s';
+                    document.getElementById('val-44-yaw').textContent = yaw + '°';
+
+                    yawGroup.rotation.y = (yaw * Math.PI) / 180;
+                    rotorGroup.rotation.z -= dt * ws * 0.45;
+
+                    // Power roughly proportional to v^3 * cos(yaw)
+                    const effYaw = Math.max(0, Math.cos((yaw * Math.PI) / 180));
+                    const kW = 0.5 * Math.pow(ws, 3) * effYaw * 0.35;
+                    lblPower.el.innerHTML = `P ≈ ${kW.toFixed(0)} kW`;
+
+                    api.info(`<b>Wind Turbine:</b> Wind = ${ws} m/s | Yaw = ${yaw}° | Estimated Output Power $\\approx ${kW.toFixed(0)}\\text{ kW}$ (Renewable Clean Energy)`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS PROBLEM SOLVER ========== */
+        const SOLVER_CASES = {
+            ex41_e01: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 4.1 (E01/E02): Lifting Power</div>
+                    <div><label class="text-xs font-bold text-slate-700">Mass $m$ (kg)</label><input id="sv-m" type="number" value="70" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Height $h$ (m)</label><input id="sv-h" type="number" value="3" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Time $t$ (s)</label><input id="sv-t" type="number" value="2" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const m = parseFloat(document.getElementById('sv-m').value) || 0;
+                    const h = parseFloat(document.getElementById('sv-h').value) || 0;
+                    const t = parseFloat(document.getElementById('sv-t').value) || 1;
+                    const W = m * 9.8 * h;
+                    const P = W / t;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution (g = 9.8 m/s²)</div>
+                        <div class="text-sm font-mono">W = ΔPE = mgh = ${m} × 9.8 × ${h} = <span class="text-emerald-300 font-bold">${W.toFixed(1)} J</span></div>
+                        <div class="text-sm font-mono">P = W / t = ${W.toFixed(1)} / ${t} = <span class="text-emerald-300 font-bold">${P.toFixed(1)} W</span></div>
+                    `;
+                }
+            },
+            ex41_e03: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 4.1 (E03/Q02): P = Fv</div>
+                    <div><label class="text-xs font-bold text-slate-700">Force / Weight $F$ (N)</label><input id="sv-f" type="number" value="450" step="50" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Constant Velocity $v$ (m/s)</label><input id="sv-v" type="number" value="37.5" step="0.5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const F = parseFloat(document.getElementById('sv-f').value) || 0;
+                    const v = parseFloat(document.getElementById('sv-v').value) || 0;
+                    const P = F * v;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">P = F v = ${F} × ${v} = <span class="text-emerald-300 font-bold">${P.toFixed(1)} W</span> (${(P/746).toFixed(2)} hp)</div>
+                    `;
+                }
+            },
+            ex42_e04: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 4.2 (E04/Q09): Machine MA, VR &amp; Eff</div>
+                    <div><label class="text-xs font-bold text-slate-700">Velocity Ratio $VR$</label><input id="sv-vr" type="number" value="25" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Load $L$ (N)</label><input id="sv-l" type="number" value="3300" step="100" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Effort $E$ (N)</label><input id="sv-e" type="number" value="165" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const vr = parseFloat(document.getElementById('sv-vr').value) || 1;
+                    const l = parseFloat(document.getElementById('sv-l').value) || 0;
+                    const e = parseFloat(document.getElementById('sv-e').value) || 1;
+                    const ma = l / e;
+                    const eff = (ma / vr) * 100;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">MA = L / E = ${l} / ${e} = <span class="text-emerald-300 font-bold">${ma.toFixed(2)}</span></div>
+                        <div class="text-sm font-mono">Efficiency = (MA / VR) × 100% = (${ma.toFixed(2)} / ${vr}) × 100% = <span class="text-emerald-300 font-bold">${eff.toFixed(2)}%</span></div>
+                    `;
+                }
+            },
+            ex42_e06: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 4.2 (E06): Inclined Plane</div>
+                    <div><label class="text-xs font-bold text-slate-700">Mass $m$ (kg)</label><input id="sv-im" type="number" value="40" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Plane Length $s_{\\text{effort}}$ (m)</label><input id="sv-is" type="number" value="13" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Height $h$ (m)</label><input id="sv-ih" type="number" value="5" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Effort $E$ (N)</label><input id="sv-ie" type="number" value="200" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const m = parseFloat(document.getElementById('sv-im').value) || 0;
+                    const s = parseFloat(document.getElementById('sv-is').value) || 1;
+                    const h = parseFloat(document.getElementById('sv-ih').value) || 1;
+                    const E = parseFloat(document.getElementById('sv-ie').value) || 1;
+                    const L = m * 9.8;
+                    const MA = L / E;
+                    const VR = s / h;
+                    const Wout = L * h;
+                    const Win = E * s;
+                    const eff = (MA / VR) * 100;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">L = mg = ${L.toFixed(0)} N | MA = ${MA.toFixed(2)} | VR = ${VR.toFixed(2)}</div>
+                        <div class="text-sm font-mono">W_out = ${Wout.toFixed(0)} J | W_in = ${Win.toFixed(0)} J</div>
+                        <div class="text-sm font-mono">Efficiency = (MA / VR) × 100% = <span class="text-emerald-300 font-bold">${eff.toFixed(2)}%</span></div>
+                    `;
+                }
+            },
+            ex43_e07: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 4.3 (E07/E08): Hooke's Law &amp; PE</div>
+                    <div><label class="text-xs font-bold text-slate-700">Spring Constant $k$ (N/m)</label><input id="sv-sk" type="number" value="100" step="25" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Extension $x$ (m)</label><input id="sv-sx" type="number" value="0.4" step="0.05" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const k = parseFloat(document.getElementById('sv-sk').value) || 0;
+                    const x = parseFloat(document.getElementById('sv-sx').value) || 0;
+                    const F = k * x;
+                    const W = 0.5 * k * x * x;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">Force F = k x = ${k} × ${x} = <span class="text-emerald-300 font-bold">${F.toFixed(2)} N</span></div>
+                        <div class="text-sm font-mono">Work / PE = ½ k x² = 0.5 × ${k} × ${x}² = <span class="text-emerald-300 font-bold">${W.toFixed(2)} J</span></div>
+                    `;
+                }
+            }
+        };
+
+        function runPhysicsSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-inputs').innerHTML = c.inputs;
+            calcSolver();
+            renderMath(document.getElementById('solver-inputs'));
+        }
+
+        function calcSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-output').innerHTML = c.calc();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. One horsepower (1 hp) is equal to:", opts: ["550 W", "746 W", "1000 W", "4184 W"], ans: 1, exp: "1 hp = 550 ft-lb s⁻¹ = 746 W ဖြစ်သည်။" },
+            { q: "2. If a machine lifts a load of 500 N using an effort of 125 N, its Mechanical Advantage (MA) is:", opts: ["0.25", "4", "125", "625"], ans: 1, exp: "MA = L / E = 500 / 125 = 4 ဖြစ်သည်။" },
+            { q: "3. Why is the efficiency of any real machine always less than 100%?", opts: ["VR is smaller than 1", "Input work exceeds output work due to friction", "Load is smaller than effort", "Gravity reduces power"], ans: 1, exp: "ပွတ်တိုက်အားကြောင့် W_in သည် W_out ထက် အမြဲပိုများသဖြင့် Efficiency < 100% ဖြစ်သည်။" },
+            { q: "4. Which of the following is NOT one of the six simple machines?", opts: ["Lever", "Pulley", "Hydraulic press", "Inclined plane"], ans: 2, exp: "ရိုးရှင်းစက် ၆ မျိုးမှာ Lever, Wheel & axle, Pulley, Inclined plane, Screw, Wedge တို့ ဖြစ်သည်။" },
+            { q: "5. According to Hooke's law, within the elastic limit, the extension x of a spring is:", opts: ["Inversely proportional to F", "Directly proportional to applied force F", "Equal to ½ kx²", "Independent of k"], ans: 1, exp: "Elastic limit အတွင်း F ∝ x (F = kx) ဖြစ်သည်။" },
+            { q: "6. A spring of spring constant 100 N/m is stretched by 0.4 m. The elastic potential energy stored is:", opts: ["8 J", "16 J", "40 J", "80 J"], ans: 0, exp: "PE = ½ k x² = 0.5 × 100 × (0.4)² = 8 J ဖြစ်သည်။" },
+            { q: "7. Which of the following is a NON-renewable (conventional) energy source?", opts: ["Geothermal energy", "Tidal energy", "Nuclear energy", "Biomass energy"], ans: 2, exp: "Nuclear energy (Uranium/Thorium) သည် ပြန်လည်မဖြည့်တင်းနိုင်သော Non-renewable စွမ်းအင်ဖြစ်သည်။" },
+            { q: "8. In a wind turbine, which component measures wind speed?", opts: ["Yaw drive", "Anemometer", "Nacelle", "Pitch system"], ans: 1, exp: "Anemometer သည် လေတိုက်နှုန်းကို တိုင်းတာသော ကိရိယာဖြစ်သည်။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 4 Master Overview', title: 'Chapter 4: Power and Efficiency', subtitle: 'Dr. Vince Grade 11 Physics (Pages 60–81) — Summary, Formulas & Unit Conversions', label: 'Overview' },
+            '4.1': { badge: 'Section 4.1 (Pages 60–65)', title: 'Power and Its Units', subtitle: 'W = Fs cos θ = mgh, P = W/t = Fv, hp/Watt နှင့် 3D Crane Power Lab', label: '4.1 Power' },
+            '4.2': { badge: 'Section 4.2 (Pages 65–70)', title: 'Efficiency & Simple Machines', subtitle: 'Mechanical Advantage, Velocity Ratio, Efficiency နှင့် 3D Inclined Plane Lab', label: '4.2 Efficiency' },
+            '4.3': { badge: 'Section 4.3 (Pages 70–73)', title: 'The Stretching of Coiled Spring', subtitle: "Elasticity, Hooke's Law (F = kx), Elastic PE နှင့် 3D Spring Lab", label: "4.3 Hooke's Law" },
+            '4.4': { badge: 'Section 4.4 (Pages 73–81)', title: 'Sources of Energy', subtitle: 'Renewable (Solar, Wind, Hydro, Geothermal, Biomass) vs Non-Renewable & 3D Wind Turbine Lab', label: '4.4 Energy Sources' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 4.1–4.4 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '4.1', '4.2', '4.3', '4.4', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter3.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 3: Pressure
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter5.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 5: Heat &amp; Thermal Phenomena သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '4.1') mountSim4_1();
+                if (id === '4.2') mountSim4_2();
+                if (id === '4.3') mountSim4_3();
+                if (id === '4.4') mountSim4_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
