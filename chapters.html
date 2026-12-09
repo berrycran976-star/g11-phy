@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 11 Physics - Interactive Notes (Chapters 1 - 12)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.65;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Hero Header -->
+    <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white py-12 px-4 text-center shadow-md relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <!-- Back to Main Gateway Button -->
+            <div class="flex justify-start mb-4">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 border border-white/15 transition">
+                    <span>←</span>
+                    <span>ပင်မစာမျက်နှာ (Main Menu)</span>
+                </a>
+            </div>
+
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
+                Myanmar Curriculum • Chapters 1 – 12
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Grade 11 Physics</h1>
+            <p class="mt-2.5 text-blue-200 text-sm sm:text-base max-w-2xl mx-auto">
+                3D မော်ဒယ်များနှင့် ပုံပြကားချပ်များပါဝင်သော Interactive မှတ်စုများ (Chapters 1 – 12)
+            </p>
+
+            <!-- Quick Search Bar for Fast Chapter Lookup -->
+            <div class="mt-6 max-w-md mx-auto relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                </svg>
+                <input
+                    id="chapter-search"
+                    type="text"
+                    placeholder="အခန်းနံပါတ် သို့မဟုတ် ခေါင်းစဉ် ရှာရန် (ဥပမာ - Projectile, Light, 1)..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-blue-200/70 text-xs sm:text-sm focus:outline-none focus:bg-white/15 focus:border-indigo-400 transition"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 12-Chapter Table of Contents Grid -->
+    <main id="chapters-grid" class="flex-1 max-w-4xl w-full mx-auto px-4 py-10 grid sm:grid-cols-2 gap-5">
+
+        <!-- Chapter 1 -->
+        <a href="chapters/chapter1.html" data-search="1 motion in a plane ပြင်ညီ ရွေ့လျားမှု projectile circular two-dimensional" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-indigo-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Chapter 1</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter1.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Motion in a Plane</h2>
+            <p class="mt-1 text-xs text-slate-500">ပြင်ညီတစ်ခုအတွင်း ရွေ့လျားမှု၊ Projectile Motion နှင့် Circular Motion</p>
+        </a>
+
+        <!-- Chapter 2 -->
+        <a href="chapters/chapter2.html" data-search="2 rotational dynamics လည်ပတ်ရွေ့လျားမှု torque moment of inertia equilibrium angular momentum" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-blue-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Chapter 2</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter2.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Rotational Dynamics</h2>
+            <p class="mt-1 text-xs text-slate-500">လည်ပတ်ရွေ့လျားမှု ဒိုင်နမစ်၊ Torque၊ Moment of Inertia နှင့် Angular Momentum</p>
+        </a>
+
+        <!-- Chapter 3 -->
+        <a href="chapters/chapter3.html" data-search="3 pressure ဖိအား barometer manometer archimedes pascal atmospheric liquid" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-cyan-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-100 text-cyan-700">Chapter 3</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter3.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Pressure</h2>
+            <p class="mt-1 text-xs text-slate-500">ဖိအား၊ Barometer၊ Manometer၊ Archimedes' Principle နှင့် Pascal's Law</p>
+        </a>
+
+        <!-- Chapter 4 -->
+        <a href="chapters/chapter4.html" data-search="4 power efficiency ပါဝါ စွမ်းဆောင်ရည် spring hooke energy" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Chapter 4</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter4.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Power and Efficiency</h2>
+            <p class="mt-1 text-xs text-slate-500">ပါဝါနှင့် စွမ်းဆောင်ရည်၊ Coiled Spring ဆွဲဆန့်မှုနှင့် စွမ်းအင်အရင်းအမြစ်များ</p>
+        </a>
+
+        <!-- Chapter 5 -->
+        <a href="chapters/chapter5.html" data-search="5 heat thermal phenomena အပူ specific heat capacity latent fusion vaporization" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-rose-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Chapter 5</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter5.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Heat and Thermal Phenomena</h2>
+            <p class="mt-1 text-xs text-slate-500">အပူနှင့် အပူဆိုင်ရာ ဖြစ်စဉ်များ၊ Specific Heat Capacity နှင့် Latent Heat</p>
+        </a>
+
+        <!-- Chapter 6 -->
+        <a href="chapters/chapter6.html" data-search="6 vibration strings resonance air columns stationary waves organ pipes intensity ကြိုးတုန်ခါမှု" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-amber-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Chapter 6</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter6.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Vibration of Strings, Resonance and Air Columns</h2>
+            <p class="mt-1 text-xs text-slate-500">ကြိုးတုန်ခါမှု၊ Stationary Waves၊ ပဲ့တင်ထပ်ခြင်းနှင့် လေတိုင်တုန်ခါမှု</p>
+        </a>
+
+        <!-- Chapter 7 -->
+        <a href="chapters/chapter7.html" data-search="7 refraction light အလင်းယိုင်ခြင်း snell refractive index critical angle total internal reflection" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-700">Chapter 7</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter7.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Refraction of Light</h2>
+            <p class="mt-1 text-xs text-slate-500">အလင်းယိုင်ခြင်း၊ Snell's Law၊ Critical Angle နှင့် Total Internal Reflection</p>
+        </a>
+
+        <!-- Chapter 8 -->
+        <a href="chapters/chapter8.html" data-search="8 refraction through lenses မှန်ဘီလူး lens equation power convex concave" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-purple-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Chapter 8</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter8.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Refraction Through Lenses</h2>
+            <p class="mt-1 text-xs text-slate-500">မှန်ဘီလူးများကို ဖြတ်၍ အလင်းယိုင်ခြင်း၊ Lens Equation နှင့် Power of a Lens</p>
+        </a>
+
+        <!-- Chapter 9 -->
+        <a href="chapters/chapter9.html" data-search="9 electrostatics တည်ငြိမ်လျှပ်စစ် coulomb electric field potential equipotential" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-sky-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700">Chapter 9</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter9.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Electrostatics</h2>
+            <p class="mt-1 text-xs text-slate-500">တည်ငြိမ်လျှပ်စစ်၊ Coulomb's Law၊ Electric Field နှင့် Electric Potential</p>
+        </a>
+
+        <!-- Chapter 10 -->
+        <a href="chapters/chapter10.html" data-search="10 electric current magnetic effect ohm resistor series parallel electromagnet ammeter voltmeter လျှပ်စစ်စီးကြောင်း" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-orange-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700">Chapter 10</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter10.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Electric Current and Magnetic Effect</h2>
+            <p class="mt-1 text-xs text-slate-500">လျှပ်စစ်စီးကြောင်း၊ Ohm's Law၊ Resistors နှင့် သံလိုက်အာနိသင်</p>
+        </a>
+
+        <!-- Chapter 11 -->
+        <a href="chapters/chapter11.html" data-search="11 fundamentals electronics semiconductor transistor integrated circuit logic gate အီလက်ထရွန်းနစ်" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-fuchsia-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-100 text-fuchsia-700">Chapter 11</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter11.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Fundamentals of Electronics</h2>
+            <p class="mt-1 text-xs text-slate-500">အီလက်ထရွန်းနစ် အခြေခံ၊ Semiconductors၊ Transistor၊ IC နှင့် Logic Gates</p>
+        </a>
+
+        <!-- Chapter 12 -->
+        <a href="chapters/chapter12.html" data-search="12 modern physics ခေတ်သစ်ရူပဗေဒ cathode rays x-rays bohr hydrogen atom nuclear energy" class="chapter-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-pink-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-pink-100 text-pink-700">Chapter 12</span>
+                <span class="text-[11px] font-mono text-slate-400">chapters/chapter12.html</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-slate-900">Modern Physics</h2>
+            <p class="mt-1 text-xs text-slate-500">ခေတ်သစ်ရူပဗေဒ၊ Cathode Rays၊ X-Rays၊ Bohr's Hydrogen Atom နှင့် Nuclear Energy</p>
+        </a>
+
+    </main>
+
+    <!-- Empty Search State Message -->
+    <div id="empty-state" class="hidden max-w-4xl mx-auto px-4 pb-12 text-center">
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 text-sm text-slate-500">
+            ရှာဖွေထားသော အခန်း မတွေ့ရှိပါ။ စာလုံးပေါင်း ပြန်လည်စစ်ဆေးကြည့်ပါ။
+        </div>
+    </div>
+
+    <!-- Simple Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
+        Grade 11 Physics Interactive Notes • Folder: chapters/chapter1.html – chapters/chapter12.html
+    </footer>
+
+    <!-- Instant Client-Side Search Filter -->
+    <script>
+        (function () {
+            const searchInput = document.getElementById('chapter-search');
+            const cards = document.querySelectorAll('.chapter-card');
+            const emptyState = document.getElementById('empty-state');
+
+            if (!searchInput) return;
+
+            searchInput.addEventListener('input', function () {
+                const query = this.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const haystack = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+                    const isMatch = !query || haystack.includes(query);
+                    card.classList.toggle('hidden', !isMatch);
+                    if (isMatch) visibleCount++;
+                });
+
+                emptyState.classList.toggle('hidden', visibleCount > 0);
+            });
+        })();
+    </script>
+</body>
+</html>
