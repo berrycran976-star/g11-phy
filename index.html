@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 11 Physics — Main Portal</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.75;
+        }
+        .portal-card {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-4px);
+        }
+        .site-credit {
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(128,128,128,0.25);
+            color: #888;
+            font-size: 13px;
+        }
+        .site-credit p {
+            margin: 5px;
+        }
+        .site-credit strong {
+            color: var(--accent, #3b82f6);
+        }
+        .site-credit .version {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(128,128,128,0.12);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Hero Header -->
+    <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white py-14 px-4 text-center shadow-md relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
+                Myanmar Curriculum • Grade 11 Physics
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Grade 11 Physics</h1>
+            <p class="mt-3 text-blue-200 text-sm sm:text-base max-w-2xl mx-auto">
+                အခန်း (၁) မှ (၁၂) အထိ Interactive မှတ်စုများ၊ Formula များ၊ Definition များ၊ ဉာဏ်စမ်းမေးခွန်းများ (Quizzes) နှင့် ရူပဗေဒ ပုံပြကားချပ်များ
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Gateway Menu -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-10 sm:py-12">
+        <div class="mb-6 text-center sm:text-left">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">လေ့လာလိုသည့် ကဏ္ဍကို ရွေးချယ်ပါ</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ခလုတ်တစ်ခုချင်းစီကို နှိပ်လိုက်ပါက သက်ဆိုင်ရာ စာမျက်နှာအသစ်သို့ တိုက်ရိုက်ရောက်ရှိပါမည်။</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+
+            <!-- 1. Chapters 1 to 12 Button -> Opens chapters.html -->
+            <a href="chapters.html" class="portal-card sm:col-span-2 block p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 text-white rounded-3xl border-2 border-indigo-400/40 hover:border-indigo-300 shadow-lg group">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-500/25 border border-indigo-400/40 flex items-center justify-center text-3xl shrink-0">
+                            📚
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-indigo-400/20 text-indigo-200 border border-indigo-300/30">
+                                    Chapters 1 – 12
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200">
+                                    3D Interactive Notes
+                                </span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                                အခန်း 1 to 12 (Interactive Notes)
+                            </h3>
+                            <p class="mt-1 text-xs sm:text-sm text-blue-200">
+                                အခန်း (၁) Motion in a Plane မှ အခန်း (၁၂) Modern Physics အထိ သင်ခန်းစာများ ကြည့်ရှုရန်
+                            </p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 self-start sm:self-center">
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-slate-900 group-hover:bg-indigo-100 font-extrabold text-xs sm:text-sm shadow transition">
+                            <span>အခန်း ၁၂ ခန်းသို့ ဝင်ရန်</span>
+                            <span class="group-hover:translate-x-1 transition">→</span>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. 1 to 12 Formula Button -> Opens formula.html -->
+            <a href="formula.html" class="portal-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-emerald-500 hover:shadow-md group">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Chapters 1 – 12</span>
+                    <span class="text-2xl">📐</span>
+                </div>
+                <h3 class="mt-4 text-lg font-extrabold text-slate-900 group-hover:text-emerald-700 transition">
+                    1 to 12 Formula
+                </h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    အခန်း (၁) မှ (၁၂) အထိ ပုံသေနည်းများ စုစည်းမှု စာမျက်နှာသို့ သွားရန်
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700">
+                    <span>Formula စာမျက်နှာ ဖွင့်ရန်</span>
+                    <span class="group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+            <!-- 3. Definition Button -> Opens definition.html -->
+            <a href="definition.html" class="portal-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-indigo-500 hover:shadow-md group">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Definitions & Laws</span>
+                    <span class="text-2xl">📖</span>
+                </div>
+                <h3 class="mt-4 text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 transition">
+                    Definition (အဓိပ္ပာယ်ဖွင့်ဆိုချက်)
+                </h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    စာမေးပွဲမေးလေ့ရှိသော နိယာမများနှင့် အဓိပ္ပာယ်ဖွင့်ဆိုချက်များ စာမျက်နှာသို့ သွားရန်
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-700">
+                    <span>Definition စာမျက်နှာ ဖွင့်ရန်</span>
+                    <span class="group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+            <!-- 4. Quizzes Button -> Opens quizzes.html -->
+            <a href="quizzes.html" class="portal-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-amber-500 hover:shadow-md group">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Quizzes</span>
+                    <span class="text-2xl">🎯</span>
+                </div>
+                <h3 class="mt-4 text-lg font-extrabold text-slate-900 group-hover:text-amber-700 transition">
+                    ဉာဏ်စမ်းမေးခွန်းများ (Quizzes)
+                </h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    အခန်း (၁) မှ (၁၂) အထိ လေ့ကျင့်ဖြေဆိုနိုင်သော ဉာဏ်စမ်းမေးခွန်းများ စာမျက်နှာသို့ သွားရန်
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+                    <span>Quizzes စာမျက်နှာ ဖွင့်ရန်</span>
+                    <span class="group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+            <!-- 5. Physics Diagrams Button -> Opens diagrams.html -->
+            <a href="diagrams.html" class="portal-card block p-6 bg-white rounded-3xl border border-slate-200 hover:border-rose-500 hover:shadow-md group">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Visual Diagrams</span>
+                    <span class="text-2xl">🖼️</span>
+                </div>
+                <h3 class="mt-4 text-lg font-extrabold text-slate-900 group-hover:text-rose-700 transition">
+                    Physics နဲ့ပတ်သက်တဲ့ ပုံများ
+                </h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    ရူပဗေဒ သရုပ်ပြပုံများ၊ ဆားကစ်ပုံများနှင့် အလင်းယိုင်ပုံများ စာမျက်နှာသို့ သွားရန်
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
+                    <span>ပုံများ စာမျက်နှာ ဖွင့်ရန်</span>
+                    <span class="group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
+        Grade 11 Physics Interactive Portal • Folder-Organized GitHub Pages Structure
+    </footer>
+    <footer class="site-credit">
+        <p>© 2026 Created by <strong>Cranberry</strong></p>
+        <span class="version">Version 1.0.0</span>
+    </footer>
+</body>
+</html>
