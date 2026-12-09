@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 5: Heat and Thermal Phenomena</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Molecular Motion, Calorimeter, Phase Change & Pressure Cooker Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch5
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 5: Heat &amp; Thermal Phenomena</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 5: Heat &amp; Thermal Phenomena</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Units, Internal Energy, Specific Heat, Calorimetry, Latent Heat &amp; Phase Diagram</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 5 လေ့လာရန် အပိုင်းများ (7 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 5 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Heat, Specific Heat &amp; Latent Heat ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('5.1')" id="nav-5.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">5.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Units of Heat &amp; Internal Energy</div>
+                        <div class="text-xs opacity-80 mt-0.5">$\text{J}, \text{cal}, \text{kcal}, \text{Btu}$ &amp; 3D Molecular Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('5.2')" id="nav-5.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">5.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Thermal &amp; Specific Heat Capacity</div>
+                        <div class="text-xs opacity-80 mt-0.5">$C = \frac{\Delta Q}{\Delta T}$, $\Delta Q = mc\Delta T$ &amp; Table 5.1</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('5.3')" id="nav-5.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">5.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Law of Heat Exchange &amp; Calorimeter</div>
+                        <div class="text-xs opacity-80 mt-0.5">$\Delta Q_{\text{lost}} = \Delta Q_{\text{gained}}$ &amp; 3D Calorimeter Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('5.4')" id="nav-5.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">5.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Change of State &amp; Latent Heat</div>
+                        <div class="text-xs opacity-80 mt-0.5">$\Delta Q = Lm$, $L_f$, $L_v$ &amp; 3D Phase Curve Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('5.5')" id="nav-5.5" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">5.5</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Pressure &amp; Phase Diagram</div>
+                        <div class="text-xs opacity-80 mt-0.5">Triple/Critical Point &amp; 3D Pressure Cooker Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 5.1–5.9 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (pp. 82–105)</span>
+                    <span class="font-bold text-indigo-600">Ch 5 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-8 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- TEMPLATE: OVERVIEW -->
+    <template id="tpl-overview">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Chapter 5: Heat and Thermal Phenomena (အပူနှင့် အပူဆိုင်ရာဖြစ်စဉ်များ)</h2>
+                    <p class="text-sm text-slate-600 myanmar-text mt-1">
+                        အပူစွမ်းအင်ယူနစ်များ၊ အတွင်းစွမ်းအင် (Internal Energy)၊ အပူခံနိုင်ရည် (Thermal &amp; Specific Heat Capacity)၊ Calorimeter ဖြင့် အပူဖလှယ်ခြင်းနိယာမ၊ Latent Heat နှင့် ဖိအားအပေါ် Phase ပြောင်းလဲမှုများကို စုစည်းထားပါသည်။
+                    </p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Pages 82–105</span>
+            </div>
+
+            <!-- Master Formulas Table -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="p-3.5 font-semibold">Topic / Section</th>
+                            <th class="p-3.5 font-semibold">Key Formula / Relation</th>
+                            <th class="p-3.5 font-semibold">SI Unit &amp; Constants</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.1 Units of Heat</td>
+                            <td class="p-3.5">$1\text{ cal} = 4.184\text{ J}$, $1\text{ kcal} = 4184\text{ J}$, $1\text{ Btu} = 1055\text{ J}$</td>
+                            <td class="p-3.5">$\text{J}$ (SI), $1\text{ ft-lb} = 1.356\text{ J}$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.2 Internal Energy</td>
+                            <td class="p-3.5">$U = KE_{\text{total}} + PE_{\text{total}}$ (Translational KE $\propto T$)</td>
+                            <td class="p-3.5">$\text{J}$ (Thermal Energy)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.3 Thermal Capacity</td>
+                            <td class="p-3.5">$C = \frac{\Delta Q}{\Delta T} = m c$, $\quad C_{\text{molar}} = \frac{1}{n}\frac{\Delta Q}{\Delta T}$</td>
+                            <td class="p-3.5">$\text{J K}^{-1}$, $\text{J mol}^{-1}\text{ K}^{-1}$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.4 Specific Heat Capacity</td>
+                            <td class="p-3.5">$c = \frac{C}{m} = \frac{\Delta Q}{m\Delta T} \implies \Delta Q = m c \Delta T$</td>
+                            <td class="p-3.5">$\text{J kg}^{-1}\text{ K}^{-1}$ ($c_{\text{water}} = 4184$)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.5 Law of Heat Exchange</td>
+                            <td class="p-3.5">$\Delta Q_{\text{lost}} = \Delta Q_{\text{gained}}$; $\quad c = \frac{\Delta Q - m_c c_c \Delta T}{m\Delta T}$</td>
+                            <td class="p-3.5">Conservation of Energy</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.6–5.8 Latent Heat</td>
+                            <td class="p-3.5">$\Delta Q = L m$ (at constant temperature)</td>
+                            <td class="p-3.5">$L_f(\text{ice}) = 3.335\times 10^5$, $L_v(\text{water}) = 2.255\times 10^6\text{ J kg}^{-1}$</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-bold text-indigo-900">5.9 Pressure &amp; Phase</td>
+                            <td class="p-3.5">Triple Point: $0.01^\circ\text{C}, 0.006\text{ atm}$; Critical: $374^\circ\text{C}, 218\text{ atm}$</td>
+                            <td class="p-3.5">Pressure Cooker ($2\text{ atm} \Rightarrow 120^\circ\text{C}$)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Quick Concept Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Sensible Heat ($\Delta T \neq 0$)</div>
+                    <div class="text-base font-bold text-slate-900 mt-1">$\Delta Q = m c \Delta T$</div>
+                    <p class="text-xs text-slate-600 mt-1 myanmar-text">အပူချိန်ပြောင်းလဲသည့်အခါ သုံးသောပုံသေနည်း (Phase မပြောင်း)။</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div class="text-xs font-bold text-amber-700 uppercase">Latent Heat ($\Delta T = 0$)</div>
+                    <div class="text-base font-bold text-slate-900 mt-1">$\Delta Q = m L$</div>
+                    <p class="text-xs text-slate-600 mt-1 myanmar-text">အခြေအနေ (Solid $\leftrightarrow$ Liquid $\leftrightarrow$ Gas) ပြောင်းလဲစဉ် အပူချိန်မပြောင်းဘဲ စုပ်/ထုတ်သောအပူ။</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div class="text-xs font-bold text-emerald-700 uppercase">Calorimetry</div>
+                    <div class="text-base font-bold text-slate-900 mt-1">$\Delta Q_{\text{lost}} = \Delta Q_{\text{gained}}$</div>
+                    <p class="text-xs text-slate-600 mt-1 myanmar-text">အပူဆုံးရှုံးမှုနှင့် အပူရရှိမှု တူညီခြင်း (စွမ်းအင်တည်မြဲမှုနိယာမ)။</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 5.1 UNITS OF HEAT & INTERNAL ENERGY -->
+    <template id="tpl-5.1">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">5.1 Units of Heat (အပူယူနစ်များ — Page 82)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    <b>Heat (အပူ):</b> အပူချိန်ကွာခြားမှုကြောင့် ဝတ္ထုတစ်ခုမှ တစ်ခုသို့ (သို့) စနစ်တစ်ခုမှ တစ်ခုသို့ ကူးပြောင်းသွားသော စွမ်းအင် (energy transferred due to temperature difference) ဖြစ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Heat Unit Conversions</div>
+                    <div class="text-sm font-semibold">$$1\text{ cal} = 4.184\text{ J} \quad (\text{Robert Mayer})$$</div>
+                    <div class="text-sm font-semibold">$$1\text{ kcal} = 10^3\text{ cal} = 4184\text{ J}$$</div>
+                    <div class="text-sm font-semibold">$$1\text{ Btu} = 1055\text{ J}, \qquad 1\text{ ft-lb} = 1.356\text{ J}$$</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+                    <h3 class="font-bold text-slate-900">စနစ်အလိုက် အပူယူနစ်များ</h3>
+                    <ul class="space-y-1.5 text-slate-700 myanmar-text">
+                        <li>• <b>SI Unit:</b> joule ($\text{J}$)</li>
+                        <li>• <b>CGS Unit:</b> calorie ($\text{cal}$) — ရေ $1\text{ g}$ ကို $1^\circ\text{C}$ ($14.5^\circ\text{C}\to 15.5^\circ\text{C}$) မြှင့်ရန်လိုသော အပူ။</li>
+                        <li>• <b>MKS Unit:</b> kilocalorie ($\text{kcal}$) — ရေ $1\text{ kg}$ ကို $1\text{ K}$ ပြောင်းရန်လိုသော အပူ။</li>
+                        <li>• <b>British Unit:</b> British thermal unit ($\text{Btu}$) — ရေ $1\text{ lb}$ ကို $1^\circ\text{F}$ မြှင့်ရန်လိုသော အပူ။</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-5 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">5.2 Heat and Internal Energy (အပူနှင့် အတွင်းစွမ်းအင် — Pages 83–84)</h2>
+                <p class="text-sm text-slate-700 myanmar-text">
+                    <b>Internal Energy (Thermal Energy):</b> ဝတ္ထုတစ်ခုအတွင်းရှိ မော်လီကျူးများအားလုံး၏ စုစုပေါင်း Kinetic Energy (KE) နှင့် Potential Energy (PE) ပေါင်းလဒ်ဖြစ်သည်။
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
+                        <div class="font-bold text-sky-900">1. Molecular Kinetic Energy (KE)</div>
+                        <p class="text-slate-700 myanmar-text">မော်လီကျူးများ၏ <b>Translational</b> (ရွေ့လျား), <b>Rotational</b> (လည်ပတ်), <b>Vibrational</b> (တုန်ခါ) ရွေ့လျားမှုများကြောင့် ဖြစ်သည်။ <b>Translational KE</b> သည် အပူချိန် ($T$) နှင့် တိုက်ရိုက်သက်ဆိုင်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+                        <div class="font-bold text-rose-900">2. Molecular Potential Energy (PE)</div>
+                        <p class="text-slate-700 myanmar-text">မော်လီကျူးအချင်းချင်း ဆွဲငင်/တွန်းကန်အား (intermolecular forces) ကြောင့် ဖြစ်ပြီး မော်လီကျူးများကြား အကွာအဝေး (intermolecular distance) ပေါ် မူတည်သည်။</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Lab 5.1 -->
+            <div class="space-y-3 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 5.1: Molecular Internal Energy &amp; Temperature</h3>
+                    <span class="text-xs text-slate-500">အပူချိန်တိုးလာလျှင် Translational KE နှင့် တုန်ခါမှု တိုးပုံကို ကြည့်ပါ</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Temperature $T$</span><span id="val-51-t" class="text-indigo-600">300 K</span>
+                        </label>
+                        <input id="sl-51-t" type="range" min="100" max="600" step="25" value="300" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Intermolecular Spacing</span><span id="val-51-d" class="text-rose-600">Medium</span>
+                        </label>
+                        <input id="sl-51-d" type="range" min="1" max="3" step="1" value="2" class="w-full accent-rose-600 mt-1">
+                    </div>
+                </div>
+                <div id="sim-5-1" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 5.2 THERMAL CAPACITY & SPECIFIC HEAT CAPACITY -->
+    <template id="tpl-5.2">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">5.3 Thermal Capacity &amp; 5.4 Specific Heat Capacity (Pages 84–88)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    ဝတ္ထုတစ်ခု၏ အပူချိန်ကို $1\text{ K}$ ($1^\circ\text{C}$) ပြောင်းလဲစေရန် လိုအပ်သောအပူပမာဏကို <b>Thermal Capacity ($C$)</b> ဟုခေါ်ပြီး၊ $1\text{ kg}$ ဒြပ်ထုအတွက် လိုအပ်သောအပူပမာဏကို <b>Specific Heat Capacity ($c$)</b> ဟုခေါ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Thermal Capacity &amp; Molar</div>
+                    <div class="text-sm font-semibold">$$C = \frac{\Delta Q}{\Delta T} = m c \quad (\text{J K}^{-1})$$</div>
+                    <div class="text-sm font-semibold">$$C_{\text{molar}} = \frac{1}{n}\frac{\Delta Q}{\Delta T} \quad (\text{J mol}^{-1}\text{ K}^{-1})$$</div>
+                </div>
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Specific Heat Capacity</div>
+                    <div class="text-sm font-semibold">$$c = \frac{C}{m} = \frac{\Delta Q}{m\Delta T} \implies \Delta Q = m c \Delta T$$</div>
+                    <div class="text-xs text-indigo-200">SI Unit: $\text{J kg}^{-1}\text{ K}^{-1}$ (or $\text{kcal kg}^{-1}\text{ }^\circ\text{C}^{-1}$)</div>
+                </div>
+            </div>
+
+            <!-- Practical Applications of High Specific Heat of Water -->
+            <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                <h3 class="font-bold text-sky-900 text-sm">💧 ရေ၏ Specific Heat Capacity ($4184\text{ J kg}^{-1}\text{ K}^{-1}$) မြင့်မားခြင်း၏ အသုံးဝင်မှုများ</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 myanmar-text">
+                    <li>• <b>Engine Cooling:</b> ကားအင်ဂျင်အအေးခံစနစ်တွင် အပူများစွာ စုပ်ယူနိုင်သဖြင့် ရေကိုသုံးသည်။</li>
+                    <li>• <b>Hot Water Bags:</b> ရေနွေးအိတ်များတွင် အပူကို ကြာရှည်စွာ သိုလှောင်ထားနိုင်သည်။</li>
+                    <li>• <b>Solar Heating Storage:</b> နေရောင်ခြည်စွမ်းအင် အပူသိုလှောင်ကန်များတွင် သုံးသည်။</li>
+                    <li>• <b>Climate Moderation (R59):</b> ရေကန်/ပင်လယ်ကြီးများက ကုန်းမြေရာသီဥတု အပူအအေးလွန်ကဲမှုကို ထိန်းညှိပေးသည်။</li>
+                </ul>
+            </div>
+
+            <!-- Table 5.1 -->
+            <div class="space-y-2">
+                <h3 class="text-sm font-bold text-slate-900">📋 Table 5.1: Specific Heat Capacities of Substances (Page 87)</h3>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5">Substance</th>
+                                <th class="p-2.5">$\text{J kg}^{-1}\text{ K}^{-1}$</th>
+                                <th class="p-2.5">$\text{kcal kg}^{-1}\text{ }^\circ\text{C}^{-1}$</th>
+                                <th class="p-2.5">Substance</th>
+                                <th class="p-2.5">$\text{J kg}^{-1}\text{ K}^{-1}$</th>
+                                <th class="p-2.5">$\text{kcal kg}^{-1}\text{ }^\circ\text{C}^{-1}$</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr><td class="p-2 font-semibold">Aluminium</td><td class="p-2">988</td><td class="p-2">0.212</td><td class="p-2 font-semibold">Ice ($-10^\circ\text{C}$ to $0^\circ\text{C}$)</td><td class="p-2">2089</td><td class="p-2">0.500</td></tr>
+                            <tr><td class="p-2 font-semibold">Glass</td><td class="p-2">837</td><td class="p-2">0.200</td><td class="p-2 font-semibold text-sky-700">Water</td><td class="p-2 font-bold text-sky-700">4184</td><td class="p-2 font-bold text-sky-700">1.000</td></tr>
+                            <tr><td class="p-2 font-semibold">Diamond</td><td class="p-2">518</td><td class="p-2">0.124</td><td class="p-2 font-semibold">Steam ($100^\circ\text{C}$–$200^\circ\text{C}$)</td><td class="p-2">1963</td><td class="p-2">0.470</td></tr>
+                            <tr><td class="p-2 font-semibold">Steel</td><td class="p-2">447</td><td class="p-2">0.107</td><td class="p-2 font-semibold">Hydrogen</td><td class="p-2">14 250</td><td class="p-2">3.410</td></tr>
+                            <tr><td class="p-2 font-semibold">Iron</td><td class="p-2">443</td><td class="p-2">0.105</td><td class="p-2 font-semibold">Helium</td><td class="p-2">5180</td><td class="p-2">1.240</td></tr>
+                            <tr><td class="p-2 font-semibold">Copper</td><td class="p-2">385</td><td class="p-2">0.092</td><td class="p-2 font-semibold">Nitrogen</td><td class="p-2">1040</td><td class="p-2">0.249</td></tr>
+                            <tr><td class="p-2 font-semibold">Lead</td><td class="p-2">130</td><td class="p-2">0.031</td><td class="p-2 font-semibold">Oxygen</td><td class="p-2">915</td><td class="p-2">0.219</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Specific Heat Comparison -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Visual Comparison: Same Mass ($1\text{ kg}$), Same Heat ($\Delta Q = 4184\text{ J}$)</div>
+                <svg viewBox="0 0 640 165" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="165" rx="14" fill="#ffffff"/>
+                    <text x="20" y="25" font-size="12" font-weight="700" fill="#1e293b">Temperature Rise $\Delta T$ for $\Delta Q = 4184\text{ J}$, $m = 1\text{ kg}$:</text>
+                    <!-- Water -->
+                    <rect x="20" y="42" width="60" height="22" rx="6" fill="#0284c7"/>
+                    <text x="90" y="57" font-size="11.5" font-weight="700" fill="#0369a1">Water (c = 4184): ΔT = +1.0 °C (အပူချိန်တက်နှုန်း အနှေးဆုံး)</text>
+                    <!-- Iron -->
+                    <rect x="20" y="75" width="210" height="22" rx="6" fill="#64748b"/>
+                    <text x="240" y="90" font-size="11.5" font-weight="700" fill="#334155">Iron (c = 443): ΔT = +9.44 °C</text>
+                    <!-- Copper -->
+                    <rect x="20" y="108" width="242" height="22" rx="6" fill="#d97706"/>
+                    <text x="272" y="123" font-size="11.5" font-weight="700" fill="#b45309">Copper (c = 385): ΔT = +10.87 °C (Iron ထက်ပိုပူမြန်)</text>
+                    <!-- Lead -->
+                    <rect x="20" y="140" width="430" height="18" rx="6" fill="#475569"/>
+                    <text x="460" y="153" font-size="11" font-weight="700" fill="#1e293b">Lead (c = 130): ΔT = +32.2 °C</text>
+                </svg>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 5.3 LAW OF HEAT EXCHANGE & CALORIMETER -->
+    <template id="tpl-5.3">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">5.5 Law of Heat Exchange &amp; Calorimeter (Pages 88–92)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    အပူချိန်မတူသော ဝတ္ထုနှစ်ခုကို အပူထိတွေ့မှု (thermal contact) ရှိစေသောအခါ (ပြင်ပသို့ အပူဆုံးရှုံးမှုမရှိလျှင်) ပူသောဝတ္ထုမှ ဆုံးရှုံးသောအပူသည် အေးသောဝတ္ထုမှ ရရှိသောအပူနှင့် တူညီသည်။ ၎င်းသည် <b>Law of Conservation of Energy</b> အပေါ် အခြေခံသည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Law of Heat Exchange</div>
+                    <div class="text-sm font-semibold">$$\Delta Q_{\text{lost}} = \Delta Q_{\text{gained}}$$</div>
+                    <div class="text-sm font-semibold">$$m_A c_A (T_A - T) = m_B c_B (T - T_B)$$</div>
+                </div>
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">Calorimeter Measurement</div>
+                    <div class="text-sm font-semibold">$$\Delta Q = m_c c_c \Delta T + m c \Delta T$$</div>
+                    <div class="text-sm font-semibold">$$c = \frac{\Delta Q - m_c c_c \Delta T}{m \Delta T}$$</div>
+                </div>
+            </div>
+
+            <!-- SVG Calorimeter Cutaway -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Calorimeter Structure (Fig 5.3 / Page 89)</div>
+                <svg viewBox="0 0 640 190" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="14" fill="#ffffff"/>
+                    <!-- Outer Insulating Jacket -->
+                    <rect x="90" y="35" width="190" height="135" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                    <!-- Insulating Air/Felt -->
+                    <rect x="108" y="48" width="154" height="110" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/>
+                    <!-- Copper/Al Inner Vessel -->
+                    <rect x="122" y="58" width="126" height="92" rx="6" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                    <!-- Water/Liquid -->
+                    <rect x="126" y="88" width="118" height="58" rx="4" fill="#7dd3fc" opacity="0.85"/>
+                    <!-- Lid -->
+                    <rect x="115" y="42" width="140" height="10" rx="3" fill="#334155"/>
+                    <!-- Thermometer -->
+                    <rect x="155" y="15" width="8" height="110" rx="4" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+                    <circle cx="159" cy="128" r="7" fill="#ef4444"/>
+                    <rect x="157.5" y="45" width="3" height="80" fill="#ef4444"/>
+                    <!-- Stirrer -->
+                    <line x1="215" y1="18" x2="215" y2="132" stroke="#1e293b" stroke-width="2.5"/>
+                    <ellipse cx="215" cy="132" rx="18" ry="4" fill="none" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Labels -->
+                    <text x="315" y="38" font-size="12" font-weight="700" fill="#0f172a">Calorimeter အစိတ်အပိုင်းများ:</text>
+                    <text x="315" y="60" font-size="11.5" fill="#334155">1. Thermometer — အပူချိန်ပြောင်းလဲမှု ($\Delta T$) တိုင်းရန်</text>
+                    <text x="315" y="82" font-size="11.5" fill="#334155">2. Stirrer — အပူညီညာစွာ ပျံ့နှံ့စေရန် မွှေတံ</text>
+                    <text x="315" y="104" font-size="11.5" fill="#c2410c">3. Inner Vessel (Cu/Al) — Thermal capacity သိပြီးသား ခွက်</text>
+                    <text x="315" y="126" font-size="11.5" fill="#0369a1">4. Liquid / Sample — တိုင်းတာမည့် အရည်/ဝတ္ထု</text>
+                    <text x="315" y="148" font-size="11.5" fill="#475569">5. Insulating Jacket &amp; Lid — ပြင်ပသို့ အပူဆုံးရှုံးမှု ကာကွယ်ရန်</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 5.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 5.2: Calorimeter Heat Exchange Simulator</h3>
+                    <span class="text-xs text-slate-500">ပူသောသတ္တုတုံးကို $20^\circ\text{C}$ ရေထဲချ၍ မျှခြေအပူချိန် $T_f$ ကိုကြည့်ပါ</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Hot Copper Mass $m_A$</span><span id="val-52-m" class="text-amber-600">0.50 kg</span>
+                        </label>
+                        <input id="sl-52-m" type="range" min="0.1" max="1.0" step="0.1" value="0.5" class="w-full accent-amber-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>Initial Hot Temp $T_A$</span><span id="val-52-t" class="text-rose-600">100 °C</span>
+                        </label>
+                        <input id="sl-52-t" type="range" min="40" max="200" step="10" value="100" class="w-full accent-rose-600 mt-1">
+                    </div>
+                </div>
+                <div id="sim-5-2" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 5.4 CHANGE OF STATE & LATENT HEAT -->
+    <template id="tpl-5.4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">5.6–5.8 Change of State, Latent Heat, Vaporization &amp; Fusion (Pages 93–102)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    Solid, Liquid, Gas အခြေအနေတစ်ခုမှ တစ်ခုသို့ ပြောင်းလဲရာတွင် အပူချိန်မပြောင်းလဲဘဲ (at constant temperature) စုပ်ယူ/ထုတ်လွှတ်ရသော အပူကို <b>Latent Heat (အပူငုပ်)</b> ဟုခေါ်သည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card rounded-2xl p-5 text-white space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Specific Latent Heat ($L$)</div>
+                    <div class="text-sm font-semibold">$$\Delta Q = L m \implies L = \frac{\Delta Q}{m} \quad (\text{J kg}^{-1})$$</div>
+                    <div class="text-xs text-sky-200">• Fusion (Ice at $0^\circ\text{C}$): $L_f = 333\,464.8 \approx 3.335 \times 10^5\text{ J kg}^{-1}$</div>
+                    <div class="text-xs text-amber-200">• Vaporization (Water at $100^\circ\text{C}$): $L_v = 2\,255\,176 \approx 2.255 \times 10^6\text{ J kg}^{-1}$</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+                    <h3 class="font-bold text-slate-900">အရေးကြီးသော အခြေအနေပြောင်းလဲမှုများ</h3>
+                    <ul class="space-y-1.5 text-slate-700 myanmar-text">
+                        <li>• <b>Fusion (Melting):</b> Solid $\to$ Liquid ($0^\circ\text{C}$ တွင် ရေခဲအရည်ပျော်ခြင်း)</li>
+                        <li>• <b>Vaporization (Boiling):</b> Liquid $\to$ Gas ($100^\circ\text{C}$ တွင် ရေဆူငွေ့ပျံခြင်း)</li>
+                        <li>• <b>Condensation:</b> Gas $\to$ Liquid (အပူထုတ်လွှတ်သဖြင့် ရေနွေးငွေ့လောင်ကျွမ်းမှုသည် ရေနွေးပူထက် ပိုပြင်းထန်သည် - R63)</li>
+                        <li>• <b>Sublimation:</b> Solid $\to$ Gas တိုက်ရိုက်ပြောင်းခြင်း (ဥပမာ- Freeze-drying)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SVG Fig 5.5 Temperature-Heat Graph -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Fig 5.5: Temperature vs Heat Added for $1\text{ g}$ Ice ($-10^\circ\text{C} \to 120^\circ\text{C}$ Steam, Total $= 3067.05\text{ J}$)</div>
+                <svg viewBox="0 0 650 230" class="w-full h-auto">
+                    <rect x="0" y="0" width="650" height="230" rx="14" fill="#ffffff"/>
+                    <!-- Axes -->
+                    <line x1="55" y1="20" x2="55" y2="195" stroke="#334155" stroke-width="2"/>
+                    <line x1="55" y1="195" x2="620" y2="195" stroke="#334155" stroke-width="2"/>
+                    <text x="15" y="110" font-size="11" font-weight="700" fill="#334155" transform="rotate(-90 25 110)">Temp (°C)</text>
+                    <text x="300" y="218" font-size="11" font-weight="700" fill="#334155">Heat Added ΔQ (J)</text>
+                    <!-- 0°C and 100°C dashed lines -->
+                    <line x1="55" y1="165" x2="600" y2="165" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                    <text x="24" y="169" font-size="10.5" fill="#0284c7" font-weight="700">0°C</text>
+                    <line x1="55" y1="65" x2="600" y2="65" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                    <text x="14" y="69" font-size="10.5" fill="#dc2626" font-weight="700">100°C</text>
+                    <!-- Curve -->
+                    <polyline points="55,180 80,165 165,165 255,65 560,65 605,40" fill="none" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Labels -->
+                    <text x="60" y="188" font-size="9.5" fill="#475569">20.89 J (Ice)</text>
+                    <text x="95" y="156" font-size="10" font-weight="700" fill="#0284c7">333.5 J (Lf Melting)</text>
+                    <text x="215" y="120" font-size="10" font-weight="700" fill="#2563eb">418.4 J (Water)</text>
+                    <text x="355" y="56" font-size="10" font-weight="700" fill="#dc2626">2255 J (Lv Boiling)</text>
+                    <text x="545" y="34" font-size="9.5" fill="#b45309">39.26 J (Steam)</text>
+                </svg>
+            </div>
+
+            <!-- Table 5.2 -->
+            <div class="space-y-2">
+                <h3 class="text-sm font-bold text-slate-900">📋 Table 5.2: Melting Points, Boiling Points &amp; Latent Heats (Page 98)</h3>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-2.5">Substance</th>
+                                <th class="p-2.5">Melting Pt ($^\circ\text{C}$)</th>
+                                <th class="p-2.5">$L_f$ ($\text{J kg}^{-1}$)</th>
+                                <th class="p-2.5">Boiling Pt ($^\circ\text{C}$)</th>
+                                <th class="p-2.5">$L_v$ ($\text{J kg}^{-1}$)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr><td class="p-2 font-semibold">Nitrogen</td><td class="p-2">-209.9</td><td class="p-2">$2.5481\times 10^4$</td><td class="p-2">-195.8</td><td class="p-2">$2.008\times 10^5$</td></tr>
+                            <tr><td class="p-2 font-semibold">Ethyl alcohol</td><td class="p-2">-114</td><td class="p-2">$1.0420\times 10^5$</td><td class="p-2">78</td><td class="p-2">$8.535\times 10^5$</td></tr>
+                            <tr><td class="p-2 font-semibold">Mercury</td><td class="p-2">-39</td><td class="p-2">$1.1799\times 10^4$</td><td class="p-2">357</td><td class="p-2">$2.720\times 10^5$</td></tr>
+                            <tr class="bg-sky-50/70"><td class="p-2 font-bold text-sky-900">Water</td><td class="p-2 font-bold">0</td><td class="p-2 font-bold">$3.3350\times 10^5$</td><td class="p-2 font-bold">100</td><td class="p-2 font-bold">$2.255\times 10^6$</td></tr>
+                            <tr><td class="p-2 font-semibold">Lead</td><td class="p-2">327</td><td class="p-2">$2.4518\times 10^4$</td><td class="p-2">1750</td><td class="p-2">$8.700\times 10^5$</td></tr>
+                            <tr><td class="p-2 font-semibold">Silver</td><td class="p-2">960</td><td class="p-2">$8.8282\times 10^4$</td><td class="p-2">2193</td><td class="p-2">$2.335\times 10^6$</td></tr>
+                            <tr><td class="p-2 font-semibold">Gold</td><td class="p-2">1063</td><td class="p-2">$6.4434\times 10^4$</td><td class="p-2">2660</td><td class="p-2">$1.577\times 10^6$</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3D Lab 5.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 5.3: Ice $\to$ Water $\to$ Steam Phase Transition</h3>
+                    <span class="text-xs text-slate-500">Heat Input $\Delta Q$ ကို တိုးပြီး Solid Lattice $\to$ Liquid $\to$ Gas ပြောင်းပုံကို ကြည့်ပါ</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>Heat Added to $1\text{ g}$ Ice ($\Delta Q$)</span><span id="val-53-q" class="text-indigo-600">500 J</span>
+                    </label>
+                    <input id="sl-53-q" type="range" min="0" max="3067" step="25" value="500" class="w-full accent-indigo-600 mt-1">
+                </div>
+                <div id="sim-5-3" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: 5.5 PRESSURE DEPENDENCE & PHASE DIAGRAM -->
+    <template id="tpl-5.5">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">5.9 Dependence of Melting Point and Boiling Point on Pressure (Pages 103–105)</h2>
+                <p class="text-sm text-slate-600 myanmar-text mt-1">
+                    အရာဝတ္ထုတစ်ခု၏ အရည်ပျော်မှတ် (Melting point) နှင့် ရေဆူမှတ် (Boiling point) တို့သည် ပြင်ပဖိအား (External Pressure) အပေါ် မူတည်၍ ပြောင်းလဲသည်။
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                    <h3 class="font-bold text-sky-900">❄️ Melting Point of Ice &amp; Pressure</h3>
+                    <p class="text-slate-700 myanmar-text">
+                        ရေခဲအပေါ် ဖိအားတိုးလာလျှင် <b>Melting point ကျဆင်းသည်</b> ($0^\circ\text{C}$ အောက်ရောက်သွားသည်)။ ထို့ကြောင့် Ice Skating စီးသောအခါ ဖိနပ်သွားအောက်ရှိ ဖိအားကြောင့် ရေခဲအရည်ပျော်ကာ ချောမွေ့စေသည်။
+                    </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                    <h3 class="font-bold text-amber-900">🍲 Boiling Point of Water &amp; Pressure Cooker</h3>
+                    <p class="text-slate-700 myanmar-text">
+                        ဖိအားတိုးလာလျှင် <b>Boiling point မြင့်တက်သည်</b>။ Pressure Cooker တွင် ဖိအား $2\text{ atm}$ ရှိသောအခါ ရေသည် $120^\circ\text{C}$ တွင်မှ ဆူသဖြင့် အစားအစာ ပိုမြန်မြန်ကျက်သည်။ တောင်ပေါ်တွင် ဖိအားနည်းသဖြင့် $100^\circ\text{C}$ အောက်၌ ဆူသည်။
+                    </p>
+                </div>
+            </div>
+
+            <!-- SVG Fig 5.6 Phase Diagram of Water -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs font-bold text-slate-700 mb-2">📐 Fig 5.6: P-T Phase Diagram of Water (Triple Point &amp; Critical Point)</div>
+                <svg viewBox="0 0 640 220" class="w-full h-auto">
+                    <rect x="0" y="0" width="640" height="220" rx="14" fill="#ffffff"/>
+                    <line x1="65" y1="20" x2="65" y2="190" stroke="#334155" stroke-width="2"/>
+                    <line x1="65" y1="190" x2="600" y2="190" stroke="#334155" stroke-width="2"/>
+                    <text x="15" y="105" font-size="11" font-weight="700" fill="#334155" transform="rotate(-90 25 105)">Pressure P (atm)</text>
+                    <text x="300" y="212" font-size="11" font-weight="700" fill="#334155">Temperature T (°C)</text>
+                    <!-- Phase regions -->
+                    <text x="115" y="80" font-size="14" font-weight="800" fill="#0284c7">SOLID (Ice)</text>
+                    <text x="285" y="85" font-size="14" font-weight="800" fill="#2563eb">LIQUID (Water)</text>
+                    <text x="430" y="155" font-size="14" font-weight="800" fill="#dc2626">VAPOR (Steam)</text>
+                    <!-- Triple Point -->
+                    <circle cx="220" cy="145" r="5.5" fill="#10b981"/>
+                    <text x="125" y="165" font-size="10.5" font-weight="700" fill="#047857">Triple Point (0.01°C, 0.006 atm)</text>
+                    <!-- Critical Point -->
+                    <circle cx="515" cy="45" r="5.5" fill="#f59e0b"/>
+                    <text x="410" y="34" font-size="10.5" font-weight="700" fill="#b45309">Critical Point (374°C, 218 atm)</text>
+                    <!-- Boundary Curves -->
+                    <path d="M 80 182 Q 160 165 220 145" fill="none" stroke="#475569" stroke-width="2.5"/>
+                    <path d="M 220 145 L 185 30" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                    <path d="M 220 145 Q 370 115 515 45" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 5.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🔬 3D Lab 5.4: Pressure Cooker &amp; Boiling Point</h3>
+                    <span class="text-xs text-slate-500">ဖိအား ($P$) ပြောင်းလဲမှုအလိုက် ရေဆူမှတ် ပြောင်းလဲပုံကို ကြည့်ပါ</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>External Pressure $P$ (atm)</span><span id="val-54-p" class="text-indigo-600">1.0 atm</span>
+                    </label>
+                    <input id="sl-54-p" type="range" min="0.5" max="3.0" step="0.25" value="1.0" class="w-full accent-indigo-600 mt-1">
+                </div>
+                <div id="sim-5-4" class="canvas-container"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: WORKED EXAMPLES, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Solver -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-xl font-bold text-slate-900">🧮 Chapter 5 Interactive Physics Solver (Exercise 5.1–5.9)</h2>
+                <p class="text-xs text-slate-500 myanmar-text mt-1">ပုစ္ဆာအမျိုးအစားကို ရွေးချယ်ပြီး တန်ဖိုးများပြောင်းလဲ၍ Step-by-Step တွက်နည်းကို စစ်ဆေးပါ။</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <div class="space-y-3">
+                    <label class="text-xs font-bold text-slate-700 block">Select Exercise / Topic</label>
+                    <select id="solver-case" onchange="runPhysicsSolver()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+                        <option value="ex51_units">Ex 5.1/5.2: Heat Unit Converter (Btu / cal / J)</option>
+                        <option value="ex53_cap">Ex 5.3 (E03/Q01): Thermal Capacity C = ΔQ/ΔT</option>
+                        <option value="ex54_spec">Ex 5.4 (E04/Q02): Specific Heat ΔQ = mcΔT</option>
+                        <option value="ex55_cal">Ex 5.5 (E05/Q03): Calorimeter Specific Heat</option>
+                        <option value="ex55_mix">Ex 5.5 (Q04/Q05): Mixture Final Temp T</option>
+                        <option value="ex58_ice">Ex 5.8 (E08): Ice (-10°C) + Tea Mixture</option>
+                        <option value="ex58_drop">Ex 5.8 (Q10): Dropped Metal ΔT = gh / c</option>
+                    </select>
+                    <div id="solver-inputs" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
+                </div>
+                <div id="solver-output" class="md:col-span-2 rounded-2xl bg-slate-900 text-white p-5 space-y-2 min-h-[180px]"></div>
+            </div>
+        </div>
+
+        <!-- Exam Q&A Accordion -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">📖 Exam Concept Q&amp;A (Review Questions R56–R65)</h2>
+            <div class="space-y-2.5 text-sm">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>1. Ex 5.2 (R57): Internal Energy နှင့် Temperature မည်သို့ ဆက်စပ်သနည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        Internal energy သည် မော်လီကျူးများ၏ KE နှင့် PE ပေါင်းလဒ်ဖြစ်ပြီး၊ <b>Translational Kinetic Energy</b> သည် ဝတ္ထု၏ အပူချိန် ($T$) နှင့် တိုက်ရိုက်သက်ဆိုင်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>2. Ex 5.5 (R61): ဒြပ်ထုတူ Copper နှင့် Iron ကို အပူတူပေးလျှင် မည်သည်က အပူချိန်ပိုမြင့်မည်နည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        $c_{\text{iron}} (443\text{ J kg}^{-1}\text{ K}^{-1}) > c_{\text{copper}} (385\text{ J kg}^{-1}\text{ K}^{-1})$ ဖြစ်ပြီး $\Delta T = \frac{\Delta Q}{mc}$ အရ $c$ နည်းသော <b>Copper</b> သည် အပူချိန်ပိုမြင့်မားစွာ တက်လာမည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>3. Ex 5.7 (R63): $100^\circ\text{C}$ ရေနွေးငွေ့ (Steam) လောင်ခြင်းသည် $100^\circ\text{C}$ ရေနွေးပူထက် အဘယ်ကြောင့် ပိုဆိုးသနည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        $100^\circ\text{C}$ ရေနွေးငွေ့သည် $100^\circ\text{C}$ ရေအဖြစ်သို့ ငွေ့ရည်ဖွဲ့ (condense) စဉ် အပိုအပူဖြစ်သော <b>Latent heat of vaporization ($2.255\times 10^6\text{ J kg}^{-1}$)</b> ကို အရေပြားပေါ် ထုတ်လွှတ်ပေးသောကြောင့် ဖြစ်သည်။
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>4. Ex 5.9 (R65): ဖိအားတိုးလျှင် ရေခဲ၏ Melting Point နှင့် ရေ၏ Boiling Point မည်သို့ ပြောင်းလဲသနည်း။</span>
+                        <span class="text-indigo-600 text-xs">▼</span>
+                    </summary>
+                    <p class="mt-2 text-slate-700 text-xs leading-relaxed myanmar-text">
+                        ဖိအားတိုးလျှင် ရေခဲ၏ Melting point သည် <b>ကျဆင်းသည်</b> (Ice skating ဖြစ်နိုင်)၊ ရေ၏ Boiling point သည် <b>မြင့်တက်သည်</b> (Pressure cooker တွင် $2\text{ atm}$ ၌ $120^\circ\text{C}$ ဖြင့် ဆူသည်)။
+                    </p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Self-Check Quiz -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">🎯 Chapter 5 Self-Check Quiz (8 Questions)</h2>
+                    <p class="text-xs text-slate-500 myanmar-text">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ။</p>
+                </div>
+                <span id="quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Score: 0 / 8</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </div>
+    </template>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        let currentArticleId = 'overview';
+        let activeScenes = [];
+
+        function goPage(url) {
+            window.location.href = url;
+        }
+
+        function clearActiveScenes() {
+            activeScenes.forEach(r => {
+                cancelAnimationFrame(r.animId);
+                r.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function init3DViewer(containerId, legendHtml, buildSceneCallback) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return null;
+
+            container.querySelectorAll('canvas, .v3d-ui').forEach(n => n.remove());
+            activeScenes = activeScenes.filter(r => {
+                if (r.cid === containerId) {
+                    cancelAnimationFrame(r.animId);
+                    r.renderer.dispose();
+                    return false;
+                }
+                return true;
+            });
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 390;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 2.2, 7.6);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-legend" style="position:absolute;top:8px;left:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;font-weight:700;color:#e2e8f0;background:rgba(15,23,42,.74);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,255,255,.15);">
+                    ${legendHtml}
+                </div>
+                <button type="button" class="v3d-btn">🏷️ ရှင်းလင်းချက်: ON</button>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in" title="ချဲ့ရန်">+</button>
+                    <button type="button" data-z="out" title="ချုံ့ရန်">−</button>
+                    <button type="button" data-z="reset" title="မူလအတိုင်း">⟲</button>
+                </div>
+                <div class="v3d-labels"></div>
+                <div class="v3d-hint">👆 ဆွဲ၍လှည့်ပါ · + − ဖြင့် ချုံ့ချဲ့ပါ</div>
+                <div class="v3d-info"></div>
+            `;
+            container.appendChild(ui);
+
+            const labelBox = ui.querySelector('.v3d-labels');
+            const infoBox = ui.querySelector('.v3d-info');
+            const labels = [];
+
+            const api = {
+                label(text, pos, color = '#818cf8', obj = null) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color;
+                    el.innerHTML = text;
+                    labelBox.appendChild(el);
+                    const item = {
+                        el, obj,
+                        pos: pos.clone ? pos.clone() : new THREE.Vector3(...pos),
+                        setPos(x, y, z) { this.pos.set(x, y, z); },
+                        setVisible(v) { this.el.style.display = v ? '' : 'none'; }
+                    };
+                    labels.push(item);
+                    return item;
+                },
+                info(html) { infoBox.innerHTML = html; }
+            };
+
+            const btn = ui.querySelector('.v3d-btn');
+            btn.addEventListener('click', () => {
+                const isHidden = labelBox.style.display === 'none';
+                labelBox.style.display = isHidden ? '' : 'none';
+                infoBox.style.display = isHidden ? '' : 'none';
+                btn.textContent = '🏷️ ရှင်းလင်းချက်: ' + (isHidden ? 'ON' : 'OFF');
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(6, 10, 7);
+            scene.add(dirLight1);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const customUpdate = buildSceneCallback(rootGroup, camera, scene, api);
+            camera.lookAt(0, 0, 0);
+            const camPos0 = camera.position.clone();
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        /* ========== 3D LAB 5.1: MOLECULAR INTERNAL ENERGY ========== */
+        function mountSim5_1() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Molecules (KE)</span><span><i style="color:#f43f5e">●</i> Intermolecular PE</span>`;
+            init3DViewer('sim-5-1', legend, (root, camera, scene, api) => {
+                const boxEdges = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.8, 2.8, 2.8)),
+                    new THREE.LineBasicMaterial({ color: 0x64748b })
+                );
+                root.add(boxEdges);
+
+                const mols = [];
+                const molMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, shininess: 80 });
+                for (let i = 0; i < 18; i++) {
+                    const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), molMat.clone());
+                    const base = new THREE.Vector3(
+                        ((i % 3) - 1) * 1.1,
+                        (Math.floor(i / 3) % 3 - 1) * 0.8,
+                        (Math.floor(i / 9) - 0.5) * 1.1
+                    );
+                    m.userData = {
+                        base,
+                        vel: new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2),
+                        phase: Math.random() * Math.PI * 2
+                    };
+                    m.position.copy(base);
+                    root.add(m);
+                    mols.push(m);
+                }
+
+                const lblKE = api.label('Translational KE', [0, 1.65, 0], '#38bdf8', root);
+                const slT = document.getElementById('sl-51-t');
+                const slD = document.getElementById('sl-51-d');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const T = parseFloat(slT.value);
+                    const D = parseInt(slD.value, 10);
+                    document.getElementById('val-51-t').textContent = T + ' K';
+                    document.getElementById('val-51-d').textContent = D === 1 ? 'Close (Solid)' : D === 2 ? 'Medium (Liquid)' : 'Far (Gas)';
+
+                    const speedFactor = T / 250;
+                    const amp = D === 1 ? 0.14 : D === 2 ? 0.45 : 1.05;
+                    const c = new THREE.Color().setHSL(Math.max(0.02, 0.58 - (T - 100) / 850), 0.85, 0.55);
+
+                    mols.forEach(m => {
+                        m.material.color.copy(c);
+                        if (D === 1) {
+                            m.position.set(
+                                m.userData.base.x * 0.8 + Math.sin(t * 10 * speedFactor + m.userData.phase) * amp,
+                                m.userData.base.y * 0.8 + Math.cos(t * 11 * speedFactor + m.userData.phase) * amp,
+                                m.userData.base.z * 0.8 + Math.sin(t * 9 * speedFactor) * amp
+                            );
+                        } else {
+                            m.position.addScaledVector(m.userData.vel, dt * speedFactor * (D === 3 ? 1.5 : 0.7));
+                            if (Math.abs(m.position.x) > 1.7) m.userData.vel.x *= -1;
+                            if (Math.abs(m.position.y) > 1.2) m.userData.vel.y *= -1;
+                            if (Math.abs(m.position.z) > 1.2) m.userData.vel.z *= -1;
+                        }
+                    });
+
+                    lblKE.el.innerHTML = `T = ${T} K | Speed ∝ √T`;
+                    api.info(`<b>Internal Energy:</b> $U = \\text{KE}_{\\text{total}} + \\text{PE}_{\\text{total}}$ | $T = ${T}\\text{ K}$ တွင် Translational KE မြင့်မားပြီး မော်လီကျူးအကွာအဝေးက PE ကို သတ်မှတ်သည်။`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 5.2: CALORIMETER HEAT EXCHANGE ========== */
+        function mountSim5_2() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Copper Vessel</span><span><i style="color:#38bdf8">●</i> Water (20°C)</span><span><i style="color:#f43f5e">●</i> Hot Metal</span>`;
+            init3DViewer('sim-5-2', legend, (root, camera, scene, api) => {
+                const cup = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.3, 1.3, 2.4, 32, 1, true),
+                    new THREE.MeshPhongMaterial({ color: 0xd97706, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+                );
+                root.add(cup);
+
+                const cupBase = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.3, 1.3, 0.12, 32),
+                    new THREE.MeshPhongMaterial({ color: 0xb45309 })
+                );
+                cupBase.position.y = -1.2;
+                root.add(cupBase);
+
+                const water = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.22, 1.22, 1.5, 32),
+                    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 })
+                );
+                water.position.y = -0.38;
+                root.add(water);
+
+                const block = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.75, 0.75, 0.75),
+                    new THREE.MeshPhongMaterial({ color: 0xf43f5e })
+                );
+                block.position.set(0, -0.5, 0);
+                root.add(block);
+
+                const lblTf = api.label('Tf', [0, 1.45, 0], '#34d399', root);
+                const slM = document.getElementById('sl-52-m');
+                const slT = document.getElementById('sl-52-t');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const mCu = parseFloat(slM.value);
+                    const Thot = parseFloat(slT.value);
+                    document.getElementById('val-52-m').textContent = mCu.toFixed(2) + ' kg';
+                    document.getElementById('val-52-t').textContent = Thot + ' °C';
+
+                    // Assume 0.5 kg water at 20°C (c=4184), Cu block c=385
+                    const mW = 0.5, cW = 4184, cCu = 385, Tw = 20;
+                    const Tf = (mCu * cCu * Thot + mW * cW * Tw) / (mCu * cCu + mW * cW);
+
+                    const s = 0.75 + mCu * 0.45;
+                    block.scale.set(s, s, s);
+                    block.position.y = -0.6 + Math.sin(t * 2) * 0.05;
+
+                    lblTf.el.innerHTML = `Equilibrium Tf = ${Tf.toFixed(1)} °C`;
+                    api.info(`<b>Heat Exchange:</b> $m_{\\text{Cu}} c_{\\text{Cu}} (${Thot} - T_f) = m_{\\text{w}} c_{\\text{w}} (T_f - 20)$ (for $0.5\\text{ kg}$ water) $\\implies T_f = ${Tf.toFixed(2)}^\\circ\\text{C}$`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 5.3: PHASE TRANSITION ========== */
+        function mountSim5_3() {
+            const legend = `<span><i style="color:#60a5fa">●</i> Solid Ice</span><span><i style="color:#0ea5e9">●</i> Liquid Water</span><span><i style="color:#f59e0b">●</i> Steam Gas</span>`;
+            init3DViewer('sim-5-3', legend, (root, camera, scene, api) => {
+                const beaker = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.5, 1.5, 2.8, 24, 1, true),
+                    new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+                );
+                root.add(beaker);
+
+                const particles = [];
+                for (let i = 0; i < 27; i++) {
+                    const p = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.16, 14, 14),
+                        new THREE.MeshPhongMaterial({ color: 0x60a5fa })
+                    );
+                    const ix = (i % 3) - 1;
+                    const iy = (Math.floor(i / 3) % 3) - 1;
+                    const iz = Math.floor(i / 9) - 1;
+                    p.userData = { ix, iy, iz, phase: Math.random() * 6.28, vel: new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2) };
+                    root.add(p);
+                    particles.push(p);
+                }
+
+                const lblState = api.label('State', [0, 1.65, 0], '#38bdf8', root);
+                const slQ = document.getElementById('sl-53-q');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const Q = parseFloat(slQ.value);
+                    document.getElementById('val-53-q').textContent = Q + ' J';
+
+                    let state = '', temp = 0, col = 0x60a5fa;
+                    if (Q <= 20.89) {
+                        temp = -10 + (Q / 20.89) * 10;
+                        state = 'Solid Ice (Heating)';
+                        col = 0x60a5fa;
+                    } else if (Q <= 354.39) {
+                        temp = 0;
+                        state = 'Melting (Ice + Water at 0°C)';
+                        col = 0x38bdf8;
+                    } else if (Q <= 772.79) {
+                        temp = ((Q - 354.39) / 418.4) * 100;
+                        state = 'Liquid Water (Heating)';
+                        col = 0x0284c7;
+                    } else if (Q <= 3027.79) {
+                        temp = 100;
+                        state = 'Boiling (Water + Steam at 100°C)';
+                        col = 0xf59e0b;
+                    } else {
+                        temp = 100 + ((Q - 3027.79) / 39.26) * 20;
+                        state = 'Superheated Steam (Gas)';
+                        col = 0xf43f5e;
+                    }
+
+                    particles.forEach((p, idx) => {
+                        p.material.color.setHex(col);
+                        if (Q <= 20.89) {
+                            p.position.set(p.userData.ix * 0.55, p.userData.iy * 0.55 - 0.5, p.userData.iz * 0.55);
+                        } else if (Q <= 772.79) {
+                            p.position.set(
+                                p.userData.ix * 0.7 + Math.sin(t * 3 + idx) * 0.15,
+                                -0.9 + ((idx % 3) * 0.35) + Math.cos(t * 2.5 + idx) * 0.1,
+                                p.userData.iz * 0.7 + Math.sin(t * 2 + idx) * 0.15
+                            );
+                        } else {
+                            p.position.addScaledVector(p.userData.vel, dt * 1.6);
+                            if (Math.abs(p.position.x) > 1.2) p.userData.vel.x *= -1;
+                            if (p.position.y > 1.2 || p.position.y < -1.1) p.userData.vel.y *= -1;
+                            if (Math.abs(p.position.z) > 1.2) p.userData.vel.z *= -1;
+                        }
+                    });
+
+                    lblState.el.innerHTML = `${state} | T = ${temp.toFixed(1)}°C`;
+                    api.info(`<b>1 g Ice Curve:</b> $\\Delta Q = ${Q}\\text{ J}$ | <b>State:</b> ${state} | <b>Temp:</b> ${temp.toFixed(1)}°C`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 5.4: PRESSURE COOKER ========== */
+        function mountSim5_4() {
+            const legend = `<span><i style="color:#94a3b8">●</i> Pressure Pot</span><span><i style="color:#f59e0b">●</i> Steam Valve</span><span><i style="color:#38bdf8">●</i> Boiling Water</span>`;
+            init3DViewer('sim-5-4', legend, (root, camera, scene, api) => {
+                const pot = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.55, 1.55, 1.8, 32),
+                    new THREE.MeshPhongMaterial({ color: 0x64748b, shininess: 90, transparent: true, opacity: 0.75 })
+                );
+                pot.position.y = -0.3;
+                root.add(pot);
+
+                const lid = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.62, 1.62, 0.18, 32),
+                    new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 100 })
+                );
+                lid.position.y = 0.68;
+                root.add(lid);
+
+                const valve = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.16, 0.22, 0.45, 16),
+                    new THREE.MeshPhongMaterial({ color: 0xf59e0b })
+                );
+                valve.position.y = 0.98;
+                root.add(valve);
+
+                const lblBP = api.label('Boiling Pt', [0, 1.55, 0], '#34d399', root);
+                const slP = document.getElementById('sl-54-p');
+                let t = 0;
+
+                return (dt) => {
+                    t += dt;
+                    const P = parseFloat(slP.value);
+                    document.getElementById('val-54-p').textContent = P.toFixed(2) + ' atm';
+
+                    // Approximate boiling point of water vs pressure: 1 atm->100°C, 2 atm->120°C, 0.5 atm->81°C
+                    const bp = 100 + 28.8 * Math.log(P);
+                    valve.position.y = 0.98 + Math.abs(Math.sin(t * P * 4)) * 0.08;
+
+                    lblBP.el.innerHTML = `P = ${P.toFixed(2)} atm → Boiling Pt = ${bp.toFixed(1)}°C`;
+                    api.info(`<b>Pressure Dependence:</b> External Pressure $P = ${P.toFixed(2)}\\text{ atm}$ တွင် ရေဆူမှတ် $T_b \\approx ${bp.toFixed(1)}^\\circ\\text{C}$ ဖြစ်သည်။ (2 atm တွင် 120°C ဖြင့် အစားအစာ ပိုမြန်မြန်ကျက်သည်)`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS SOLVER ========== */
+        const SOLVER_CASES = {
+            ex51_units: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.1 / 5.2: Heat Unit Converter</div>
+                    <div><label class="text-xs font-bold text-slate-700">Value</label><input id="sv-uval" type="number" value="2" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Input Unit</label>
+                        <select id="sv-utype" onchange="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm bg-white">
+                            <option value="btu">Btu (1 Btu = 1055 J)</option>
+                            <option value="cal">cal (1 cal = 4.184 J)</option>
+                            <option value="kcal">kcal (1 kcal = 4184 J)</option>
+                        </select>
+                    </div>
+                `,
+                calc: () => {
+                    const v = parseFloat(document.getElementById('sv-uval').value) || 0;
+                    const u = document.getElementById('sv-utype').value;
+                    const J = u === 'btu' ? v * 1055 : u === 'cal' ? v * 4.184 : v * 4184;
+                    const kcal = J / 4184;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Conversion</div>
+                        <div class="text-sm font-mono">Joules = <span class="text-emerald-300 font-bold">${J.toFixed(2)} J</span></div>
+                        <div class="text-sm font-mono">kcal = ${J.toFixed(2)} / 4184 = <span class="text-emerald-300 font-bold">${kcal.toFixed(4)} kcal</span></div>
+                    `;
+                }
+            },
+            ex53_cap: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.3 (E03): C = ΔQ / ΔT</div>
+                    <div><label class="text-xs font-bold text-slate-700">Heat ΔQ (J)</label><input id="sv-cq" type="number" value="700" step="50" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Temp Change ΔT (°C or K)</label><input id="sv-ct" type="number" value="30" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const q = parseFloat(document.getElementById('sv-cq').value) || 0;
+                    const dt = parseFloat(document.getElementById('sv-ct').value) || 1;
+                    const C = q / dt;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">C = ΔQ / ΔT = ${q} / ${dt} = <span class="text-emerald-300 font-bold">${C.toFixed(2)} J K⁻¹</span></div>
+                    `;
+                }
+            },
+            ex54_spec: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.4 (E04/Q02): ΔQ = m c ΔT</div>
+                    <div><label class="text-xs font-bold text-slate-700">Mass m (kg)</label><input id="sv-sm" type="number" value="0.22" step="0.05" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Specific Heat c (J kg⁻¹ K⁻¹)</label><input id="sv-sc" type="number" value="4184" step="100" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Temp Change ΔT (°C)</label><input id="sv-st" type="number" value="75" step="5" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const m = parseFloat(document.getElementById('sv-sm').value) || 0;
+                    const c = parseFloat(document.getElementById('sv-sc').value) || 0;
+                    const dt = parseFloat(document.getElementById('sv-st').value) || 0;
+                    const q = m * c * dt;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">ΔQ = m c ΔT = ${m} × ${c} × ${dt} = <span class="text-emerald-300 font-bold">${q.toFixed(1)} J</span></div>
+                    `;
+                }
+            },
+            ex55_cal: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.5 (E05): Calorimeter</div>
+                    <div><label class="text-xs font-bold text-slate-700">Heat Supplied ΔQ (J)</label><input id="sv-kq" type="number" value="2450" step="50" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Calorimeter mc·cc (J/K)</label><input id="sv-kmc" type="number" value="251.04" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Liquid Mass m (kg)</label><input id="sv-km" type="number" value="0.55" step="0.05" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Temp Rise ΔT (K)</label><input id="sv-kdt" type="number" value="4" step="1" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const q = parseFloat(document.getElementById('sv-kq').value) || 0;
+                    const mc = parseFloat(document.getElementById('sv-kmc').value) || 0;
+                    const m = parseFloat(document.getElementById('sv-km').value) || 1;
+                    const dt = parseFloat(document.getElementById('sv-kdt').value) || 1;
+                    const c = (q - mc * dt) / (m * dt);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">c = (ΔQ - mc·cc·ΔT) / (m·ΔT)</div>
+                        <div class="text-sm font-mono">c = (${q} - ${(mc*dt).toFixed(2)}) / (${m} × ${dt}) = <span class="text-emerald-300 font-bold">${c.toFixed(2)} J kg⁻¹ K⁻¹</span></div>
+                    `;
+                }
+            },
+            ex55_mix: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.5 (Q04): Same-Liquid Mixture</div>
+                    <div><label class="text-xs font-bold text-slate-700">Hot Mass m₁ (kg) &amp; T₁ (°C)</label>
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <input id="sv-m1" type="number" value="1" step="0.5" oninput="calcSolver()" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm">
+                            <input id="sv-t1" type="number" value="100" step="5" oninput="calcSolver()" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm">
+                        </div>
+                    </div>
+                    <div><label class="text-xs font-bold text-slate-700">Cold Mass m₂ (kg) &amp; T₂ (°C)</label>
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <input id="sv-m2" type="number" value="4" step="0.5" oninput="calcSolver()" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm">
+                            <input id="sv-t2" type="number" value="20" step="5" oninput="calcSolver()" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm">
+                        </div>
+                    </div>
+                `,
+                calc: () => {
+                    const m1 = parseFloat(document.getElementById('sv-m1').value) || 0;
+                    const t1 = parseFloat(document.getElementById('sv-t1').value) || 0;
+                    const m2 = parseFloat(document.getElementById('sv-m2').value) || 0;
+                    const t2 = parseFloat(document.getElementById('sv-t2').value) || 0;
+                    const Tf = (m1 * t1 + m2 * t2) / (m1 + m2 || 1);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">T = (m₁T₁ + m₂T₂) / (m₁ + m₂) = <span class="text-emerald-300 font-bold">${Tf.toFixed(2)} °C</span></div>
+                    `;
+                }
+            },
+            ex58_ice: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.8 (E08): Ice (-10°C) + Tea (30°C)</div>
+                    <div><label class="text-xs font-bold text-slate-700">Ice Mass m_ice (kg)</label><input id="sv-ei" type="number" value="0.045" step="0.005" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Tea Mass m_tea (kg)</label><input id="sv-et" type="number" value="0.3" step="0.05" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const mi = parseFloat(document.getElementById('sv-ei').value) || 0;
+                    const mt = parseFloat(document.getElementById('sv-et').value) || 0;
+                    const qWarm = mi * 2089 * 10;
+                    const qMelt = mi * 333500;
+                    const qMaxTea = mt * 4184 * 30;
+                    if (qWarm + qMelt >= qMaxTea) {
+                        return `<div class="text-sm font-mono text-amber-300">Not all ice melts! Final mixture stays at <b>0 °C</b>.</div>`;
+                    }
+                    const Tf = (qMaxTea - qWarm - qMelt) / ((mi + mt) * 4184);
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution</div>
+                        <div class="text-sm font-mono">Q_ice(-10→0) = ${qWarm.toFixed(1)} J | Q_melt = ${qMelt.toFixed(1)} J</div>
+                        <div class="text-sm font-mono">Final Temp T = <span class="text-emerald-300 font-bold">${Tf.toFixed(2)} °C</span></div>
+                    `;
+                }
+            },
+            ex58_drop: {
+                inputs: `
+                    <div class="text-xs font-bold text-indigo-700 uppercase">Ex 5.8 (Q10): Dropped Metal ΔT</div>
+                    <div><label class="text-xs font-bold text-slate-700">Drop Height h (m)</label><input id="sv-dh" type="number" value="50" step="10" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                    <div><label class="text-xs font-bold text-slate-700">Specific Heat c (J kg⁻¹ K⁻¹)</label><input id="sv-dc" type="number" value="385" step="20" oninput="calcSolver()" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"></div>
+                `,
+                calc: () => {
+                    const h = parseFloat(document.getElementById('sv-dh').value) || 0;
+                    const c = parseFloat(document.getElementById('sv-dc').value) || 1;
+                    const dt = (9.8 * h) / c;
+                    return `
+                        <div class="text-xs text-indigo-300 font-bold uppercase">Step-by-Step Solution (mgh = mcΔT)</div>
+                        <div class="text-sm font-mono">ΔT = g h / c = (9.8 × ${h}) / ${c} = <span class="text-emerald-300 font-bold">${dt.toFixed(2)} °C</span></div>
+                    `;
+                }
+            }
+        };
+
+        function runPhysicsSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-inputs').innerHTML = c.inputs;
+            calcSolver();
+            renderMath(document.getElementById('solver-inputs'));
+        }
+
+        function calcSolver() {
+            const key = document.getElementById('solver-case').value;
+            const c = SOLVER_CASES[key];
+            if (!c) return;
+            document.getElementById('solver-output').innerHTML = c.calc();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. One kilocalorie (1 kcal) is equal to:", opts: ["4.184 J", "1055 J", "4184 J", "1.356 J"], ans: 2, exp: "1 kcal = 1000 cal = 4184 J ဖြစ်သည်။" },
+            { q: "2. Which part of internal energy is directly related to temperature?", opts: ["Molecular potential energy", "Translational kinetic energy", "Chemical bond energy", "Nuclear energy"], ans: 1, exp: "မော်လီကျူးများ၏ Translational Kinetic Energy သည် အပူချိန် (T) နှင့် တိုက်ရိုက်သက်ဆိုင်သည်။" },
+            { q: "3. What is the SI unit of specific heat capacity?", opts: ["J K⁻¹", "J kg⁻¹", "J kg⁻¹ K⁻¹", "J mol⁻¹ K⁻¹"], ans: 2, exp: "c = ΔQ / (m ΔT) ဖြစ်သဖြင့် SI ယူနစ်မှာ J kg⁻¹ K⁻¹ ဖြစ်သည်။" },
+            { q: "4. Equal masses of copper (c = 385) and iron (c = 443) receive the same heat. Which reaches a higher temperature?", opts: ["Copper", "Iron", "Both reach the same temperature", "Depends on pressure only"], ans: 0, exp: "ΔT = ΔQ / (mc) အရ Specific heat capacity နည်းသော Copper က အပူချိန်ပိုမြင့်မည်။" },
+            { q: "5. The law of heat exchange (ΔQ_lost = ΔQ_gained) is based on:", opts: ["Law of conservation of momentum", "Law of conservation of energy", "Hooke's law", "Pascal's law"], ans: 1, exp: "အပူဖလှယ်ခြင်းနိယာမသည် စွမ်းအင်တည်မြဲမှုနိယာမ (Conservation of Energy) ပေါ် အခြေခံသည်။" },
+            { q: "6. During a change of state (e.g., ice melting at 0°C), the temperature of the substance:", opts: ["Increases rapidly", "Decreases steadily", "Remains constant", "Becomes zero Kelvin"], ans: 2, exp: "အခြေအနေပြောင်းလဲစဉ် (Phase change) အပူချိန်မပြောင်းလဲဘဲ Latent Heat စုပ်/ထုတ်သည်။" },
+            { q: "7. Why does steam at 100°C cause a worse burn than boiling water at 100°C?", opts: ["Steam is hotter than 100°C", "Steam releases extra latent heat of vaporization when condensing", "Steam has higher density", "Water has higher latent heat"], ans: 1, exp: "Steam သည် ရေအဖြစ် Condense ဖြစ်စဉ် Latent heat of vaporization (2.255×10⁶ J/kg) ကို ထပ်မံထုတ်လွှတ်သောကြောင့် ဖြစ်သည်။" },
+            { q: "8. At 2 atm pressure inside a pressure cooker, water boils at approximately:", opts: ["80 °C", "100 °C", "120 °C", "374 °C"], ans: 2, exp: "ဖိအားတိုးလျှင် Boiling point မြင့်တက်ပြီး 2 atm တွင် ရေသည် 120 °C ၌ ဆူသည်။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 5 Master Overview', title: 'Chapter 5: Heat and Thermal Phenomena', subtitle: 'Dr. Vince Grade 11 Physics (Pages 82–105) — Summary, Formulas & Constants', label: 'Overview' },
+            '5.1': { badge: 'Sections 5.1 & 5.2 (Pages 82–84)', title: 'Units of Heat & Internal Energy', subtitle: 'Joule, Calorie, kcal, Btu, Molecular KE/PE နှင့် 3D Molecular Thermal Lab', label: '5.1 Units & Energy' },
+            '5.2': { badge: 'Sections 5.3 & 5.4 (Pages 84–88)', title: 'Thermal Capacity & Specific Heat Capacity', subtitle: 'C = ΔQ/ΔT, ΔQ = mcΔT, Water Applications & Table 5.1', label: '5.2 Specific Heat' },
+            '5.3': { badge: 'Section 5.5 (Pages 88–92)', title: 'Law of Heat Exchange & Calorimeter', subtitle: 'ΔQ_lost = ΔQ_gained, Calorimeter Structure နှင့် 3D Calorimeter Lab', label: '5.3 Calorimeter' },
+            '5.4': { badge: 'Sections 5.6–5.8 (Pages 93–102)', title: 'Change of State, Latent Heat, Vaporization & Fusion', subtitle: 'ΔQ = Lm, Lf, Lv, Heating Curve (Fig 5.5) နှင့် 3D Phase Transition Lab', label: '5.4 Latent Heat' },
+            '5.5': { badge: 'Section 5.9 (Pages 103–105)', title: 'Dependence of Melting & Boiling Point on Pressure', subtitle: 'P-T Phase Diagram (Fig 5.6), Triple/Critical Point နှင့် 3D Pressure Cooker Lab', label: '5.5 Phase Diagram' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 5.1–5.9 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '5.1', '5.2', '5.3', '5.4', '5.5', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter4.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 4: Power &amp; Efficiency
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter6.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 6: Vibration of Strings &amp; Resonance သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '5.1') mountSim5_1();
+                if (id === '5.3') mountSim5_2();
+                if (id === '5.4') mountSim5_3();
+                if (id === '5.5') mountSim5_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
