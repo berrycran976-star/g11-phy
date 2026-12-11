@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 10: Electric Current and Magnetic Effect of Electric Current</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Drift, Wire Resistance, Series/Parallel, Magnetic Field & Galvanometer Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch10
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 10: Current &amp; Magnetic Effect</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 10: Electric Current &amp; Magnetic Effect</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Ohm's Law, Resistivity, Series/Parallel, Solenoid, Fleming's Rule &amp; Meters</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 10 လေ့လာရန် အပိုင်းများ (7 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 10 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Ohm, Resistivity, Series/Parallel &amp; Meters</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('10.1')" id="nav-10.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">10.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Current &amp; Effects of Current</div>
+                        <div class="text-xs opacity-80 mt-0.5">$I = Q/t = ne/t$, 3 Effects နှင့် 3D Drift Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('10.2')" id="nav-10.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">10.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Ohm's Law &amp; Resistance</div>
+                        <div class="text-xs opacity-80 mt-0.5">$V=IR$, $R=\rho\ell/A$, $R_t$, Resistors &amp; 3D Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('10.3')" id="nav-10.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">10.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Resistors in Series &amp; Parallel</div>
+                        <div class="text-xs opacity-80 mt-0.5">Equivalent Resistance နှင့် 3D Circuit Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('10.4')" id="nav-10.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">10.5</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Magnetic Field &amp; Electromagnets</div>
+                        <div class="text-xs opacity-80 mt-0.5">Right-Hand Rule, Solenoid, Fleming &amp; 3D Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('10.5')" id="nav-10.5" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">10.7</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Galvanometer, Ammeter &amp; Voltmeter</div>
+                        <div class="text-xs opacity-80 mt-0.5">Shunt $r$, Multiplier $R$ နှင့် 3D Meter Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 10.1–10.7 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (Ch 10, pp. 100–134)</span>
+                    <span class="font-bold text-indigo-600">Ch 10 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 0. MASTER OVERVIEW -->
+    <template id="tpl-overview">
+        <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">Dr. Vince Detailed Notes • Pages 100–134</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Chapter 10: Electric Current &amp; Magnetic Effect</h2>
+                    <p class="text-indigo-200 text-sm mt-1 myanmar-text">လျှပ်စစ်စီးကြောင်း (Current) နှင့် ၎င်း၏ အကျိုးသက်ရောက်မှုများ၊ Ohm's Law၊ Resistors ချိတ်ဆက်မှု၊ Solenoid နှင့် Moving-Coil Galvanometer တို့ကို လေ့လာရန်။</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 shrink-0 text-center">
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-sky-300">7</div>
+                        <div class="text-[11px] text-indigo-200">Core Sections</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-emerald-300">5 Labs</div>
+                        <div class="text-[11px] text-indigo-200">3D Simulations</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Formula Sheet -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">∑</span>
+                Chapter 10 အဓိက Formula များ (Master Formula Sheet)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">10.1 Electric Current</div>
+                    <div class="text-base font-bold mt-2">$$I = \frac{Q}{t} = \frac{ne}{t}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$1\text{ A} = 1\text{ C s}^{-1}$ (Scalar), $e = 1.6\times 10^{-19}\text{ C}$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">10.2 Ohm's Law &amp; Resistivity</div>
+                    <div class="text-base font-bold mt-2">$$V = IR, \qquad R = \rho\frac{\ell}{A}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$R$ in $\Omega$, $\rho$ in $\Omega\text{ m}$; $R_t = R_0(1 + \alpha t)$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">10.4 Resistors in Series</div>
+                    <div class="text-base font-bold mt-2">$$R = R_1 + R_2 + \dots + R_n$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Same current $I$; $V = V_1 + V_2 + \dots$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">10.4 Resistors in Parallel</div>
+                    <div class="text-base font-bold mt-2">$$\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \dots + \frac{1}{R_n}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Same voltage $V$; $I = I_1 + I_2 + \dots$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5 md:col-span-2">
+                    <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">10.7 Ammeter Shunt &amp; Voltmeter Multiplier</div>
+                    <div class="text-base font-bold mt-2">$$r = \left(\frac{i}{I - i}\right)R_G \text{ (Parallel)}, \qquad R = \frac{V}{i} - R_G \text{ (Series)}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$i =$ full-scale deflection current, $R_G =$ galvanometer resistance</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table 10.1 -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Table 10.1: Resistivities ($\rho$) &amp; Temperature Coefficients ($\alpha$) at $20\,^\circ\text{C}$</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="py-3 px-4 font-bold">Substance</th>
+                            <th class="py-3 px-4 font-bold">Resistivity $\rho$ ($\Omega\text{ m}$)</th>
+                            <th class="py-3 px-4 font-bold">Temp. Coefficient $\alpha$ ($^\circ\text{C}^{-1}$)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Silver</td><td class="py-2 px-4">$1.62 \times 10^{-8}$</td><td class="py-2 px-4">$3.9 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Copper</td><td class="py-2 px-4">$1.72 \times 10^{-8}$</td><td class="py-2 px-4">$4.3 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Aluminum</td><td class="py-2 px-4">$2.82 \times 10^{-8}$</td><td class="py-2 px-4">$3.9 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Tungsten</td><td class="py-2 px-4">$5.50 \times 10^{-8}$</td><td class="py-2 px-4">$5.8 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Iron</td><td class="py-2 px-4">$9.80 \times 10^{-8}$</td><td class="py-2 px-4">$5.6 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2 px-4 font-semibold">Mercury</td><td class="py-2 px-4">$95.77 \times 10^{-8}$</td><td class="py-2 px-4">$0.9 \times 10^{-3}$</td></tr>
+                        <tr class="hover:bg-slate-50 bg-amber-50/50"><td class="py-2 px-4 font-semibold">Graphite (Non-metal)</td><td class="py-2 px-4">$3\times 10^{-5}\text{ to }60\times 10^{-5}$</td><td class="py-2 px-4">$-0.6\times 10^{-3}\text{ to }-0.1\times 10^{-3}$ (Negative)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </template>
+
+    <!-- 10.1 CURRENT & EFFECTS OF CURRENT -->
+    <template id="tpl-10.1">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">10.1 Electric Current &amp; Effects of Current (Pages 100–104)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Scalar • Unit: Ampere (A)</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Electric Current ($I$):</b> Conductor တစ်ခု၏ Cross-sectional area ကို ၁ စက္ကန့်အတွင်း ဖြတ်သန်းသွားသော Charge ပမာဏ ($I = \frac{Q}{t} = \frac{ne}{t}$) ဖြစ်သည်။ <b>Scalar quantity</b> ဖြစ်ပြီး SI unit မှာ <b>Ampere ($\text{A} = \text{C s}^{-1}$)</b> ဖြစ်သည်။</p>
+                <p><b>Direction Rule:</b> Electrons များသည် <b>Lower potential ($V_B$) မှ Higher potential ($V_A$)</b> သို့ စီးဆင်းသော်လည်း Conventional current $I$ ၏ ဦးတည်ရာကို <b>Higher potential ($V_A$) မှ Lower potential ($V_B$)</b> သို့ (Electron စီးဆင်းရာနှင့် ဆန့်ကျင်ဘက်) ဟု သတ်မှတ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                        <div class="font-bold text-rose-900">1. Heating Effect</div>
+                        <p class="mt-1 text-slate-700">Conductor ကို Current ဖြတ်သော် အပူထွက်လာသည်။ (Electric stove, Electric iron, Immersion heater)</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">2. Chemical Effect</div>
+                        <p class="mt-1 text-slate-700">$\text{CuSO}_4$ solution ကို Current ဖြတ်သော် Cathode ပေါ်တွင် ကြေးနီအနည်ထိုင်သည်။ (Electroplating, Charging batteries)</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">3. Magnetic Effect</div>
+                        <p class="mt-1 text-slate-700">Coil ကို Current ဖြတ်သော် Soft iron core သည် Magnet ဖြစ်လာသည်။ (Electromagnet, Electric bell, Motor)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 10.1 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 10.1: Conventional Current $I$ vs Electron Flow in a Conductor ($V_A > V_B$)</div>
+                <svg viewBox="0 0 640 175" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="175" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrI" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/></marker>
+                        <marker id="arrE10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/></marker>
+                    </defs>
+                    <rect x="110" y="50" width="420" height="75" rx="37" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                    <text x="85" y="92" font-size="14" font-weight="bold" fill="#dc2626">A</text>
+                    <text x="542" y="92" font-size="14" font-weight="bold" fill="#2563eb">B</text>
+                    <text x="72" y="142" font-size="11" font-weight="bold" fill="#dc2626">Higher V_A</text>
+                    <text x="515" y="142" font-size="11" font-weight="bold" fill="#2563eb">Lower V_B</text>
+                    <!-- Conventional Current I & E: A -> B -->
+                    <line x1="170" y1="32" x2="470" y2="32" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrI)"/>
+                    <text x="235" y="22" font-size="12" font-weight="bold" fill="#dc2626">Conventional Current I &amp; Field E (A → B)</text>
+                    <!-- Electrons moving B -> A -->
+                    <circle cx="220" cy="88" r="10" fill="#2563eb"/><text x="214" y="92" font-size="11" font-weight="bold" fill="#ffffff">e⁻</text>
+                    <circle cx="320" cy="88" r="10" fill="#2563eb"/><text x="314" y="92" font-size="11" font-weight="bold" fill="#ffffff">e⁻</text>
+                    <circle cx="420" cy="88" r="10" fill="#2563eb"/><text x="414" y="92" font-size="11" font-weight="bold" fill="#ffffff">e⁻</text>
+                    <line x1="460" y1="108" x2="180" y2="108" stroke="#2563eb" stroke-width="2" marker-end="url(#arrE10)"/>
+                    <text x="245" y="146" font-size="11" font-weight="bold" fill="#2563eb">Electron Flow (B → A, Lower to Higher V)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 10.1 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 10.1: Electron Drift vs Conventional Current</h3>
+                    <span class="text-xs text-slate-500">Voltage V ကိုပြောင်း၍ Electron စီးဆင်းမှုနှင့် Current I ကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-10-1" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Potential Difference V = V_A − V_B (Volts)</span><span id="val-101-v" class="text-indigo-600">6.0 V</span></label>
+                    <input id="sl-101-v" type="range" min="1" max="12" step="1" value="6" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 10.2-10.3 OHM'S LAW, RESISTANCE & RESISTIVITY -->
+    <template id="tpl-10.2">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">10.2–10.3 Ohm's Law, Resistance &amp; Resistors (Pages 105–117)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">V = IR • Unit: Ohm (Ω)</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Ohm's Law:</b> Conductor တစ်ခုကို <b>Constant temperature</b> တွင် ထားရှိပါက ၎င်းအတွင်း စီးဆင်းသော Current $I$ သည် အစွန်း ၂ ဖက်ကြား Potential difference $V$ နှင့် <b>Directly proportional</b> ဖြစ်သည် ($V = IR$)။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Resistance &amp; Resistivity</div>
+                        <div class="my-1">$$R = \frac{V}{I}, \qquad R = \rho\frac{\ell}{A}$$</div>
+                        <p class="text-xs text-slate-700">$\rho$ သည် Resistivity ($\Omega\text{ m}$) ဖြစ်ပြီး Material နှင့် Temperature ပေါ်တွင်သာ မူတည်သည်။ Wire ကို ဆွဲဆန့်၍ အရှည် $2\ell$ ဖြစ်သွားပါက Volume $V=A\ell$ မပြောင်းသဖြင့် $R' = 4R$ ဖြစ်သွားသည် (R143)။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                        <div class="font-bold text-amber-900">Temperature &amp; Resistors</div>
+                        <div class="my-1">$$R_t = R_0(1 + \alpha t)$$</div>
+                        <p class="text-xs text-slate-700"><b>Metals:</b> $T$ တက်လျှင် $R$ တက် ($\alpha > 0$)။ <b>Carbon (Graphite), Si, Ge, Electrolytes:</b> $T$ တက်လျှင် $R$ ကျ ($\alpha < 0$)။ <b>Resistors:</b> Fixed resistors နှင့် Variable resistors (Rheostat / Potentiometer)။</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 10.6 & 10.8 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 10.6 &amp; 10.8: Ohm's Law Test Circuit (Ammeter in Series, Voltmeter in Parallel) &amp; Wire Dimensions</div>
+                <svg viewBox="0 0 640 190" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="12" fill="#ffffff"/>
+                    <!-- Circuit loop -->
+                    <rect x="45" y="35" width="310" height="120" fill="none" stroke="#334155" stroke-width="2"/>
+                    <!-- Battery bottom -->
+                    <rect x="175" y="143" width="32" height="22" fill="#ffffff"/>
+                    <line x1="184" y1="143" x2="184" y2="167" stroke="#0f172a" stroke-width="3"/>
+                    <line x1="196" y1="148" x2="196" y2="162" stroke="#0f172a" stroke-width="2"/>
+                    <text x="165" y="180" font-size="11" font-weight="bold" fill="#475569">Battery + Rheostat</text>
+                    <!-- Ammeter on left -->
+                    <circle cx="45" cy="95" r="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <text x="40" y="100" font-size="13" font-weight="bold" fill="#0369a1">A</text>
+                    <!-- Resistor on top -->
+                    <rect x="160" y="25" width="80" height="20" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="194" y="39" font-size="12" font-weight="bold" fill="#b45309">R</text>
+                    <!-- Voltmeter in parallel across R -->
+                    <polyline points="140,35 140,85 260,85 260,35" fill="none" stroke="#059669" stroke-width="1.8"/>
+                    <circle cx="200" cy="85" r="15" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                    <text x="195" y="90" font-size="13" font-weight="bold" fill="#047857">V</text>
+
+                    <!-- Right: Wire cylinder (Fig 10.8) -->
+                    <ellipse cx="440" cy="95" rx="14" ry="30" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                    <rect x="440" y="65" width="140" height="60" fill="#e2e8f0" stroke="none"/>
+                    <line x1="440" y1="65" x2="580" y2="65" stroke="#475569" stroke-width="2"/>
+                    <line x1="440" y1="125" x2="580" y2="125" stroke="#475569" stroke-width="2"/>
+                    <ellipse cx="580" cy="95" rx="14" ry="30" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                    <text x="434" y="55" font-size="12" font-weight="bold" fill="#dc2626">A</text>
+                    <text x="505" y="145" font-size="12" font-weight="bold" fill="#1e293b">←── ℓ ──→</text>
+                    <text x="455" y="170" font-size="11" font-weight="bold" fill="#4f46e5">R = ρ (ℓ / A)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 10.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 10.2: Wire Resistance &amp; Resistivity ($R = \rho \ell / A$)</h3>
+                    <span class="text-xs text-slate-500">Length ℓ, Radius r နှင့် Material ကိုပြောင်း၍ Resistance R ကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-10-2" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Length ℓ (m)</span><span id="val-102-l" class="text-indigo-600">100 m</span></label>
+                        <input id="sl-102-l" type="range" min="20" max="200" step="10" value="100" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Radius r (mm)</span><span id="val-102-r" class="text-sky-600">1.0 mm</span></label>
+                        <input id="sl-102-r" type="range" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full accent-sky-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Material ($\rho$ at $20\,^\circ\text{C}$)</label>
+                        <select id="sel-102-mat" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700">
+                            <option value="1.62e-8">Silver (1.62×10⁻⁸ Ω·m)</option>
+                            <option value="1.72e-8" selected>Copper (1.72×10⁻⁸ Ω·m)</option>
+                            <option value="2.82e-8">Aluminum (2.82×10⁻⁸ Ω·m)</option>
+                            <option value="5.50e-8">Tungsten (5.50×10⁻⁸ Ω·m)</option>
+                            <option value="9.80e-8">Iron (9.80×10⁻⁸ Ω·m)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 10.4 RESISTORS IN SERIES & PARALLEL -->
+    <template id="tpl-10.3">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">10.4 Resistors in Series &amp; Parallel (Pages 118–122)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Circuit Combinations</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm myanmar-text">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                    <div class="font-bold text-indigo-900">Resistors in Series (Fig 10.11)</div>
+                    <p class="text-xs text-slate-700 mt-1">Resistor တိုင်းကို <b>Same current ($I$)</b> ဖြတ်သန်းပြီး Potential difference များ ပေါင်းခြင်း $V = V_1 + V_2 + V_3$ ဖြစ်သည်။</p>
+                    <div class="my-1">$$R = R_1 + R_2 + R_3 + \dots + R_n$$</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div class="font-bold text-emerald-900">Resistors in Parallel (Fig 10.12)</div>
+                    <p class="text-xs text-slate-700 mt-1">Resistor တိုင်းတွင် <b>Same voltage ($V$)</b> ရှိပြီး Current ခွဲဝေစီးဆင်းသည် ($I = I_1 + I_2 + I_3$)။ Resistance <b>သေးသော</b> Resistor တွင် Current ပိုကြီးစီးသည် (R146)။</p>
+                    <div class="my-1">$$\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \frac{1}{R_3} + \dots + \frac{1}{R_n}$$</div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Series vs Parallel -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 10.11 &amp; 10.12: Series ($R = R_1 + R_2 + R_3$) vs Parallel ($1/R = 1/R_1 + 1/R_2 + 1/R_3$)</div>
+                <svg viewBox="0 0 640 170" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="170" rx="12" fill="#ffffff"/>
+                    <!-- Series -->
+                    <text x="25" y="26" font-size="12" font-weight="bold" fill="#4f46e5">Series: Same I, V = V₁ + V₂ + V₃</text>
+                    <line x1="25" y1="85" x2="295" y2="85" stroke="#334155" stroke-width="2"/>
+                    <rect x="55" y="73" width="52" height="24" rx="4" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="73" y="89" font-size="11" font-weight="bold" fill="#312e81">R₁</text>
+                    <rect x="135" y="73" width="52" height="24" rx="4" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="153" y="89" font-size="11" font-weight="bold" fill="#312e81">R₂</text>
+                    <rect x="215" y="73" width="52" height="24" rx="4" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="233" y="89" font-size="11" font-weight="bold" fill="#312e81">R₃</text>
+                    <text x="30" y="74" font-size="11" font-weight="bold" fill="#dc2626">I →</text>
+
+                    <line x1="320" y1="15" x2="320" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+
+                    <!-- Parallel -->
+                    <text x="350" y="26" font-size="12" font-weight="bold" fill="#059669">Parallel: Same V, I = I₁ + I₂ + I₃</text>
+                    <line x1="350" y1="90" x2="395" y2="90" stroke="#334155" stroke-width="2"/>
+                    <line x1="565" y1="90" x2="610" y2="90" stroke="#334155" stroke-width="2"/>
+                    <line x1="395" y1="50" x2="395" y2="130" stroke="#334155" stroke-width="2"/>
+                    <line x1="565" y1="50" x2="565" y2="130" stroke="#334155" stroke-width="2"/>
+                    <line x1="395" y1="50" x2="565" y2="50" stroke="#334155" stroke-width="2"/>
+                    <line x1="395" y1="90" x2="565" y2="90" stroke="#334155" stroke-width="2"/>
+                    <line x1="395" y1="130" x2="565" y2="130" stroke="#334155" stroke-width="2"/>
+                    <rect x="450" y="39" width="60" height="22" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="472" y="54" font-size="11" font-weight="bold" fill="#065f46">R₁</text>
+                    <rect x="450" y="79" width="60" height="22" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="472" y="94" font-size="11" font-weight="bold" fill="#065f46">R₂</text>
+                    <rect x="450" y="119" width="60" height="22" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="472" y="134" font-size="11" font-weight="bold" fill="#065f46">R₃</text>
+                    <text x="355" y="82" font-size="11" font-weight="bold" fill="#dc2626">I →</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 10.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 10.3: Series vs Parallel Current Flow</h3>
+                    <div class="flex gap-2">
+                        <button type="button" id="btn-103-ser" onclick="set103Mode('series')" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Series</button>
+                        <button type="button" id="btn-103-par" onclick="set103Mode('parallel')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Parallel</button>
+                    </div>
+                </div>
+                <div id="sim-10-3" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Resistor R₁ (Ω)</span><span id="val-103-r1" class="text-indigo-600">6 Ω</span></label>
+                        <input id="sl-103-r1" type="range" min="2" max="20" step="2" value="6" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Resistor R₂ (Ω)</span><span id="val-103-r2" class="text-sky-600">12 Ω</span></label>
+                        <input id="sl-103-r2" type="range" min="2" max="20" step="2" value="12" class="w-full accent-sky-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Battery V (Volts)</span><span id="val-103-v" class="text-emerald-600">12 V</span></label>
+                        <input id="sl-103-v" type="range" min="4" max="24" step="2" value="12" class="w-full accent-emerald-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 10.5-10.6 MAGNETIC FIELD & ELECTROMAGNETS -->
+    <template id="tpl-10.4">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">10.5–10.6 Magnetic Effect of Current &amp; Electromagnets (Pages 123–128)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Oersted • Solenoid • Fleming</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Right-Hand (Wire) Rule &amp; Solenoid</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>Right-Hand Wire Rule:</b> ညာဘက်လက်မကို Current $I$ ဘက်ညွှန်၍ ဝါယာကို ဆုပ်ကိုင်လျှင် လက်ချောင်းများကွေးရာသည် Magnetic field $\vec{B}$ ဖြစ်သည်။ (Dot $\odot$ = Out of page, Cross $\otimes$ = Into page)</li>
+                            <li><b>Solenoid Poles (Q14):</b> Solenoid တစ်ဖက်စွန်းမှ ကြည့်လျှင် Current သည် <b>Clockwise</b> စီးပါက <b>South (S)</b> ဖြစ်ပြီး <b>Anticlockwise</b> စီးပါက <b>North (N)</b> ဖြစ်သည်။</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                        <div class="font-bold text-amber-900">Fleming's Left-Hand Rule &amp; Electromagnets</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>Fleming's Left-Hand Rule:</b> ဘယ်ဘက်လက် လက်ညှိုး ($\vec{B}$ Field)၊ လက်ခလယ် ($I$ Current / $+q$ velocity) တို့ကို ထောင့်မှန်ထားလျှင် လက်မသည် Force ($\vec{F}$) ကို ညွှန်ပြသည်။ ($-q$ အတွက် Force ဆန့်ကျင်ဘက်ဖြစ်သည်)</li>
+                            <li><b>Electromagnet:</b> Soft iron core ကို Coil ပတ်၍ Current ဖြတ်လျှင် Temporary magnet ဖြစ်သည်။ (Electric bell, Circuit breaker)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Right-Hand Rule, Solenoid & Fleming -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figures 10.14–10.17: Circular $\vec{B}$ Around Wire ($\odot$), Solenoid Poles (S/N) &amp; Fleming's Left-Hand Force</div>
+                <svg viewBox="0 0 640 190" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrM" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4f46e5"/></marker>
+                        <marker id="arrF10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#10b981"/></marker>
+                    </defs>
+                    <!-- Panel 1: Wire out of page (dot) -> CCW B -->
+                    <text x="30" y="24" font-size="11" font-weight="bold" fill="#1e293b">(a) Current Out (⊙) → CCW B</text>
+                    <circle cx="105" cy="100" r="46" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,3"/>
+                    <circle cx="105" cy="100" r="28" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,3"/>
+                    <line x1="105" y1="54" x2="96" y2="54" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrM)"/>
+                    <circle cx="105" cy="100" r="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <circle cx="105" cy="100" r="3.5" fill="#dc2626"/>
+                    <text x="95" y="166" font-size="11" font-weight="bold" fill="#dc2626">I (Out)</text>
+
+                    <!-- Panel 2: Solenoid -->
+                    <text x="235" y="24" font-size="11" font-weight="bold" fill="#1e293b">(b) Solenoid: N &amp; S Poles</text>
+                    <rect x="255" y="75" width="130" height="50" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                    <text x="232" y="105" font-size="14" font-weight="bold" fill="#dc2626">N</text>
+                    <text x="394" y="105" font-size="14" font-weight="bold" fill="#2563eb">S</text>
+                    <path d="M 275 72 Q 285 100 275 128 M 300 72 Q 310 100 300 128 M 325 72 Q 335 100 325 128 M 350 72 Q 360 100 350 128" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                    <text x="242" y="155" font-size="10.5" fill="#475569">Anticlockwise = N | Clockwise = S</text>
+
+                    <!-- Panel 3: Fleming Left Hand -->
+                    <text x="455" y="24" font-size="11" font-weight="bold" fill="#1e293b">(c) Fleming's Left-Hand Rule</text>
+                    <line x1="510" y1="120" x2="510" y2="50" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrF10)"/>
+                    <text x="516" y="55" font-size="11" font-weight="bold" fill="#059669">F (Thumb)</text>
+                    <line x1="510" y1="120" x2="590" y2="120" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrM)"/>
+                    <text x="555" y="138" font-size="11" font-weight="bold" fill="#4f46e5">B (Fore)</text>
+                    <line x1="510" y1="120" x2="465" y2="155" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrI)"/>
+                    <text x="445" y="172" font-size="11" font-weight="bold" fill="#dc2626">I (Second)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 10.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 10.4: Magnetic Field &amp; Fleming Force</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="set104Mode('wire')" id="btn-104-wire" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Wire (RHR)</button>
+                        <button type="button" onclick="set104Mode('solenoid')" id="btn-104-sol" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Solenoid (N/S)</button>
+                        <button type="button" onclick="set104Mode('fleming')" id="btn-104-flem" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Fleming Force</button>
+                        <button type="button" onclick="toggle104Rev()" id="btn-104-rev" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white">Reverse Current I</button>
+                    </div>
+                </div>
+                <div id="sim-10-4" class="canvas-container"></div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 10.7 AMMETER & VOLTMETER -->
+    <template id="tpl-10.5">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">10.7 Moving Coil Galvanometer, Ammeter &amp; Voltmeter (Pages 129–134)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Conversion Circuits</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Moving Coil Galvanometer:</b> $\mu\text{A}$ အဆင့် အလွန်သေးငယ်သော Current များကို တိုင်းတာသည့် ကိရိယာဖြစ်သည်။ Radial magnetic field အတွင်းရှိ Current-carrying coil အပေါ်သက်ရောက်သော Magnetic torque ကို Spring counter-torque ဖြင့် ချိန်ညှိ၍ Deflection angle $\theta \propto I$ ဖြင့် တိုင်းတာသည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Galvanometer → Ammeter (Low R, Series)</div>
+                        <p class="text-xs text-slate-700 mt-1">Galvanometer ($R_G$) နှင့် <b>Parallel</b> အဖြစ် <b>Low resistance shunt ($r$)</b> တပ်ဆင်ရသည်။ Current အများစု Shunt မှ စီးသွားသဖြင့် Coil မပျက်စီးပါ (R154)။</p>
+                        <div class="my-1">$$i R_G = (I - i)r \implies r = \left(\frac{i}{I - i}\right)R_G$$</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Galvanometer → Voltmeter (High R, Parallel)</div>
+                        <p class="text-xs text-slate-700 mt-1">Galvanometer ($R_G$) နှင့် <b>Series</b> အဖြစ် <b>High resistance multiplier ($R$)</b> တပ်ဆင်ရသည်။</p>
+                        <div class="my-1">$$V = i(R_G + R) \implies R = \frac{V}{i} - R_G$$</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 10.22 & 10.23 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figures 10.22 &amp; 10.23: Converting Galvanometer ($G$) to Ammeter (Shunt $r$) &amp; Voltmeter (Multiplier $R$)</div>
+                <svg viewBox="0 0 640 165" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="165" rx="12" fill="#ffffff"/>
+                    <!-- Ammeter -->
+                    <text x="30" y="24" font-size="12" font-weight="bold" fill="#4f46e5">Ammeter: Shunt r in Parallel</text>
+                    <line x1="30" y1="75" x2="75" y2="75" stroke="#334155" stroke-width="2"/>
+                    <line x1="235" y1="75" x2="280" y2="75" stroke="#334155" stroke-width="2"/>
+                    <line x1="75" y1="55" x2="75" y2="120" stroke="#334155" stroke-width="2"/>
+                    <line x1="235" y1="55" x2="235" y2="120" stroke="#334155" stroke-width="2"/>
+                    <line x1="75" y1="55" x2="235" y2="55" stroke="#334155" stroke-width="2"/>
+                    <line x1="75" y1="120" x2="235" y2="120" stroke="#334155" stroke-width="2"/>
+                    <circle cx="155" cy="55" r="15" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                    <text x="150" y="60" font-size="12" font-weight="bold" fill="#312e81">G</text>
+                    <rect x="130" y="110" width="50" height="20" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="151" y="124" font-size="11" font-weight="bold" fill="#b45309">r</text>
+                    <text x="38" y="68" font-size="11" font-weight="bold" fill="#dc2626">I →</text>
+                    <text x="92" y="48" font-size="10.5" font-weight="bold" fill="#4f46e5">i (R_G)</text>
+                    <text x="88" y="142" font-size="10.5" font-weight="bold" fill="#b45309">I − i (Shunt)</text>
+
+                    <line x1="320" y1="15" x2="320" y2="150" stroke="#e2e8f0" stroke-width="2"/>
+
+                    <!-- Voltmeter -->
+                    <text x="355" y="24" font-size="12" font-weight="bold" fill="#059669">Voltmeter: High R in Series</text>
+                    <line x1="355" y1="85" x2="600" y2="85" stroke="#334155" stroke-width="2"/>
+                    <circle cx="430" cy="85" r="16" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                    <text x="424" y="90" font-size="12" font-weight="bold" fill="#065f46">G</text>
+                    <rect x="495" y="74" width="60" height="22" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="520" y="89" font-size="11" font-weight="bold" fill="#b45309">R</text>
+                    <text x="362" y="76" font-size="11" font-weight="bold" fill="#dc2626">i →</text>
+                    <text x="442" y="125" font-size="11" font-weight="bold" fill="#059669">V = i (R_G + R)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 10.5 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 10.5: Moving Coil Galvanometer</h3>
+                    <span class="text-xs text-slate-500">Coil Current i ကိုပြောင်း၍ Radial B-Field အတွင်း Coil နှင့် Pointer လည်ပုံကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-10-5" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Coil Current i (mA)</span><span id="val-105-i" class="text-indigo-600">2.5 mA</span></label>
+                    <input id="sl-105-i" type="range" min="0" max="5" step="0.2" value="2.5" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- WORKED EXAMPLES, INTERACTIVE SOLVER, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Solver -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Interactive Chapter 10 Physics Solver</h2>
+                <p class="text-sm text-slate-600 mt-1 myanmar-text">Exercise 10.1–10.7 ပုစ္ဆာများကို Parameter ပြောင်းလဲတွက်ချက်ကြည့်နိုင်ပါသည်။</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectSolverCase('ex101_current')" id="tab-ex101_current" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">10.1 Current &amp; Electrons (E01)</button>
+                <button type="button" onclick="selectSolverCase('ex102_resistivity')" id="tab-ex102_resistivity" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">10.2 Wire R &amp; Stretch (E04/Q09)</button>
+                <button type="button" onclick="selectSolverCase('ex102_temp')" id="tab-ex102_temp" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">10.2 Temp Resistance (E05)</button>
+                <button type="button" onclick="selectSolverCase('ex104_resistors')" id="tab-ex104_resistors" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">10.4 Resistors (E07/Q12)</button>
+                <button type="button" onclick="selectSolverCase('ex107_meter')" id="tab-ex107_meter" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">10.7 Ammeter/Voltmeter (E08)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div id="solver-desc" class="text-sm font-semibold text-slate-800 myanmar-text"></div>
+                    <div id="solver-inputs" class="space-y-3"></div>
+                </div>
+                <div id="solver-output" class="bg-slate-900 text-slate-100 p-5 rounded-2xl space-y-3 text-sm leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- Exam Q&A Accordion -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">စာမေးပွဲအမေးများသော Review &amp; Exercise ပုစ္ဆာများ</h3>
+            <div class="space-y-3">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>R143(3), Q05 &amp; Q08: Wire ဆွဲဆန့်ခြင်းနှင့် Radius/Diameter ပြောင်းလဲခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 109–114</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>R143(3) &amp; Q09:</b> Wire ကို Volume မပြောင်းဘဲ အရှည် ၂ ဆ ($\ell_2 = 2\ell_1$) ဆွဲဆန့်လျှင် $\rho$ မပြောင်းသော်လည်း $R = \rho\frac{\ell^2}{V}$ ဖြစ်၍ $R_2 = 4R_1$ (၄ ဆတိုးသည်)။ ($10\ \Omega \to 40\ \Omega$)</p>
+                        <p><b>Q05:</b> $\ell_2 = 2\ell_1$ နှင့် Diameter $d_2 = \frac{1}{2}d_1$ ဖြစ်လျှင် $R_2 = \frac{2}{(1/2)^2} R_1 = 8 R_1$ (၈ ဆကြီးသည်)။</p>
+                        <p><b>Q08:</b> Same mass ($V = \text{const}$) ဖြင့် Radius ၂ ဆ ($r_2 = 2r_1$) လုပ်လျှင် $R \propto \frac{1}{r^4}$ ဖြစ်၍ $R_2 = \frac{1}{16}R_1$ ဖြစ်သည်။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E05 &amp; Q10: Temperature Coefficient ($\alpha$) နှင့် Furnace Temperature ရှာခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 114–115</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E05:</b> $R_0 = 10\ \Omega$ (at $0\,^\circ\text{C}$), $R_t = 100\ \Omega$, $\alpha = 0.0036\,^\circ\text{C}^{-1} \implies 100 = 10(1 + 0.0036 t) \implies t = \frac{9}{0.0036} = 2500\,^\circ\text{C}$။</p>
+                        <p><b>Q10:</b> $\frac{R_{100}}{R_{150}} = \frac{6}{7} \implies \frac{1 + 100\alpha}{1 + 150\alpha} = \frac{6}{7} \implies 7 + 700\alpha = 6 + 900\alpha \implies \alpha = 5\times 10^{-3}\,^\circ\text{C}^{-1}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E08, Q16 &amp; Q17: Galvanometer မှ Ammeter နှင့် Voltmeter ပြောင်းလဲခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 132–134</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E08:</b> $R_G = 2\ \Omega, i = 1\text{ mA} = 10^{-3}\text{ A}$။ (i) $I = 10\text{ A}$ Ammeter: $r = \frac{10^{-3}}{10 - 10^{-3}}\times 2 \approx 2\times 10^{-4}\ \Omega$ (parallel)။ (ii) $V = 50\text{ V}$ Voltmeter: $R = \frac{50}{10^{-3}} - 2 = 49\,998\ \Omega \approx 50\text{ k}\Omega$ (series)။</p>
+                        <p><b>Q16:</b> $R_G = 20\ \Omega, i = 5\text{ mA}, I = 1\text{ A} \implies r \approx 0.1\ \Omega$; $V = 100\text{ V} \implies R = 19\,980\ \Omega \approx 20\text{ k}\Omega$။</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Self-Check Quiz -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Chapter 10 Self-Check Quiz</h3>
+                    <p class="text-xs text-slate-500">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Score: 0 / 8</span>
+                    <button type="button" onclick="initQuiz()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset</button>
+                </div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </section>
+    </template>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        function goPage(path) {
+            window.location.href = path;
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* ========== 3D ENGINE & CLEANUP ========== */
+        let activeScenes = [];
+        let currentArticleId = 'overview';
+        let sim103Mode = 'series';
+        let sim104Mode = 'wire', sim104Rev = false;
+
+        function clearActiveScenes() {
+            activeScenes.forEach(s => {
+                if (s.animId) cancelAnimationFrame(s.animId);
+                if (s.renderer) s.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function init3DViewer(containerId, legendHtml, setupFn) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return;
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 400;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            const camPos0 = new THREE.Vector3(0, 1.45, 9.0);
+            camera.position.copy(camPos0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(5, 8, 6);
+            scene.add(dirLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-labels"></div>
+                <button type="button" class="v3d-btn" data-reset>Reset View</button>
+                <div class="v3d-hint">Drag to rotate • Scroll/Buttons to zoom</div>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in">+</button>
+                    <button type="button" data-z="out">−</button>
+                    <button type="button" data-z="reset">⟲</button>
+                </div>
+                <div class="v3d-info"><div class="flex flex-wrap gap-3 mb-1">${legendHtml}</div><div class="v3d-live"></div></div>
+            `;
+            container.appendChild(ui);
+
+            const labelsWrap = ui.querySelector('.v3d-labels');
+            const liveInfo = ui.querySelector('.v3d-live');
+            const labels = [];
+
+            const api = {
+                label(text, posArr, color, parentObj) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color || '#818cf8';
+                    el.textContent = text;
+                    labelsWrap.appendChild(el);
+                    const rec = { el, pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]), obj: parentObj || rootGroup };
+                    labels.push(rec);
+                    return rec;
+                },
+                info(html) {
+                    liveInfo.innerHTML = html;
+                }
+            };
+
+            const customUpdate = setupFn(rootGroup, camera, scene, api);
+
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('[data-reset]').addEventListener('click', () => { zoom = 1; rootGroup.rotation.set(0, 0, 0); });
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        function makeArrow3D(colorHex, radius = 0.036) {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 10), mat);
+            const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.6, 0.24, 12), mat);
+            group.add(shaft, head);
+            const UP = new THREE.Vector3(0, 1, 0);
+            return {
+                group,
+                set(p1, p2) {
+                    const v1 = new THREE.Vector3(p1[0], p1[1], p1[2] || 0);
+                    const v2 = new THREE.Vector3(p2[0], p2[1], p2[2] || 0);
+                    const diff = v2.clone().sub(v1);
+                    const len = diff.length();
+                    if (len < 0.08) { group.visible = false; return; }
+                    group.visible = true;
+                    const dir = diff.normalize();
+                    const headLen = Math.min(0.24, len * 0.45);
+                    const shaftLen = Math.max(0.01, len - headLen);
+                    shaft.scale.set(1, shaftLen, 1);
+                    shaft.position.copy(v1).addScaledVector(dir, shaftLen / 2);
+                    shaft.quaternion.setFromUnitVectors(UP, dir);
+                    head.scale.set(1, headLen / 0.24, 1);
+                    head.position.copy(v1).addScaledVector(dir, shaftLen + headLen / 2);
+                    head.quaternion.setFromUnitVectors(UP, dir);
+                }
+            };
+        }
+
+        /* ========== 3D LAB 10.1: ELECTRON DRIFT VS CURRENT ========== */
+        function mountSim10_1() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Free Electrons (B → A)</span><span><i style="color:#ef4444">●</i> Conventional Current I (A → B)</span>`;
+            init3DViewer('sim-10-1', legend, (root, camera, scene, api) => {
+                const tube = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.95, 0.95, 5.6, 28, 1, true),
+                    new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+                );
+                tube.rotation.z = Math.PI / 2;
+                root.add(tube);
+
+                const arrI = makeArrow3D(0xef4444, 0.04);
+                arrI.set([-2.2, 1.35, 0], [2.2, 1.35, 0]);
+                root.add(arrI.group);
+
+                const electrons = [];
+                for (let i = 0; i < 24; i++) {
+                    const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                    e.position.set(-2.5 + Math.random() * 5.0, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2);
+                    root.add(e);
+                    electrons.push(e);
+                }
+
+                api.label('End A (+ Higher V)', [-2.8, -1.25, 0], '#ef4444', root);
+                api.label('End B (− Lower V)', [2.8, -1.25, 0], '#38bdf8', root);
+                api.label('Current I (A → B)', [0, 1.7, 0], '#ef4444', root);
+
+                const slV = document.getElementById('sl-101-v');
+                return (dt) => {
+                    const V = parseFloat(slV.value);
+                    document.getElementById('val-101-v').textContent = V.toFixed(1) + ' V';
+                    const speed = 0.4 + V * 0.28;
+                    electrons.forEach(e => {
+                        e.position.x -= dt * speed; // B (+2.6) -> A (-2.6)
+                        if (e.position.x < -2.65) e.position.x = 2.65;
+                    });
+                    const I = V / 4.0;
+                    api.info(`<b>Electric Current:</b> <i>V</i> = ${V} V ⇒ Electrons drift <b>B → A</b> (lower to higher potential), while Conventional Current <i>I</i> flows <b>A → B</b> (<i>I</i> ∝ <i>V</i>).`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 10.2: WIRE RESISTANCE & RESISTIVITY ========== */
+        function mountSim10_2() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Metal Conductor</span><span><i style="color:#38bdf8">●</i> Area A = πr²</span>`;
+            init3DViewer('sim-10-2', legend, (root, camera, scene, api) => {
+                const wire = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1, 1, 1, 28),
+                    new THREE.MeshPhongMaterial({ color: 0xf59e0b, shininess: 60 })
+                );
+                wire.rotation.z = Math.PI / 2;
+                root.add(wire);
+
+                const lblR = api.label('R', [0, 1.4, 0], '#f59e0b', root);
+                const slL = document.getElementById('sl-102-l');
+                const slR = document.getElementById('sl-102-r');
+                const selM = document.getElementById('sel-102-mat');
+
+                return () => {
+                    const len = parseFloat(slL.value);
+                    const rMm = parseFloat(slR.value);
+                    const rho = parseFloat(selM.value);
+
+                    document.getElementById('val-102-l').textContent = len + ' m';
+                    document.getElementById('val-102-r').textContent = rMm.toFixed(1) + ' mm';
+
+                    const visLen = 1.6 + (len / 200) * 4.4;
+                    const visRad = 0.22 + (rMm / 2.5) * 0.72;
+                    wire.scale.set(visRad, visLen, visRad);
+
+                    const rm = rMm * 1e-3;
+                    const A = Math.PI * rm * rm;
+                    const R = (rho * len) / A;
+                    lblR.el.textContent = `R = ${R.toFixed(3)} Ω`;
+                    api.info(`<b>Resistance:</b> <i>R</i> = ρℓ/<i>A</i> = <b>${R.toFixed(3)} Ω</b> | Area <i>A</i> = ${(A * 1e6).toFixed(2)} mm²`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 10.3: SERIES VS PARALLEL CIRCUIT ========== */
+        function set103Mode(m) {
+            sim103Mode = m;
+            const b1 = document.getElementById('btn-103-ser');
+            const b2 = document.getElementById('btn-103-par');
+            if (b1 && b2) {
+                b1.className = m === 'series' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                b2.className = m === 'parallel' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            }
+            if (currentArticleId === '10.3') mountSim10_3();
+        }
+
+        function mountSim10_3() {
+            const legend = `<span><i style="color:#818cf8">●</i> R₁</span><span><i style="color:#38bdf8">●</i> R₂</span><span><i style="color:#10b981">●</i> Current Flow</span>`;
+            init3DViewer('sim-10-3', legend, (root, camera, scene, api) => {
+                const wireMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+                const makeBar = (p1, p2) => {
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 8), wireMat);
+                    const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
+                    const d = v2.clone().sub(v1);
+                    m.scale.set(1, d.length(), 1);
+                    m.position.copy(v1).addScaledVector(d, 0.5);
+                    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+                    root.add(m);
+                };
+
+                const box1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.55), new THREE.MeshPhongMaterial({ color: 0x6366f1 }));
+                const box2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.55), new THREE.MeshPhongMaterial({ color: 0x0ea5e9 }));
+                root.add(box1, box2);
+
+                const dots1 = [], dots2 = [];
+                for (let i = 0; i < 6; i++) {
+                    const d1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    const d2 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+                    root.add(d1, d2);
+                    dots1.push({ mesh: d1, p: i / 6 });
+                    dots2.push({ mesh: d2, p: i / 6 });
+                }
+
+                if (sim103Mode === 'series') {
+                    makeBar([-3.2, 0, 0], [3.2, 0, 0]);
+                    box1.position.set(-1.3, 0, 0);
+                    box2.position.set(1.3, 0, 0);
+                    api.label('R₁', [-1.3, 0.6, 0], '#818cf8', root);
+                    api.label('R₂', [1.3, 0.6, 0], '#38bdf8', root);
+                } else {
+                    makeBar([-3.2, 0, 0], [-2.0, 0, 0]);
+                    makeBar([2.0, 0, 0], [3.2, 0, 0]);
+                    makeBar([-2.0, -0.9, 0], [-2.0, 0.9, 0]);
+                    makeBar([2.0, -0.9, 0], [2.0, 0.9, 0]);
+                    makeBar([-2.0, 0.9, 0], [2.0, 0.9, 0]);
+                    makeBar([-2.0, -0.9, 0], [2.0, -0.9, 0]);
+                    box1.position.set(0, 0.9, 0);
+                    box2.position.set(0, -0.9, 0);
+                    api.label('R₁ (Branch 1)', [0, 1.45, 0], '#818cf8', root);
+                    api.label('R₂ (Branch 2)', [0, -1.45, 0], '#38bdf8', root);
+                }
+
+                const slR1 = document.getElementById('sl-103-r1');
+                const slR2 = document.getElementById('sl-103-r2');
+                const slV = document.getElementById('sl-103-v');
+
+                return (dt) => {
+                    const R1 = parseFloat(slR1.value);
+                    const R2 = parseFloat(slR2.value);
+                    const V = parseFloat(slV.value);
+                    document.getElementById('val-103-r1').textContent = R1 + ' Ω';
+                    document.getElementById('val-103-r2').textContent = R2 + ' Ω';
+                    document.getElementById('val-103-v').textContent = V + ' V';
+
+                    if (sim103Mode === 'series') {
+                        const Req = R1 + R2;
+                        const I = V / Req;
+                        const spd = 0.15 + I * 0.18;
+                        dots1.forEach(d => { d.p = (d.p + dt * spd) % 1; d.mesh.position.set(-3.2 + d.p * 6.4, 0.12, 0); });
+                        dots2.forEach(d => { d.mesh.visible = false; });
+                        api.info(`<b>Series:</b> <i>R</i><sub>eq</sub> = <i>R</i><sub>1</sub> + <i>R</i><sub>2</sub> = <b>${Req} Ω</b> | Same Current <i>I</i> = <b>${I.toFixed(2)} A</b>`);
+                    } else {
+                        const Req = (R1 * R2) / (R1 + R2);
+                        const I1 = V / R1, I2 = V / R2, Itot = I1 + I2;
+                        dots1.forEach(d => { d.p = (d.p + dt * (0.12 + I1 * 0.14)) % 1; d.mesh.position.set(-2.0 + d.p * 4.0, 0.9, 0); });
+                        dots2.forEach(d => { d.mesh.visible = true; d.p = (d.p + dt * (0.12 + I2 * 0.14)) % 1; d.mesh.position.set(-2.0 + d.p * 4.0, -0.9, 0); });
+                        api.info(`<b>Parallel:</b> <i>R</i><sub>eq</sub> = <b>${Req.toFixed(2)} Ω</b> | <i>I</i><sub>1</sub> = ${I1.toFixed(2)} A, <i>I</i><sub>2</sub> = ${I2.toFixed(2)} A, <i>I</i><sub>total</sub> = <b>${Itot.toFixed(2)} A</b>`);
+                    }
+                };
+            });
+        }
+
+        /* ========== 3D LAB 10.4: MAGNETIC FIELD & FLEMING FORCE ========== */
+        function set104Mode(m) {
+            sim104Mode = m;
+            const map = { wire: 'btn-104-wire', solenoid: 'btn-104-sol', fleming: 'btn-104-flem' };
+            Object.entries(map).forEach(([k, id]) => {
+                const b = document.getElementById(id);
+                if (b) b.className = k === m ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            });
+            if (currentArticleId === '10.4') mountSim10_4();
+        }
+        function toggle104Rev() {
+            sim104Rev = !sim104Rev;
+            if (currentArticleId === '10.4') mountSim10_4();
+        }
+
+        function mountSim10_4() {
+            const legend = `<span><i style="color:#ef4444">●</i> Current I</span><span><i style="color:#38bdf8">●</i> Magnetic Field B</span><span><i style="color:#10b981">●</i> Force F</span>`;
+            init3DViewer('sim-10-4', legend, (root, camera, scene, api) => {
+                const sign = sim104Rev ? -1 : 1;
+
+                if (sim104Mode === 'wire') {
+                    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 4.8, 20), new THREE.MeshPhongMaterial({ color: 0xd97706 }));
+                    root.add(wire);
+                    const arrI = makeArrow3D(0xef4444, 0.05);
+                    arrI.set([0.45, -1.3 * sign, 0], [0.45, 1.3 * sign, 0]);
+                    root.add(arrI.group);
+
+                    [0.9, 1.6].forEach(rad => {
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.025, 10, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                        ring.rotation.x = Math.PI / 2;
+                        root.add(ring);
+                        // Tangent arrow showing Right-Hand Rule direction
+                        const tArr = makeArrow3D(0x38bdf8, 0.035);
+                        tArr.set([rad, 0, 0.25 * sign], [rad, 0, -0.45 * sign]);
+                        root.add(tArr.group);
+                    });
+                    api.label(sim104Rev ? 'I (Down)' : 'I (Up)', [0.85, 1.2 * sign, 0], '#ef4444', root);
+                    api.info(`<b>Right-Hand Wire Rule:</b> Current <i>I</i> ${sim104Rev ? 'Downward' : 'Upward'} ⇒ Circular <b>B</b> loops are ${sim104Rev ? 'Clockwise' : 'Anticlockwise'} when viewed from above.`);
+                } else if (sim104Mode === 'solenoid') {
+                    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 3.6, 24), new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.5 }));
+                    core.rotation.z = Math.PI / 2;
+                    root.add(core);
+
+                    for (let x = -1.5; x <= 1.5; x += 0.38) {
+                        const turn = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.04, 10, 28), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                        turn.rotation.y = Math.PI / 2;
+                        turn.position.x = x;
+                        root.add(turn);
+                    }
+                    const bArr = makeArrow3D(0x38bdf8, 0.04);
+                    bArr.set([-2.6 * sign, 0, 0], [2.6 * sign, 0, 0]);
+                    root.add(bArr.group);
+
+                    const nPole = sim104Rev ? -2.2 : 2.2;
+                    api.label('N Pole', [nPole, 0.95, 0], '#ef4444', root);
+                    api.label('S Pole', [-nPole, 0.95, 0], '#38bdf8', root);
+                    api.info(`<b>Solenoid Polarity:</b> Magnetic field emerges from <b>N Pole</b> (${nPole > 0 ? 'Right' : 'Left'}) and enters <b>S Pole</b>. Reversing current flips N ↔ S.`);
+                } else {
+                    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.2, 18), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                    wire.rotation.x = Math.PI / 2;
+                    root.add(wire);
+
+                    const arrB = makeArrow3D(0x38bdf8, 0.045);
+                    arrB.set([-2.2, 0, 0], [2.2, 0, 0]);
+                    const arrI = makeArrow3D(0xef4444, 0.045);
+                    arrI.set([0, 0, -1.6 * sign], [0, 0, 1.6 * sign]);
+                    const arrF = makeArrow3D(0x10b981, 0.05);
+                    arrF.set([0, 0, 0], [0, 1.8 * sign, 0]);
+                    root.add(arrB.group, arrI.group, arrF.group);
+
+                    api.label('B (Forefinger)', [2.3, 0.25, 0], '#38bdf8', root);
+                    api.label('I (Second)', [0, -0.3, 1.8 * sign], '#ef4444', root);
+                    api.label('F (Thumb)', [0, 2.0 * sign, 0], '#10b981', root);
+                    api.info(`<b>Fleming's Left-Hand Rule:</b> <b>B</b> (Right) × <b>I</b> (${sim104Rev ? 'Into' : 'Out'}) ⇒ Force <b>F</b> acts <b>${sim104Rev ? 'Downward' : 'Upward'}</b> (mutually perpendicular).`);
+                }
+                return () => {};
+            });
+        }
+
+        /* ========== 3D LAB 10.5: MOVING COIL GALVANOMETER ========== */
+        function mountSim10_5() {
+            const legend = `<span><i style="color:#ef4444">●</i> N Pole</span><span><i style="color:#38bdf8">●</i> S Pole</span><span><i style="color:#f59e0b">●</i> Copper Coil &amp; Pointer</span>`;
+            init3DViewer('sim-10-5', legend, (root, camera, scene, api) => {
+                const poleN = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.0, 1.6), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                const poleS = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.0, 1.6), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                poleN.position.set(-2.2, 0, 0);
+                poleS.position.set(2.2, 0, 0);
+                root.add(poleN, poleS);
+
+                const core = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.8, 24), new THREE.MeshPhongMaterial({ color: 0x64748b }));
+                root.add(core);
+
+                const coilGroup = new THREE.Group();
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 0.16), new THREE.MeshPhongMaterial({ color: 0xf59e0b, wireframe: true }));
+                const pointer = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                pointer.position.set(0, 1.15, 0.9);
+                pointer.rotation.x = Math.PI / 2;
+                coilGroup.add(frame, pointer);
+                root.add(coilGroup);
+
+                api.label('N', [-2.2, 1.2, 0], '#ef4444', root);
+                api.label('S', [2.2, 1.2, 0], '#38bdf8', root);
+                const lblPtr = api.label('θ', [0, 1.65, 1.2], '#10b981', root);
+                const slI = document.getElementById('sl-105-i');
+
+                return () => {
+                    const iVal = parseFloat(slI.value);
+                    document.getElementById('val-105-i').textContent = iVal.toFixed(1) + ' mA';
+                    const angleDeg = (iVal / 5.0) * 60;
+                    coilGroup.rotation.y = (angleDeg * Math.PI) / 180;
+                    lblPtr.el.textContent = `θ = ${angleDeg.toFixed(0)}°`;
+                    api.info(`<b>Moving Coil Galvanometer:</b> Coil current <i>i</i> = ${iVal.toFixed(1)} mA ⇒ Magnetic torque balances spring at deflection θ = <b>${angleDeg.toFixed(0)}°</b> (θ ∝ i).`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS SOLVER ========== */
+        const SOLVER_CASES = {
+            ex101_current: {
+                desc: 'E01 & Q03: Electric Current (I = Q/t) & Number of Electrons (n = It/e)',
+                inputs: [
+                    { id: 'q', label: 'Charge Q (C)', min: 1, max: 1200, step: 1, val: 6 },
+                    { id: 't', label: 'Time t (s)', min: 1, max: 300, step: 1, val: 2 }
+                ],
+                solve(v) {
+                    const I = v.q / v.t;
+                    const nPerSec = I / 1.6e-19;
+                    const nTotal = v.q / 1.6e-19;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: Q = ${v.q} C, t = ${v.t} s</div>
+                        <div class="text-emerald-300 font-bold text-base">Current I = Q / t = ${I.toFixed(3)} A</div>
+                        <div>Electrons per second (n/t) = ${nPerSec.toExponential(3)} electrons/s</div>
+                        <div>Total electrons (n) = ${nTotal.toExponential(3)} electrons</div>
+                    `;
+                }
+            },
+            ex102_resistivity: {
+                desc: 'E04 & Q09: Wire Resistance (R = ρℓ/A) & Stretching to k·ℓ (R₂ = k²R₁)',
+                inputs: [
+                    { id: 'l', label: 'Length ℓ (m)', min: 10, max: 200, step: 10, val: 100 },
+                    { id: 'd', label: 'Diameter d (mm)', min: 0.5, max: 4.0, step: 0.5, val: 2.0 },
+                    { id: 'k', label: 'Stretch Factor k (new length = k·ℓ)', min: 1, max: 4, step: 1, val: 2 }
+                ],
+                solve(v) {
+                    const dm = v.d * 1e-3;
+                    const A = 0.25 * Math.PI * dm * dm;
+                    const rho = 4.8e-8; // Tungsten E04
+                    const R = (rho * v.l) / A;
+                    const R2 = v.k * v.k * R;
+                    return `
+                        <div class="text-sky-300 font-bold">Tungsten (ρ = 4.8×10⁻⁸ Ω·m): ℓ = ${v.l} m, d = ${v.d} mm</div>
+                        <div class="text-emerald-300 font-bold text-base">Initial Resistance R₁ = ${R.toFixed(3)} Ω</div>
+                        <div class="text-amber-300 font-bold">After stretching ${v.k}× (same volume): R₂ = ${v.k}² R₁ = ${R2.toFixed(3)} Ω</div>
+                    `;
+                }
+            },
+            ex102_temp: {
+                desc: 'E05: Platinum Resistance Thermometer (R_t = R₀(1 + αt))',
+                inputs: [
+                    { id: 'r0', label: 'Resistance at 0 °C, R₀ (Ω)', min: 5, max: 50, step: 5, val: 10 },
+                    { id: 'rt', label: 'Resistance at t °C, R_t (Ω)', min: 20, max: 200, step: 10, val: 100 },
+                    { id: 'a', label: 'Alpha α (×10⁻³ °C⁻¹)', min: 1.0, max: 6.0, step: 0.2, val: 3.6 }
+                ],
+                solve(v) {
+                    const alpha = v.a * 1e-3;
+                    const t = (v.rt / v.r0 - 1) / alpha;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: R₀ = ${v.r0} Ω, R_t = ${v.rt} Ω, α = ${alpha.toFixed(4)} °C⁻¹</div>
+                        <div>t = (R_t / R₀ − 1) / α</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">Temperature t = ${t.toFixed(1)} °C</div>
+                    `;
+                }
+            },
+            ex104_resistors: {
+                desc: 'E07 & Q12: Three Resistors (R₁, R₂, R₃) in Series, Parallel & Mixed',
+                inputs: [
+                    { id: 'r1', label: 'R₁ (Ω)', min: 1, max: 20, step: 1, val: 6 },
+                    { id: 'r2', label: 'R₂ (Ω)', min: 1, max: 20, step: 1, val: 6 },
+                    { id: 'r3', label: 'R₃ (Ω)', min: 1, max: 20, step: 1, val: 6 }
+                ],
+                solve(v) {
+                    const Rser = v.r1 + v.r2 + v.r3;
+                    const Rpar = 1 / (1 / v.r1 + 1 / v.r2 + 1 / v.r3);
+                    const Rmix = (v.r1 * v.r2) / (v.r1 + v.r2) + v.r3;
+                    return `
+                        <div class="text-sky-300 font-bold">Resistors: R₁ = ${v.r1} Ω, R₂ = ${v.r2} Ω, R₃ = ${v.r3} Ω</div>
+                        <div>(i) All in Series: <b>${Rser.toFixed(2)} Ω</b></div>
+                        <div>(ii) All in Parallel: <b>${Rpar.toFixed(2)} Ω</b></div>
+                        <div class="text-emerald-300 font-bold">(iii) (R₁ ∥ R₂) + R₃: <b>${Rmix.toFixed(2)} Ω</b></div>
+                    `;
+                }
+            },
+            ex107_meter: {
+                desc: 'E08 & Q16: Convert Galvanometer (R_G, i) into Ammeter (I) & Voltmeter (V)',
+                inputs: [
+                    { id: 'rg', label: 'Galvanometer R_G (Ω)', min: 2, max: 50, step: 1, val: 2 },
+                    { id: 'ima', label: 'Full-Scale Current i (mA)', min: 1, max: 20, step: 1, val: 1 },
+                    { id: 'imax', label: 'Target Ammeter Max I (A)', min: 1, max: 20, step: 1, val: 10 },
+                    { id: 'vmax', label: 'Target Voltmeter Max V (V)', min: 10, max: 200, step: 10, val: 50 }
+                ],
+                solve(v) {
+                    const i = v.ima * 1e-3;
+                    const rShunt = (i * v.rg) / (v.imax - i);
+                    const rMult = v.vmax / i - v.rg;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: R_G = ${v.rg} Ω, i = ${v.ima} mA</div>
+                        <div class="text-emerald-300 font-bold">(i) Ammeter (${v.imax} A): Shunt r = ${rShunt.toExponential(3)} Ω (Parallel)</div>
+                        <div class="text-amber-300 font-bold">(ii) Voltmeter (${v.vmax} V): Multiplier R = ${rMult.toFixed(0)} Ω (${(rMult / 1000).toFixed(2)} kΩ, Series)</div>
+                    `;
+                }
+            }
+        };
+
+        let activeSolverId = 'ex101_current';
+        function selectSolverCase(id) {
+            activeSolverId = id;
+            document.querySelectorAll('.solver-tab').forEach(btn => {
+                btn.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            const activeTab = document.getElementById('tab-' + id);
+            if (activeTab) activeTab.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+            runPhysicsSolver();
+        }
+
+        function runPhysicsSolver() {
+            const c = SOLVER_CASES[activeSolverId];
+            if (!c) return;
+            document.getElementById('solver-desc').textContent = c.desc;
+            const inpWrap = document.getElementById('solver-inputs');
+            inpWrap.innerHTML = c.inputs.map(inp => `
+                <div>
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>${inp.label}</span>
+                        <span id="sv-${inp.id}" class="text-indigo-600">${inp.val}</span>
+                    </label>
+                    <input id="si-${inp.id}" type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" class="w-full accent-indigo-600 mt-1">
+                </div>
+            `).join('');
+
+            const update = () => {
+                const vals = {};
+                c.inputs.forEach(inp => {
+                    const el = document.getElementById('si-' + inp.id);
+                    vals[inp.id] = parseFloat(el.value);
+                    document.getElementById('sv-' + inp.id).textContent = el.value;
+                });
+                document.getElementById('solver-output').innerHTML = c.solve(vals);
+            };
+            c.inputs.forEach(inp => document.getElementById('si-' + inp.id).addEventListener('input', update));
+            update();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. In a metallic conductor, electrons flow from:", opts: ["Higher potential to lower potential", "Lower potential to higher potential", "Same direction as conventional current", "East to West"], ans: 1, exp: "Electrons များသည် Lower electric potential မှ Higher electric potential သို့ စီးဆင်းသည် (R139)။" },
+            { q: "2. If a wire of resistance R is stretched to double its original length (volume unchanged), its new resistance is:", opts: ["R / 2", "2R", "4R", "8R"], ans: 2, exp: "Volume မပြောင်းဘဲ အရှည် ၂ ဆဆွဲဆန့်လျှင် Area ၁/၂ ဖြစ်သွားသဖြင့် R' = 4R ဖြစ်သည် (R143)။" },
+            { q: "3. Which substance has a NEGATIVE temperature coefficient of resistance (resistance decreases as temperature rises)?", opts: ["Copper", "Silver", "Tungsten", "Graphite (Carbon)"], ans: 3, exp: "Graphite (non-metal), Semiconductors (Si, Ge) နှင့် Electrolytes တို့သည် Temperature တက်လျှင် Resistance ကျဆင်းသည်။" },
+            { q: "4. When two resistors R₁ > R₂ are connected in parallel to a battery, which resistor draws a greater current?", opts: ["R₁ (larger resistance)", "R₂ (smaller resistance)", "Both draw equal current", "Neither draws current"], ans: 1, exp: "Parallel တွင် Voltage V တူညီသဖြင့် I = V/R အရ Resistance သေးသော R₂ တွင် Current ပိုကြီးစီးသည် (R146)။" },
+            { q: "5. Viewing one end of a current-carrying solenoid, if the current flows in an ANTICLOCKWISE direction, that end is a:", opts: ["South pole", "North pole", "Neutral point", "Negative terminal"], ans: 1, exp: "Anticlockwise ဖြစ်လျှင် North pole (N) ဖြစ်ပြီး Clockwise ဖြစ်လျှင် South pole (S) ဖြစ်သည် (Q14)။" },
+            { q: "6. In Fleming's left-hand rule, the THUMB points in the direction of:", opts: ["Magnetic field B", "Electric current I", "Force (Motion) F", "Electron velocity"], ans: 2, exp: "Forefinger = B, Second finger = I, Thumb = Force (Motion) F ဖြစ်သည်။" },
+            { q: "7. Why must the shunt resistance of an ammeter be very LOW?", opts: ["To increase total circuit resistance", "So greater part of current passes through shunt and protects the coil", "To measure high voltage", "To stop current flow"], ans: 1, exp: "Shunt r ကို Parallel တပ်ထား၍ ၎င်းသေးမှသာ Current အများစု Shunt မှ ဖြတ်သွားပြီး Galvanometer coil မပျက်စီးမည် (R154)။" },
+            { q: "8. To convert a moving-coil galvanometer into a voltmeter, a high resistance resistor is connected:", opts: ["In parallel with the galvanometer", "In series with the galvanometer", "Across the battery", "Inside the soft iron core"], ans: 1, exp: "Voltmeter ပြောင်းရန် High resistance multiplier R ကို Galvanometer နှင့် Series ချိတ်ဆက်ရသည် (Q15)။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 10 Master Overview', title: 'Chapter 10: Electric Current & Magnetic Effect', subtitle: 'Dr. Vince Grade 11 Physics (Ch 10, pp. 100–134) — Master Formulas & Table 10.1', label: 'Overview' },
+            '10.1': { badge: 'Section 10.1 (Pages 100–104)', title: 'Electric Current & Effects of Current', subtitle: 'I = Q/t = ne/t, Heating/Chemical/Magnetic Effects နှင့် 3D Electron Drift Lab', label: '10.1 Current' },
+            '10.2': { badge: 'Sections 10.2 & 10.3 (Pages 105–117)', title: "Ohm's Law, Resistance, Resistivity & Resistors", subtitle: 'V = IR, R = ρℓ/A, Temperature Coefficient α နှင့် 3D Resistance Lab', label: "10.2 Ohm's Law" },
+            '10.3': { badge: 'Section 10.4 (Pages 118–122)', title: 'Resistors in Series & Parallel', subtitle: 'Equivalent Resistance, Current/Voltage Division နှင့် 3D Circuit Lab', label: '10.4 Circuits' },
+            '10.4': { badge: 'Sections 10.5 & 10.6 (Pages 123–128)', title: 'Magnetic Field Due to Current & Electromagnets', subtitle: "Right-Hand Rule, Solenoid Poles, Fleming's Left-Hand Rule နှင့် 3D Magnetic Lab", label: '10.5 Magnetic' },
+            '10.5': { badge: 'Section 10.7 (Pages 129–134)', title: 'Moving Coil Galvanometer, Ammeter & Voltmeter', subtitle: 'Shunt r, Multiplier R နှင့် 3D Galvanometer Lab', label: '10.7 Meters' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 10.1–10.7 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '10.1', '10.2', '10.3', '10.4', '10.5', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter9.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 9: Electric Field
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter11.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 11 သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '10.1') mountSim10_1();
+                if (id === '10.2') mountSim10_2();
+                if (id === '10.3') mountSim10_3();
+                if (id === '10.4') mountSim10_4();
+                if (id === '10.5') mountSim10_5();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
