@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 8: Lenses</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Curved Surface, Lens-Maker, Ray-Tracing & Lens Power Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch8
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 8: Lenses</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 8: Lenses</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Curved Surface Refraction, Lens-Maker's Formula, Ray Diagrams &amp; Power of a Lens</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 8 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 8 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Lens Formula, Sign Convention &amp; ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('8.1')" id="nav-8.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">8.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Refraction at a Curved Surface</div>
+                        <div class="text-xs opacity-80 mt-0.5">$\frac{n_1}{u}+\frac{n_2}{v}=\frac{n_2-n_1}{R}$ နှင့် 3D Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('8.2')" id="nav-8.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">8.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">The Lens Equation</div>
+                        <div class="text-xs opacity-80 mt-0.5">Lens-Maker's Formula, Sign Convention &amp; 3D Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('8.3')" id="nav-8.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">8.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Refraction Through Lenses</div>
+                        <div class="text-xs opacity-80 mt-0.5">Principal Rays, Images, Magnification &amp; 3D Bench</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('8.4')" id="nav-8.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">8.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Power of a Lens</div>
+                        <div class="text-xs opacity-80 mt-0.5">$P = 1/f$ (Dioptre D) နှင့် 3D Vergence Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 8.1–8.4 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (Ch 8, pp. 35–62)</span>
+                    <span class="font-bold text-indigo-600">Ch 8 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 0. MASTER OVERVIEW -->
+    <template id="tpl-overview">
+        <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">Dr. Vince Detailed Notes • Pages 35–62</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Chapter 8: Lenses</h2>
+                    <p class="text-indigo-200 text-sm mt-1 myanmar-text">မှန်ဘီလူးများသည် အလင်းပြန်ခြင်း (Reflection) မဟုတ်ဘဲ အလင်းယိုင်ခြင်း (Refraction) ဖြင့် ပုံရိပ်များ ဖန်တီးပေးပုံ၊ မှန်ဘီလူးညီမျှခြင်းနှင့် ပါဝါတို့ကို လေ့လာရန်။</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 shrink-0 text-center">
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-sky-300">4</div>
+                        <div class="text-[11px] text-indigo-200">Core Sections</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-emerald-300">4 Labs</div>
+                        <div class="text-[11px] text-indigo-200">3D Simulations</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Formula Sheet -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">∑</span>
+                Chapter 8 အဓိက Formula များ (Master Formula Sheet)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">8.1 Curved Surface</div>
+                    <div class="text-base font-bold mt-2">$$\frac{n_1}{u} + \frac{n_2}{v} = \frac{n_2 - n_1}{R}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Air $\to$ Medium ($n_1=1, n_2=n$): $\frac{1}{u} + \frac{n}{v} = \frac{n-1}{R}$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">8.2 Lens-Maker's Formula</div>
+                    <div class="text-base font-bold mt-2">$$\frac{1}{f} = (n - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">ရေထဲတွင်: $\frac{1}{f} = ({}_w n_g - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">8.2 Thin Lens Equation</div>
+                    <div class="text-base font-bold mt-2">$$\frac{1}{u} + \frac{1}{v} = \frac{1}{f}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Convex $f > 0$ (+), Concave $f < 0$ (-)</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">8.3 Linear Magnification</div>
+                    <div class="text-base font-bold mt-2">$$m = \frac{II'}{OO'} = -\frac{v}{u}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$m < 0 \implies$ Inverted/Real; $m > 0 \implies$ Erect/Virtual</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5 md:col-span-2">
+                    <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">8.4 Power of a Lens (Dioptre, D)</div>
+                    <div class="text-base font-bold mt-2">$$P = \frac{1}{f(\text{m})} = \frac{100}{f(\text{cm})}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$f = 1\text{ m}$ ရှိသော မှန်ဘီလူး၏ ပါဝါသည် $1\text{ D}$ ဖြစ်သည်။ Convex lens $P > 0$၊ Concave lens $P < 0$။</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sign Convention & Image Summary Table -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <h3 class="text-xl font-bold text-slate-900">Sign Convention နှင့် Convex / Concave Image ဇယားချုပ်</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm myanmar-text">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                    <div class="font-bold text-indigo-900">Sign Convention for Lenses (Q04)</div>
+                    <ul class="mt-2 space-y-1 text-slate-700 text-xs list-disc pl-4">
+                        <li><b>Real</b> object ($u$), <b>Real</b> image ($v$), <b>Real</b> focus ($f$) တို့သည် <b>Positive (+)</b> ဖြစ်သည်။</li>
+                        <li><b>Virtual</b> object, <b>Virtual</b> image, <b>Virtual</b> focus တို့သည် <b>Negative (-)</b> ဖြစ်သည်။</li>
+                        <li>Principal axis အထက် အမြင့် ($OO', II'$) သည် <b>(+)</b>၊ အောက်သည် <b>(-)</b> ဖြစ်သည်။</li>
+                        <li>Convex lens: $f > 0, P > 0$ | Concave lens: $f < 0, P < 0$။</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div class="font-bold text-amber-900">Magnification $m$ မှ Image သဘာဝခွဲခြားခြင်း (Q13)</div>
+                    <ul class="mt-2 space-y-1 text-slate-700 text-xs list-disc pl-4">
+                        <li><b>$-1 < m < 0$</b>: Real, inverted နှင့် Object ထက် သေးငယ်သည်။</li>
+                        <li><b>$m = -1$</b>: Real, inverted နှင့် Object နှင့် အရွယ်တူ ($u = v = 2f$)။</li>
+                        <li><b>$m < -1$</b>: Real, inverted နှင့် Object ထက် ကြီးမားသည်။</li>
+                        <li><b>$0 < m < 1$</b>: Virtual, erect နှင့် Object ထက် သေးငယ် (Concave lens)။</li>
+                        <li><b>$m > 1$</b>: Virtual, erect နှင့် Object ထက် ကြီးမား (Magnifying glass)။</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="py-3 px-4 font-bold">Lens &amp; Object Position</th>
+                            <th class="py-3 px-4 font-bold">Image Position</th>
+                            <th class="py-3 px-4 font-bold">Nature &amp; Size</th>
+                            <th class="py-3 px-4 font-bold">Application (အသုံးချမှု)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: at $\infty$</td><td class="py-2.5 px-4">at $F$</td><td class="py-2.5 px-4">Real, inverted, diminished</td><td class="py-2.5 px-4">Telescope objective</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: beyond $2F$</td><td class="py-2.5 px-4">between $F$ &amp; $2F$</td><td class="py-2.5 px-4">Real, inverted, smaller</td><td class="py-2.5 px-4">Camera, Human eye</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: at $2F$</td><td class="py-2.5 px-4">at $2F$ (other side)</td><td class="py-2.5 px-4">Real, inverted, same size</td><td class="py-2.5 px-4">Photocopier (equal copy)</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: between $F$ &amp; $2F$</td><td class="py-2.5 px-4">beyond $2F$</td><td class="py-2.5 px-4">Real, inverted, larger</td><td class="py-2.5 px-4">Projector, Photo enlarger</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: at $F$</td><td class="py-2.5 px-4">at $\infty$</td><td class="py-2.5 px-4">Virtual, erect, larger</td><td class="py-2.5 px-4">Spotlight (parallel beam)</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Convex: between $F$ &amp; $P$</td><td class="py-2.5 px-4">behind object</td><td class="py-2.5 px-4">Virtual, erect, larger</td><td class="py-2.5 px-4">Magnifying glass</td></tr>
+                        <tr class="hover:bg-slate-50 bg-sky-50/40"><td class="py-2.5 px-4 font-semibold text-sky-900">Concave: anywhere</td><td class="py-2.5 px-4">between object &amp; lens</td><td class="py-2.5 px-4">Virtual, erect, smaller</td><td class="py-2.5 px-4">Terrestrial telescope eyepiece, Short-sightedness</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </template>
+
+    <!-- 8.1 REFRACTION AT A CURVED SURFACE -->
+    <template id="tpl-8.1">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">8.1 Refraction at a Curved Surface (Pages 35–37)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Paraxial Approximation</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p>Radius of curvature $R$ ရှိသော Spherical surface သည် Medium 1 ($n_1$) နှင့် Medium 2 ($n_2$) ကို ပိုင်းခြားထားသည်ဟု ယူဆပါ။ Point object $O$ မှ ထွက်လာသော Paraxial rays များအတွက် ထောင့်များ ($\alpha, \beta, \gamma, \theta_1, \theta_2$) သည် အလွန်သေးငယ်သောကြောင့် $\sin\theta \approx \theta$ နှင့် $\tan\theta \approx \theta$ (in radians) ဖြစ်သည်။</p>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+                    <div class="font-bold text-slate-900">Derivation Steps (Eqn 1–7):</div>
+                    <p>1. Snell's Law: $n_1 \sin\theta_1 = n_2 \sin\theta_2 \implies n_1\theta_1 = n_2\theta_2$.</p>
+                    <p>2. Geometry: $\theta_1 = \alpha + \beta$ နှင့် $\theta_2 = \beta - \gamma \implies n_1\alpha + n_2\gamma = (n_2 - n_1)\beta$.</p>
+                    <p>3. Right triangles ($A$ close to $V$): $\alpha \approx \frac{\ell}{u}$, $\beta \approx \frac{\ell}{R}$, $\gamma \approx \frac{\ell}{v}$.</p>
+                    <p>4. Dividing by $\ell$: $$\frac{n_1}{u} + \frac{n_2}{v} = \frac{n_2 - n_1}{R}$$</p>
+                    <p>5. Medium 1 is Air ($n_1 = 1$, $n_2 = n$): $$\frac{1}{u} + \frac{n}{v} = \frac{n - 1}{R}$$</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm">
+                    <div class="font-bold text-amber-900">Sign Convention for Radius of Curvature $R$ (R101)</div>
+                    <ul class="mt-1 space-y-1 text-slate-700 list-disc pl-5">
+                        <li>Refracting surface သည် Object ဘက်သို့ <b>Convex (ခုံးနေလျှင်)</b> $R$ သည် <b>Positive (+)</b> ဖြစ်သည်။</li>
+                        <li>Refracting surface သည် Object ဘက်သို့ <b>Concave (ခွက်နေလျှင်)</b> $R$ သည် <b>Negative (-)</b> ဖြစ်သည်။</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 8.1 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 8.1: Refraction at a Spherical Surface ($R > 0$)</div>
+                <svg viewBox="0 0 640 240" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="240" rx="12" fill="#ffffff"/>
+                    <path d="M 300 20 A 150 150 0 0 0 300 220 L 620 220 L 620 20 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <line x1="20" y1="120" x2="620" y2="120" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <!-- Normal from C(425,120) through A(278,60) -->
+                    <line x1="425" y1="120" x2="210" y2="32" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    <!-- Incident ray O(80,120) to A(278,60) -->
+                    <line x1="80" y1="120" x2="278" y2="60" stroke="#f59e0b" stroke-width="2.5"/>
+                    <!-- Refracted ray A(278,60) to I(560,120) -->
+                    <line x1="278" y1="60" x2="560" y2="120" stroke="#2563eb" stroke-width="2.5"/>
+                    <!-- Vertical ell -->
+                    <line x1="278" y1="60" x2="278" y2="120" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,3"/>
+                    <circle cx="80" cy="120" r="4" fill="#dc2626"/>
+                    <circle cx="275" cy="120" r="3.5" fill="#0f172a"/>
+                    <circle cx="425" cy="120" r="4" fill="#0284c7"/>
+                    <circle cx="560" cy="120" r="4" fill="#2563eb"/>
+                    <text x="72" y="140" font-size="13" font-weight="bold" fill="#dc2626">O</text>
+                    <text x="270" y="138" font-size="12" font-weight="bold" fill="#0f172a">V</text>
+                    <text x="275" y="52" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="283" y="95" font-size="12" font-weight="bold" fill="#10b981">ℓ</text>
+                    <text x="422" y="138" font-size="13" font-weight="bold" fill="#0284c7">C</text>
+                    <text x="556" y="140" font-size="13" font-weight="bold" fill="#2563eb">I</text>
+                    <text x="130" y="114" font-size="11" fill="#475569">α</text>
+                    <text x="392" y="114" font-size="11" fill="#475569">β</text>
+                    <text x="505" y="115" font-size="11" fill="#475569">γ</text>
+                    <text x="236" y="65" font-size="11" font-weight="bold" fill="#b45309">θ₁</text>
+                    <text x="315" y="83" font-size="11" font-weight="bold" fill="#1d4ed8">θ₂</text>
+                    <text x="45" y="34" font-size="12" font-weight="bold" fill="#475569">Medium 1 (n₁)</text>
+                    <text x="470" y="34" font-size="12" font-weight="bold" fill="#0369a1">Medium 2 (n₂)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 8.1 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 8.1: Refraction at a Spherical Surface</h3>
+                    <span class="text-xs text-slate-500">Drag ၍ လှည့်ကြည့်နိုင်သည် • Scroll/Buttons ဖြင့် Zoom လုပ်ပါ</span>
+                </div>
+                <div id="sim-8-1" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Object Distance (u)</span><span id="val-81-u" class="text-indigo-600">30 cm</span></label>
+                        <input id="sl-81-u" type="range" min="10" max="60" step="1" value="30" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Radius (R)</span><span id="val-81-r" class="text-sky-600">+10 cm</span></label>
+                        <input id="sl-81-r" type="range" min="6" max="20" step="1" value="10" class="w-full accent-sky-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Medium 2 Index (n₂)</span><span id="val-81-n" class="text-emerald-600">1.50</span></label>
+                        <input id="sl-81-n" type="range" min="1.2" max="2.2" step="0.05" value="1.5" class="w-full accent-emerald-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 8.2 THE LENS EQUATION -->
+    <template id="tpl-8.2">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">8.2 The Lens Equation &amp; Lens-Maker's Formula (Pages 38–40)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Thin Lens Approximation</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p>မှန်ဘီလူးတစ်ခုတွင် မျက်နှာပြင် ၂ ခု ($S_1, S_2$) ပါဝင်ပြီး အထူ $t$ ရှိသည်။ ပထမမျက်နှာပြင် $S_1$ မှ ဖြစ်ပေါ်သော ပုံရိပ် $I_1$ သည် ဒုတိယမျက်နှာပြင် $S_2$ အတွက် Object အဖြစ် ပြုမူသည်။ Thin lens ($t \ll v_1$) အတွက် $u_2 = -v_1 + t \approx -v_1$ ဖြစ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Lens-Maker's Equation</div>
+                        <div class="my-2">$$\frac{1}{f} = (n - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)$$</div>
+                        <p class="text-xs text-slate-700">ရေထဲသို့ နှစ်ထားသော မှန်ဘီလူး (R103): $$\frac{1}{f} = ({}_w n_g - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)$$</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Thin Lens Equation</div>
+                        <div class="my-2">$$\frac{1}{u} + \frac{1}{v} = \frac{1}{f}$$</div>
+                        <p class="text-xs text-slate-700">$u$ နှင့် $v$ တို့ကို မှန်ဘီလူး၏ ဗဟို $P$ မှ တိုင်းတာသည်။ Convex lens တွင် $f > 0$၊ Concave lens တွင် $f < 0$ ဖြစ်သည်။</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <div class="font-bold text-slate-900">Sign Convention for Lenses (Q04)</div>
+                    <ol class="mt-1 space-y-1 text-slate-700 list-decimal pl-5">
+                        <li><b>Real</b> object, <b>Real</b> image နှင့် <b>Real</b> focus တို့၏ အကွာအဝေးများသည် <b>Positive (+)</b> ဖြစ်ပြီး <b>Virtual</b> object, <b>Virtual</b> image နှင့် <b>Virtual</b> focus တို့သည် <b>Negative (-)</b> ဖြစ်သည်။</li>
+                        <li>Principal axis အထက် ထောင့်မှန်အကွာအဝေးသည် <b>Positive (+)</b> ဖြစ်ပြီး အောက်ဘက်သည် <b>Negative (-)</b> ဖြစ်သည်။</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 8.2 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 8.2: Refraction Through Two Surfaces of a Lens ($S_1, S_2$)</div>
+                <svg viewBox="0 0 640 220" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="220" rx="12" fill="#ffffff"/>
+                    <line x1="20" y1="115" x2="620" y2="115" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <!-- Thick-ish schematic lens -->
+                    <path d="M 300 30 Q 275 115 300 200 L 330 200 Q 355 115 330 30 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Rays -->
+                    <line x1="90" y1="115" x2="290" y2="62" stroke="#f59e0b" stroke-width="2.2"/>
+                    <line x1="290" y1="62" x2="340" y2="70" stroke="#7c3aed" stroke-width="2.2"/>
+                    <line x1="340" y1="70" x2="500" y2="115" stroke="#059669" stroke-width="2.2"/>
+                    <line x1="340" y1="70" x2="585" y2="115" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    <circle cx="90" cy="115" r="4" fill="#dc2626"/>
+                    <circle cx="500" cy="115" r="4" fill="#059669"/>
+                    <circle cx="585" cy="115" r="4" fill="#64748b"/>
+                    <text x="84" y="134" font-size="12" font-weight="bold" fill="#dc2626">O</text>
+                    <text x="275" y="25" font-size="12" font-weight="bold" fill="#2563eb">S₁</text>
+                    <text x="335" y="25" font-size="12" font-weight="bold" fill="#2563eb">S₂</text>
+                    <text x="496" y="134" font-size="12" font-weight="bold" fill="#059669">I</text>
+                    <text x="580" y="134" font-size="12" font-weight="bold" fill="#64748b">I₁</text>
+                    <text x="310" y="134" font-size="11" font-weight="bold" fill="#1e293b">t</text>
+                    <text x="180" y="134" font-size="11" fill="#475569">u₁</text>
+                    <text x="410" y="134" font-size="11" fill="#059669">v₂</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 8.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 8.2: Lens-Maker's Formula Explorer</h3>
+                    <span class="text-xs text-slate-500">R₁, R₂ နှင့် n ကိုပြောင်း၍ မှန်ဘီလူးပုံသဏ္ဌာန်နှင့် f ကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-8-2" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Refractive Index (n)</span><span id="val-82-n" class="text-indigo-600">1.50</span></label>
+                        <input id="sl-82-n" type="range" min="1.3" max="2.0" step="0.05" value="1.5" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>R₁ (Left Surface)</span><span id="val-82-r1" class="text-sky-600">+20 cm</span></label>
+                        <input id="sl-82-r1" type="range" min="-30" max="30" step="2" value="20" class="w-full accent-sky-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>R₂ (Right Surface)</span><span id="val-82-r2" class="text-emerald-600">-20 cm</span></label>
+                        <input id="sl-82-r2" type="range" min="-30" max="30" step="2" value="-20" class="w-full accent-emerald-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 8.3 REFRACTION THROUGH LENSES -->
+    <template id="tpl-8.3">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">8.3 Refraction Through Lenses &amp; Ray Diagrams (Pages 41–57)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Principal Rays &amp; Images</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Lens:</b> အလင်းတန်းများကို စုစည်း (converge) သို့မဟုတ် ဖြန့်ကြဲ (diverge) ပေးနိုင်သော အလင်းပေါက် ပစ္စည်းဖြစ်ပြီး အနည်းဆုံး မျက်နှာပြင်ခုံး/ခွက် တစ်ခု ပါရှိသည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Convex (Converging) Lenses</div>
+                        <p class="text-xs text-slate-700 mt-1">အလယ်တွင် ထူ၍ အစွန်းတွင် ပါးသည်။ ၃ မျိုးရှိသည် — <b>bi-convex</b>, <b>plano-convex</b>, <b>converging meniscus</b>။ Focus $F$ သည် <b>Real focus</b> ဖြစ်သည်။ (Magnifying glass, Long-sightedness spectacles)</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">Concave (Diverging) Lenses</div>
+                        <p class="text-xs text-slate-700 mt-1">အလယ်တွင် ပါး၍ အစွန်းတွင် ထူသည်။ ၃ မျိုးရှိသည် — <b>bi-concave</b>, <b>plano-concave</b>, <b>diverging meniscus</b>။ Focus $F$ သည် <b>Virtual focus</b> ဖြစ်သည်။ (Short-sightedness spectacles)</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <div class="font-bold text-slate-900">Three Principal Rays for Lenses (Figure 8.9)</div>
+                    <ol class="mt-1.5 space-y-1 text-slate-700 list-decimal pl-5">
+                        <li>Principal axis နှင့် <b>Parallel</b> လာသော အလင်းတန်းသည် Convex lens တွင် $F$ ကို ဖြတ်သွားပြီး Concave lens တွင် $F$ မှ ထွက်လာသကဲ့သို့ ဖြန့်ထွက်သွားသည်။</li>
+                        <li><b>Focus $F$</b> ကို ဖြတ်၍ (သို့မဟုတ် $F$ ဆီသို့ ဦးတည်၍) ဝင်သော အလင်းတန်းသည် အခြားတစ်ဖက်တွင် Principal axis နှင့် <b>Parallel</b> ထွက်သွားသည်။</li>
+                        <li>Optical centre <b>$P$</b> ကို ဖြတ်သော အလင်းတန်းသည် မယိုင်ဘဲ တည့်တည့် ဆက်သွားသည်။</li>
+                    </ol>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="py-2.5 px-4 font-bold">Real Image (Convex Lens) — R109</th>
+                                <th class="py-2.5 px-4 font-bold">Virtual Image (Convex Lens) — R109</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr><td class="py-2 px-4">1. Object ၏ ဆန့်ကျင်ဘက်တွင် ဖြစ်ပေါ်သည်။</td><td class="py-2 px-4">1. Object ရှိသော ဘက်တွင်ပင် ဖြစ်ပေါ်သည်။</td></tr>
+                            <tr><td class="py-2 px-4">2. Image distance $v \ge f$ အမြဲဖြစ်သည်။</td><td class="py-2 px-4">2. Image distance သည် $f$ ထက် နည်းနိုင်/များနိုင်သည်။</td></tr>
+                            <tr><td class="py-2 px-4">3. Inverted (ဇောက်ထိုး) ဖြစ်သည်။</td><td class="py-2 px-4">3. Erect (အတည့်) ဖြစ်သည်။</td></tr>
+                            <tr><td class="py-2 px-4">4. Smaller, larger သို့မဟုတ် same size ဖြစ်နိုင်သည်။</td><td class="py-2 px-4">4. Object ထက် အမြဲ Larger ဖြစ်သည်။</td></tr>
+                            <tr><td class="py-2 px-4">5. Object distance $u > f$ ဖြစ်သည်။</td><td class="py-2 px-4">5. Object distance $u < f$ ဖြစ်သည်။</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: 3 Principal Rays -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 8.9: Three Principal Rays (Convex Lens, $u > 2F$)</div>
+                <svg viewBox="0 0 640 230" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="230" rx="12" fill="#ffffff"/>
+                    <line x1="20" y1="120" x2="620" y2="120" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <!-- Thin convex lens -->
+                    <ellipse cx="320" cy="120" rx="10" ry="85" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="320" y1="30" x2="320" y2="210" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+                    <!-- F and 2F markers -->
+                    <circle cx="220" cy="120" r="3.5" fill="#4f46e5"/><text x="215" y="138" font-size="11" font-weight="bold" fill="#4f46e5">F</text>
+                    <circle cx="120" cy="120" r="3.5" fill="#4f46e5"/><text x="112" y="138" font-size="11" font-weight="bold" fill="#4f46e5">2F</text>
+                    <circle cx="420" cy="120" r="3.5" fill="#4f46e5"/><text x="415" y="138" font-size="11" font-weight="bold" fill="#4f46e5">F</text>
+                    <circle cx="520" cy="120" r="3.5" fill="#4f46e5"/><text x="512" y="138" font-size="11" font-weight="bold" fill="#4f46e5">2F</text>
+                    <text x="324" y="135" font-size="11" font-weight="bold" fill="#1e293b">P</text>
+                    <!-- Object OO' at x=80, h=55 -->
+                    <line x1="80" y1="120" x2="80" y2="65" stroke="#dc2626" stroke-width="3"/>
+                    <polygon points="80,60 75,70 85,70" fill="#dc2626"/>
+                    <text x="74" y="136" font-size="12" font-weight="bold" fill="#dc2626">O</text>
+                    <text x="72" y="55" font-size="12" font-weight="bold" fill="#dc2626">O'</text>
+                    <!-- Image II' at v = 240*100/(240-100) = 171.4 -> x=491.4, h=-39.3 -> y=159.3 -->
+                    <line x1="491" y1="120" x2="491" y2="159" stroke="#059669" stroke-width="3"/>
+                    <polygon points="491,164 486,154 496,154" fill="#059669"/>
+                    <text x="488" y="112" font-size="12" font-weight="bold" fill="#059669">I</text>
+                    <text x="488" y="178" font-size="12" font-weight="bold" fill="#059669">I'</text>
+                    <!-- Ray (i) parallel -> F -->
+                    <polyline points="80,65 320,65 491,159" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                    <!-- Ray (ii) through F -> parallel (y at lens = 120 + 39.3 = 159.3) -->
+                    <polyline points="80,65 320,159 491,159" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+                    <!-- Ray (iii) through P -->
+                    <line x1="80" y1="65" x2="491" y2="159" stroke="#8b5cf6" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 8.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 8.3: Optical Bench Ray-Tracing Lab</h3>
+                    <div class="flex gap-2">
+                        <button type="button" id="btn-83-convex" onclick="set83Type('convex')" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Convex (+f)</button>
+                        <button type="button" id="btn-83-concave" onclick="set83Type('concave')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Concave (-f)</button>
+                    </div>
+                </div>
+                <div id="sim-8-3" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Object Distance (u)</span><span id="val-83-u" class="text-indigo-600">30 cm</span></label>
+                        <input id="sl-83-u" type="range" min="6" max="50" step="1" value="30" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Focal Length (|f|)</span><span id="val-83-f" class="text-sky-600">12 cm</span></label>
+                        <input id="sl-83-f" type="range" min="8" max="20" step="1" value="12" class="w-full accent-sky-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 8.4 POWER OF A LENS -->
+    <template id="tpl-8.4">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">8.4 Power of a Lens (Pages 58–62)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Unit: Dioptre (D)</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Power of a Lens ($P$):</b> မှန်ဘီလူးတစ်ခု၏ ပါဝါသည် ၎င်း၏ Focal length ($f$) နှင့် <b>Inversely proportional (ပြောင်းပြန်အချိုးကျ)</b> ဖြစ်သည်။ Focal length တိုလေ ပါဝါကြီးလေ (အလင်းတန်းများကို ပိုမိုစုစည်း/ဖြန့်ကြဲနိုင်လေ) ဖြစ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Power Formula &amp; Unit</div>
+                        <div class="my-2">$$P = \frac{1}{f\text{ (in m)}} = \frac{100}{f\text{ (in cm)}}$$</div>
+                        <p class="text-xs text-slate-700"><b>Dioptre (D):</b> Focal length $1\text{ m}$ ရှိသော မှန်ဘီလူး၏ ပါဝါသည် $1\text{ D}$ ဖြစ်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">Sign &amp; Examples (pp. 58–59)</div>
+                        <ul class="mt-1 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>Convex lens:</b> $f > 0 \implies P > 0$ (ဥပမာ $+2\text{ D} \implies f = +0.5\text{ m} = +50\text{ cm}$)</li>
+                            <li><b>Concave lens:</b> $f < 0 \implies P < 0$ (ဥပမာ $-4\text{ D} \implies f = -0.25\text{ m} = -25\text{ cm}$)</li>
+                            <li><b>Human Eye (R111):</b> $f = +5\text{ cm} \implies P = \frac{100}{5} = +20\text{ D}$</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 8.12 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 8.12: Effects of Power of Lenses (Short $f$ = Large $P$ vs Long $f$ = Small $P$)</div>
+                <svg viewBox="0 0 640 190" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="12" fill="#ffffff"/>
+                    <!-- Left: High Power Convex -->
+                    <line x1="20" y1="95" x2="300" y2="95" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                    <ellipse cx="140" cy="95" rx="10" ry="60" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <polyline points="30,55 140,55 215,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                    <polyline points="30,135 140,135 215,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                    <circle cx="215" cy="95" r="4" fill="#dc2626"/>
+                    <text x="211" y="113" font-size="11" font-weight="bold" fill="#dc2626">F</text>
+                    <text x="30" y="25" font-size="12" font-weight="bold" fill="#1e293b">Short f → Large Power (+P)</text>
+                    <!-- Right: Low Power Convex -->
+                    <line x1="340" y1="95" x2="620" y2="95" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                    <ellipse cx="430" cy="95" rx="6" ry="60" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <polyline points="340,55 430,55 590,95" fill="none" stroke="#10b981" stroke-width="2"/>
+                    <polyline points="340,135 430,135 590,95" fill="none" stroke="#10b981" stroke-width="2"/>
+                    <circle cx="590" cy="95" r="4" fill="#dc2626"/>
+                    <text x="586" y="113" font-size="11" font-weight="bold" fill="#dc2626">F</text>
+                    <text x="345" y="25" font-size="12" font-weight="bold" fill="#1e293b">Long f → Small Power (+P)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 8.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 8.4: Lens Power &amp; Vergence Lab</h3>
+                    <span class="text-xs text-slate-500">Power P (Dioptre) ကိုပြောင်း၍ Parallel rays များ စု/ဖြန့်ပုံကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-8-4" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Lens Power (P in Dioptres)</span><span id="val-84-p" class="text-indigo-600">+5.0 D</span></label>
+                    <input id="sl-84-p" type="range" min="-10" max="10" step="0.5" value="5" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- WORKED EXAMPLES, INTERACTIVE SOLVER, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Solver -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Interactive Chapter 8 Physics Solver</h2>
+                <p class="text-sm text-slate-600 mt-1 myanmar-text">Exercise 8.1–8.4 ပုစ္ဆာများကို Parameter ပြောင်းလဲတွက်ချက်ကြည့်နိုင်ပါသည်။</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectSolverCase('ex81_bubble')" id="tab-ex81_bubble" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">8.1 Curved Surface (E01)</button>
+                <button type="button" onclick="selectSolverCase('ex82_maker')" id="tab-ex82_maker" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8.2 Lens-Maker's (E02)</button>
+                <button type="button" onclick="selectSolverCase('ex83_lens')" id="tab-ex83_lens" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8.3 Thin Lens &amp; m (E03/Q06)</button>
+                <button type="button" onclick="selectSolverCase('ex83_screen')" id="tab-ex83_screen" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8.3 Screen Two-Position (Q10)</button>
+                <button type="button" onclick="selectSolverCase('ex84_power')" id="tab-ex84_power" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8.4 Power of Lens (R111/E04)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div id="solver-desc" class="text-sm font-semibold text-slate-800 myanmar-text"></div>
+                    <div id="solver-inputs" class="space-y-3"></div>
+                </div>
+                <div id="solver-output" class="bg-slate-900 text-slate-100 p-5 rounded-2xl space-y-3 text-sm leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- Exam Q&A Accordion -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">စာမေးပွဲအမေးများသော Review &amp; Exercise ပုစ္ဆာများ</h3>
+            <div class="space-y-3">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E01: Glass sphere ($R = 6\text{ cm}, n = 1.5$) အလယ်ရှိ Air bubble ကို အပြင်မှ ကြည့်လျှင် မည်သည့်အကွာအဝေးတွင် မြင်ရမည်နည်း။</span>
+                        <span class="text-indigo-600 text-xs font-bold">Page 37</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1 myanmar-text">
+                        <p>$n_1 = 1.5$ (glass), $n_2 = 1$ (air), $R = -6\text{ cm}$ (concave to object), $u = +6\text{ cm}$။</p>
+                        <p>$$\frac{n_1}{u} + \frac{n_2}{v} = \frac{n_2 - n_1}{R} \implies \frac{1.5}{6} + \frac{1}{v} = \frac{1 - 1.5}{-6} \implies \frac{1}{v} = \frac{0.5}{6} - \frac{1.5}{6} = -\frac{1}{6}$$</p>
+                        <p><b>$v = -6\text{ cm}$</b> (Virtual image; distance is $6\text{ cm}$ at the centre itself).</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>Q03 &amp; E04: Object နှင့် Same side တွင် Virtual image ဖြစ်ပေါ်သော ပုစ္ဆာများ ခွဲခြားပုံ</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 49 &amp; 60</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>Q03:</b> $u = +10\text{ cm}$, image is $10\text{ cm}$ from object on same side $\implies v = -(10+10) = -20\text{ cm}$။ $\frac{1}{f} = \frac{1}{10} - \frac{1}{20} = +\frac{1}{20} \implies f = +20\text{ cm}$ (<b>Convex lens</b>, $|v| > u$)။</p>
+                        <p><b>E04:</b> $u = +30\text{ cm}$, image is $10\text{ cm}$ on same side from lens $\implies v = -10\text{ cm}$။ $\frac{1}{f} = \frac{1}{30} - \frac{1}{10} = -\frac{1}{15} \implies f = -15\text{ cm}$ (<b>Concave lens</b>, $|v| < u$), $P = \frac{100}{-15} = -6.67\text{ D}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>Q07 &amp; Q09: Magnification $m$ ပေးထားပြီး $u$ ပြောင်းလဲရွှေ့ရသော ပုစ္ဆာများ</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 51–54</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>Q07:</b> Virtual image $v = -24\text{ cm}$, $f = +8\text{ cm} \implies \frac{1}{u} = \frac{1}{8} + \frac{1}{24} = \frac{1}{6} \implies u = +6\text{ cm}$, $m = +4$။ Real image အရွယ်တူရရန် $m_2 = -4 \implies v_2 = 4u_2 \implies \frac{1}{u_2} + \frac{1}{4u_2} = \frac{1}{8} \implies u_2 = +10\text{ cm}$။</p>
+                        <p><b>Q09:</b> $u = +12\text{ cm}$, $m = -3 \implies v = +36\text{ cm} \implies f = +9\text{ cm}$။ $m_2 = -4$ ရရန် $v_2 = 4u_2 \implies \frac{1}{u_2} + \frac{1}{4u_2} = \frac{1}{9} \implies u_2 = 11.25\text{ cm}$။ Object ကို <b>$12 - 11.25 = 0.75\text{ cm}$</b> lens ဘက်သို့ ရွှေ့ရမည်။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>Q10 &amp; Q11: Object နှင့် Screen ကြား Lens ထားခြင်းနှင့် နေရာလဲလှယ်ခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 54–56</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>Q10:</b> $u+v = 18\text{ cm}, f = +4\text{ cm} \implies u^2 - 18u + 72 = 0 \implies u = 12\text{ cm}$ ($m = -0.5$) သို့မဟုတ် $u = 6\text{ cm}$ ($m = -2$)။ Object နှင့် Screen လဲလှယ်ပါက Image size ပြောင်းလဲမည်။</p>
+                        <p><b>Q11:</b> $u+v = 60\text{ cm}, f = +15\text{ cm} \implies (u-30)^2 = 0 \implies u = 30\text{ cm}, v = 30\text{ cm}$ ($m = -1$)။ $u = 2F$ ဖြစ်သောကြောင့် Object ထက် ကြီးသောပုံရိပ် မရနိုင်ပါ။ နေရာလဲလှယ်သော်လည်း မည်သည့်ပြောင်းလဲမှုမျှ မရှိပါ။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E05 &amp; E06: Power +2D နှင့် Wall ပေါ်တွင် 10 ဆကြီးသော Image ဖော်ခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 60–62</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E05:</b> $P = +2\text{ D} \implies f = +0.5\text{ m} = +50\text{ cm}$။ Same side, 5 times $\implies m = +5 \implies v = -5u$။ $\frac{1}{u} - \frac{1}{5u} = \frac{1}{50} \implies \frac{4}{5u} = \frac{1}{50} \implies u = +40\text{ cm}$။</p>
+                        <p><b>E06:</b> Wall ပေါ်တွင် 10 times $\implies$ real &amp; inverted ($m = -10 \implies v = 10u$), $f = +10\text{ cm}$။ $\frac{1}{u} + \frac{1}{10u} = \frac{1}{10} \implies \frac{11}{10u} = \frac{1}{10} \implies u = +11\text{ cm}$, $v = +110\text{ cm}$။</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Self-Check Quiz -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Chapter 8 Self-Check Quiz</h3>
+                    <p class="text-xs text-slate-500">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Score: 0 / 8</span>
+                    <button type="button" onclick="initQuiz()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset</button>
+                </div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </section>
+    </template>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        function goPage(path) {
+            window.location.href = path;
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* ========== 3D ENGINE & CLEANUP ========== */
+        let activeScenes = [];
+        let currentArticleId = 'overview';
+        let lens83Type = 'convex';
+
+        function clearActiveScenes() {
+            activeScenes.forEach(s => {
+                if (s.animId) cancelAnimationFrame(s.animId);
+                if (s.renderer) s.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function init3DViewer(containerId, legendHtml, setupFn) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return;
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 400;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            const camPos0 = new THREE.Vector3(0, 1.35, 8.8);
+            camera.position.copy(camPos0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(5, 8, 6);
+            scene.add(dirLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-labels"></div>
+                <button type="button" class="v3d-btn" data-reset>Reset View</button>
+                <div class="v3d-hint">Drag to rotate • Scroll/Buttons to zoom</div>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in">+</button>
+                    <button type="button" data-z="out">−</button>
+                    <button type="button" data-z="reset">⟲</button>
+                </div>
+                <div class="v3d-info"><div class="flex flex-wrap gap-3 mb-1">${legendHtml}</div><div class="v3d-live"></div></div>
+            `;
+            container.appendChild(ui);
+
+            const labelsWrap = ui.querySelector('.v3d-labels');
+            const liveInfo = ui.querySelector('.v3d-live');
+            const labels = [];
+
+            const api = {
+                label(text, posArr, color, parentObj) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color || '#818cf8';
+                    el.textContent = text;
+                    labelsWrap.appendChild(el);
+                    const rec = { el, pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]), obj: parentObj || rootGroup };
+                    labels.push(rec);
+                    return rec;
+                },
+                info(html) {
+                    liveInfo.innerHTML = html;
+                }
+            };
+
+            const customUpdate = setupFn(rootGroup, camera, scene, api);
+
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('[data-reset]').addEventListener('click', () => {
+                zoom = 1;
+                rootGroup.rotation.set(0, 0, 0);
+            });
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        function setRaySegment(mesh, p1, p2) {
+            const dx = p2[0] - p1[0], dy = p2[1] - p1[1], dz = (p2[2] || 0) - (p1[2] || 0);
+            const len = Math.hypot(dx, dy, dz) || 0.001;
+            mesh.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, ((p1[2] || 0) + (p2[2] || 0)) / 2);
+            mesh.scale.set(1, len, 1);
+            const dir = new THREE.Vector3(dx, dy, dz).normalize();
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        }
+
+        /* ========== 3D LAB 8.1: REFRACTION AT A SPHERICAL SURFACE ========== */
+        function mountSim8_1() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Incident Ray</span><span><i style="color:#38bdf8">●</i> Refracted Ray</span><span><i style="color:#10b981">●</i> Image (I)</span>`;
+            init3DViewer('sim-8-1', legend, (root, camera, scene, api) => {
+                // Principal axis
+                const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 8.2, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+                axis.rotation.z = Math.PI / 2;
+                root.add(axis);
+
+                // Curved glass block (sphere cap + cylinder body)
+                const dome = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.4, 24, 24, 0, Math.PI, 0, Math.PI),
+                    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+                );
+                dome.rotation.y = -Math.PI / 2;
+                dome.position.set(0.8, 0, 0);
+                root.add(dome);
+
+                const objPt = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                const imgPt = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                root.add(objPt, imgPt);
+
+                const incTop = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                const incBot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                const refTop = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                const refBot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                root.add(incTop, incBot, refTop, refBot);
+
+                const lblO = api.label('O', [-2.0, 0.35, 0], '#ef4444', root);
+                const lblI = api.label('I', [2.0, 0.35, 0], '#10b981', root);
+                const slU = document.getElementById('sl-81-u');
+                const slR = document.getElementById('sl-81-r');
+                const slN = document.getElementById('sl-81-n');
+
+                return () => {
+                    const u = parseFloat(slU.value);
+                    const R = parseFloat(slR.value);
+                    const n2 = parseFloat(slN.value);
+                    document.getElementById('val-81-u').textContent = u + ' cm';
+                    document.getElementById('val-81-r').textContent = '+' + R + ' cm';
+                    document.getElementById('val-81-n').textContent = n2.toFixed(2);
+
+                    // 1/u + n2/v = (n2 - 1)/R
+                    const invV = ((n2 - 1) / R - 1 / u) / n2;
+                    const v = Math.abs(invV) < 1e-4 ? 999 : 1 / invV;
+
+                    const xO = Math.max(-3.6, -u * 0.07);
+                    const xS = -0.6;
+                    const xI = v > 0 ? Math.min(3.8, xS + v * 0.04) : Math.max(-3.8, xS + v * 0.05);
+
+                    objPt.position.set(xO, 0, 0);
+                    imgPt.position.set(xI, 0, 0);
+                    lblO.pos.set(xO, 0.35, 0);
+                    lblI.pos.set(xI, 0.35, 0);
+                    lblI.el.textContent = v > 0 ? `I (Real, v=+${v.toFixed(1)} cm)` : `I (Virtual, v=${v.toFixed(1)} cm)`;
+
+                    setRaySegment(incTop, [xO, 0, 0], [xS, 0.55, 0]);
+                    setRaySegment(incBot, [xO, 0, 0], [xS, -0.55, 0]);
+                    if (v > 0) {
+                        setRaySegment(refTop, [xS, 0.55, 0], [xI, 0, 0]);
+                        setRaySegment(refBot, [xS, -0.55, 0], [xI, 0, 0]);
+                    } else {
+                        setRaySegment(refTop, [xS, 0.55, 0], [3.5, 0.95, 0]);
+                        setRaySegment(refBot, [xS, -0.55, 0], [3.5, -0.95, 0]);
+                    }
+
+                    api.info(`<b>Curved Surface:</b> <i>n</i><sub>1</sub>/<i>u</i> + <i>n</i><sub>2</sub>/<i>v</i> = (<i>n</i><sub>2</sub> − <i>n</i><sub>1</sub>)/<i>R</i> ⇒ <i>v</i> = ${v.toFixed(1)} cm (${v > 0 ? 'Real' : 'Virtual'})`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 8.2: LENS-MAKER'S FORMULA EXPLORER ========== */
+        function mountSim8_2() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Lens Shape</span><span><i style="color:#f59e0b">●</i> Incident Rays</span><span><i style="color:#10b981">●</i> Focus (F)</span>`;
+            init3DViewer('sim-8-2', legend, (root, camera, scene, api) => {
+                const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 8.2, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+                axis.rotation.z = Math.PI / 2;
+                root.add(axis);
+
+                const lensMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.4, 28, 28),
+                    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+                );
+                lensMesh.scale.set(0.28, 1.05, 1.05);
+                root.add(lensMesh);
+
+                const focusPt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                root.add(focusPt);
+
+                const in1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.4, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                const in2 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.4, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                in1.rotation.z = Math.PI / 2; in1.position.set(-1.7, 0.7, 0);
+                in2.rotation.z = Math.PI / 2; in2.position.set(-1.7, -0.7, 0);
+
+                const out1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                const out2 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                root.add(in1, in2, out1, out2);
+
+                const lblF = api.label('F', [1.5, 0.35, 0], '#10b981', root);
+                const slN = document.getElementById('sl-82-n');
+                const slR1 = document.getElementById('sl-82-r1');
+                const slR2 = document.getElementById('sl-82-r2');
+
+                return () => {
+                    const n = parseFloat(slN.value);
+                    let r1 = parseFloat(slR1.value);
+                    let r2 = parseFloat(slR2.value);
+                    if (r1 === 0) r1 = 2;
+                    if (r2 === 0) r2 = -2;
+
+                    document.getElementById('val-82-n').textContent = n.toFixed(2);
+                    document.getElementById('val-82-r1').textContent = (r1 > 0 ? '+' : '') + r1 + ' cm';
+                    document.getElementById('val-82-r2').textContent = (r2 > 0 ? '+' : '') + r2 + ' cm';
+
+                    const invF = (n - 1) * (1 / r1 - 1 / r2);
+                    const f = Math.abs(invF) < 1e-4 ? 999 : 1 / invF;
+                    const xF = Math.max(-3.6, Math.min(3.6, f * 0.1));
+
+                    focusPt.position.set(xF, 0, 0);
+                    lblF.pos.set(xF, 0.35, 0);
+                    lblF.el.textContent = Math.abs(f) > 500 ? 'f = ∞' : `f = ${f > 0 ? '+' : ''}${f.toFixed(1)} cm`;
+
+                    // Scale lens thickness visually based on converging/diverging strength
+                    const strength = Math.min(0.45, Math.max(0.12, Math.abs(invF) * 4.5));
+                    lensMesh.scale.set(f >= 0 ? strength : 0.14, 1.05, 1.05);
+
+                    if (f > 0 && f < 500) {
+                        setRaySegment(out1, [0, 0.7, 0], [xF, 0, 0]);
+                        setRaySegment(out2, [0, -0.7, 0], [xF, 0, 0]);
+                    } else if (f < 0 && f > -500) {
+                        const slope = 0.7 / Math.abs(xF);
+                        setRaySegment(out1, [0, 0.7, 0], [3.4, 0.7 + slope * 3.4, 0]);
+                        setRaySegment(out2, [0, -0.7, 0], [3.4, -0.7 - slope * 3.4, 0]);
+                    } else {
+                        setRaySegment(out1, [0, 0.7, 0], [3.4, 0.7, 0]);
+                        setRaySegment(out2, [0, -0.7, 0], [3.4, -0.7, 0]);
+                    }
+
+                    const typeLabel = f > 0 ? 'Converging (Convex)' : (f < 0 ? 'Diverging (Concave)' : 'Afocal');
+                    api.info(`<b>Lens-Maker's:</b> 1/<i>f</i> = (${n.toFixed(2)} − 1)(1/${r1} − 1/${r2}) ⇒ <i>f</i> = ${Math.abs(f) > 500 ? '∞' : f.toFixed(2) + ' cm'} (${typeLabel})`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 8.3: OPTICAL BENCH RAY-TRACING LAB ========== */
+        function set83Type(t) {
+            lens83Type = t;
+            const c1 = document.getElementById('btn-83-convex');
+            const c2 = document.getElementById('btn-83-concave');
+            if (c1 && c2) {
+                c1.className = t === 'convex' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                c2.className = t === 'concave' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            }
+        }
+
+        function mountSim8_3() {
+            const legend = `<span><i style="color:#ef4444">●</i> Object (OO')</span><span><i style="color:#10b981">●</i> Image (II')</span><span><i style="color:#f59e0b">●</i> Principal Rays</span>`;
+            init3DViewer('sim-8-3', legend, (root, camera, scene, api) => {
+                const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 8.6, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+                axis.rotation.z = Math.PI / 2;
+                root.add(axis);
+
+                const lensMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.5, 1.5, 0.16, 28),
+                    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+                );
+                lensMesh.rotation.z = Math.PI / 2;
+                root.add(lensMesh);
+
+                const objBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 10), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                const imgBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 10), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                root.add(objBar, imgBar);
+
+                const fL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+                const fR = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+                root.add(fL, fR);
+
+                const r1a = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                const r1b = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                const r3 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), new THREE.MeshBasicMaterial({ color: 0xa78bfa }));
+                root.add(r1a, r1b, r3);
+
+                const lblO = api.label('O', [-2, 0.9, 0], '#ef4444', root);
+                const lblI = api.label('I', [2, 0.9, 0], '#10b981', root);
+                const slU = document.getElementById('sl-83-u');
+                const slF = document.getElementById('sl-83-f');
+
+                return () => {
+                    const u = parseFloat(slU.value);
+                    const fMag = parseFloat(slF.value);
+                    const f = lens83Type === 'convex' ? fMag : -fMag;
+                    document.getElementById('val-83-u').textContent = u + ' cm';
+                    document.getElementById('val-83-f').textContent = fMag + ' cm';
+
+                    const invV = 1 / f - 1 / u;
+                    const v = Math.abs(invV) < 1e-4 ? 999 : 1 / invV;
+                    const m = -v / u;
+
+                    const scale = 0.08;
+                    const xO = -u * scale;
+                    const hO = 0.75;
+                    const xI = Math.max(-3.9, Math.min(3.9, v * scale));
+                    const hI = Math.max(-1.6, Math.min(1.6, hO * m));
+
+                    fL.position.set(-fMag * scale, 0, 0);
+                    fR.position.set(fMag * scale, 0, 0);
+
+                    objBar.scale.set(1, hO, 1);
+                    objBar.position.set(xO, hO / 2, 0);
+                    lblO.pos.set(xO, hO + 0.2, 0);
+
+                    imgBar.scale.set(1, Math.max(0.08, Math.abs(hI)), 1);
+                    imgBar.position.set(xI, hI / 2, 0);
+                    lblI.pos.set(xI, hI + (hI >= 0 ? 0.25 : -0.25), 0);
+                    lblI.el.textContent = Math.abs(v) > 500 ? 'I (at ∞)' : `I (v=${v > 0 ? '+' : ''}${v.toFixed(1)}, m=${m.toFixed(2)})`;
+
+                    setRaySegment(r1a, [xO, hO, 0], [0, hO, 0]);
+                    if (v > 0 && Math.abs(v) < 500) {
+                        setRaySegment(r1b, [0, hO, 0], [xI, hI, 0]);
+                        setRaySegment(r3, [xO, hO, 0], [xI, hI, 0]);
+                    } else {
+                        const fX = f * scale;
+                        const slope = (0 - hO) / (fX - 0);
+                        setRaySegment(r1b, [0, hO, 0], [3.6, hO + slope * 3.6, 0]);
+                        setRaySegment(r3, [xO, hO, 0], [3.6, (hO / xO) * 3.6, 0]);
+                    }
+
+                    const nature = v > 0 ? 'Real, Inverted' : 'Virtual, Erect';
+                    api.info(`<b>${lens83Type === 'convex' ? 'Convex' : 'Concave'} Lens (<i>f</i>=${f > 0 ? '+' : ''}${f} cm):</b> <i>u</i>=${u} cm ⇒ <i>v</i>=${Math.abs(v) > 500 ? '∞' : v.toFixed(1) + ' cm'}, <i>m</i>=${Math.abs(v) > 500 ? '∞' : m.toFixed(2)} (${nature})`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 8.4: LENS POWER & VERGENCE LAB ========== */
+        function mountSim8_4() {
+            const legend = `<span><i style="color:#f59e0b">●</i> Parallel Rays</span><span><i style="color:#38bdf8">●</i> Refracted Rays</span><span><i style="color:#10b981">●</i> Focus (F)</span>`;
+            init3DViewer('sim-8-4', legend, (root, camera, scene, api) => {
+                const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 8.2, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+                axis.rotation.z = Math.PI / 2;
+                root.add(axis);
+
+                const lensMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.4, 1.4, 0.2, 28),
+                    new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+                );
+                lensMesh.rotation.z = Math.PI / 2;
+                root.add(lensMesh);
+
+                const focusPt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                root.add(focusPt);
+
+                const inRays = [], outRays = [];
+                [-0.9, -0.45, 0.45, 0.9].forEach(y => {
+                    const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 3.2, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                    ir.rotation.z = Math.PI / 2;
+                    ir.position.set(-1.6, y, 0);
+                    root.add(ir);
+                    inRays.push({ mesh: ir, y });
+
+                    const or = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    root.add(or);
+                    outRays.push({ mesh: or, y });
+                });
+
+                const lblF = api.label('F', [1.5, 0.3, 0], '#10b981', root);
+                const slP = document.getElementById('sl-84-p');
+
+                return () => {
+                    const P = parseFloat(slP.value);
+                    document.getElementById('val-84-p').textContent = (P > 0 ? '+' : '') + P.toFixed(1) + ' D';
+
+                    if (Math.abs(P) < 0.1) {
+                        focusPt.visible = false;
+                        lblF.el.style.display = 'none';
+                        outRays.forEach(r => setRaySegment(r.mesh, [0, r.y, 0], [3.5, r.y, 0]));
+                        api.info(`<b>Zero Power (P = 0 D):</b> <i>f</i> = ∞ (အလင်းတန်းများ မစု/မဖြန့်ပါ)`);
+                        return;
+                    }
+
+                    focusPt.visible = true;
+                    lblF.el.style.display = 'block';
+                    const fCm = 100 / P;
+                    const xF = Math.max(-3.6, Math.min(3.6, fCm * 0.08));
+                    focusPt.position.set(xF, 0, 0);
+                    lblF.pos.set(xF, 0.35, 0);
+                    lblF.el.textContent = `f = ${fCm > 0 ? '+' : ''}${fCm.toFixed(1)} cm`;
+
+                    lensMesh.scale.set(1, 0.4 + Math.abs(P) * 0.15, 1);
+
+                    outRays.forEach(r => {
+                        if (P > 0) {
+                            setRaySegment(r.mesh, [0, r.y, 0], [xF, 0, 0]);
+                        } else {
+                            const slope = r.y / Math.abs(xF);
+                            setRaySegment(r.mesh, [0, r.y, 0], [3.4, r.y + slope * 3.4, 0]);
+                        }
+                    });
+
+                    api.info(`<b>Lens Power:</b> <i>P</i> = ${P > 0 ? '+' : ''}${P.toFixed(1)} D ⇒ <i>f</i> = 100/<i>P</i> = ${fCm.toFixed(1)} cm (${P > 0 ? 'Convex — Converging' : 'Concave — Diverging'})`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS SOLVER ========== */
+        const SOLVER_CASES = {
+            ex81_bubble: {
+                desc: 'E01: Curved Surface Refraction (Air Bubble in Glass Sphere, n₁/u + n₂/v = (n₂ - n₁)/R)',
+                inputs: [
+                    { id: 'u', label: 'Object Distance u (cm)', min: 2, max: 30, step: 0.5, val: 6 },
+                    { id: 'r', label: 'Radius R (cm, negative if concave)', min: -20, max: 20, step: 1, val: -6 },
+                    { id: 'n1', label: 'Medium 1 Index (n₁)', min: 1.0, max: 2.0, step: 0.05, val: 1.5 },
+                    { id: 'n2', label: 'Medium 2 Index (n₂)', min: 1.0, max: 2.0, step: 0.05, val: 1.0 }
+                ],
+                solve(v) {
+                    const rhs = (v.n2 - v.n1) / v.r;
+                    const invV = (rhs - v.n1 / v.u) / v.n2;
+                    const imgV = Math.abs(invV) < 1e-5 ? Infinity : 1 / invV;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: u = +${v.u} cm, R = ${v.r} cm, n₁ = ${v.n1}, n₂ = ${v.n2}</div>
+                        <div>Formula: n₁/u + n₂/v = (n₂ − n₁)/R</div>
+                        <div>${v.n1}/${v.u} + ${v.n2}/v = (${v.n2} − ${v.n1})/(${v.r}) = ${rhs.toFixed(4)}</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">v = ${imgV === Infinity ? '∞' : imgV.toFixed(2) + ' cm'} (${imgV > 0 ? 'Real image' : 'Virtual image'})</div>
+                    `;
+                }
+            },
+            ex82_maker: {
+                desc: "E02: Lens-Maker's Equation — 1/f = (n - 1)(1/R₁ - 1/R₂)",
+                inputs: [
+                    { id: 'n', label: 'Refractive Index (n)', min: 1.2, max: 2.0, step: 0.05, val: 1.5 },
+                    { id: 'r1', label: 'R₁ (cm)', min: -40, max: 40, step: 1, val: 20 },
+                    { id: 'r2', label: 'R₂ (cm)', min: -40, max: 40, step: 1, val: -10 }
+                ],
+                solve(v) {
+                    const r1 = v.r1 === 0 ? 1 : v.r1;
+                    const r2 = v.r2 === 0 ? -1 : v.r2;
+                    const invF = (v.n - 1) * (1 / r1 - 1 / r2);
+                    const f = Math.abs(invF) < 1e-5 ? Infinity : 1 / invF;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: n = ${v.n}, R₁ = ${r1} cm, R₂ = ${r2} cm</div>
+                        <div>1/f = (${v.n} − 1)(1/${r1} − 1/${r2}) = ${invF.toFixed(4)} cm⁻¹</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">f = ${f === Infinity ? '∞' : (f > 0 ? '+' : '') + f.toFixed(2) + ' cm'} (${f > 0 ? 'Convex lens' : 'Concave lens'})</div>
+                        <div class="text-xs text-slate-300">P = 100/f = ${f === Infinity ? '0' : (100 / f).toFixed(2)} D</div>
+                    `;
+                }
+            },
+            ex83_lens: {
+                desc: 'E03 & Q06: Thin Lens Equation (1/u + 1/v = 1/f) & Magnification (m = -v/u)',
+                inputs: [
+                    { id: 'u', label: 'Object Distance u (cm)', min: 2, max: 120, step: 1, val: 30 },
+                    { id: 'f', label: 'Focal Length f (cm; + Convex, - Concave)', min: -40, max: 40, step: 1, val: 10 },
+                    { id: 'h', label: "Object Height OO' (cm)", min: 1, max: 20, step: 0.5, val: 3 }
+                ],
+                solve(v) {
+                    const f = v.f === 0 ? 1 : v.f;
+                    const invV = 1 / f - 1 / v.u;
+                    const imgV = Math.abs(invV) < 1e-5 ? Infinity : 1 / invV;
+                    const m = -imgV / v.u;
+                    const hI = v.h * m;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: u = +${v.u} cm, f = ${f > 0 ? '+' : ''}${f} cm (${f > 0 ? 'Convex' : 'Concave'})</div>
+                        <div>1/v = 1/f − 1/u = 1/${f} − 1/${v.u} = ${invV.toFixed(4)} cm⁻¹</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">v = ${imgV === Infinity ? '∞' : (imgV > 0 ? '+' : '') + imgV.toFixed(2) + ' cm'} (${imgV > 0 ? 'Real' : 'Virtual'})</div>
+                        <div>m = −v/u = ${imgV === Infinity ? '∞' : m.toFixed(3)} | Image Height II' = ${imgV === Infinity ? '∞' : hI.toFixed(2) + ' cm'} (${m < 0 ? 'Inverted' : 'Erect'})</div>
+                    `;
+                }
+            },
+            ex83_screen: {
+                desc: 'Q10 & Q11: Object–Screen Distance (u + v = D) Two-Position Solver',
+                inputs: [
+                    { id: 'd', label: 'Object–Screen Distance D (cm)', min: 10, max: 120, step: 2, val: 18 },
+                    { id: 'f', label: 'Convex Focal Length f (cm)', min: 2, max: 30, step: 1, val: 4 }
+                ],
+                solve(v) {
+                    const disc = v.d * v.d - 4 * v.d * v.f;
+                    if (disc < 0) {
+                        return `<div class="text-rose-400 font-bold">Discriminant Δ = D² − 4Df = ${disc.toFixed(1)} &lt; 0 ⇒ D ≥ 4f (${4 * v.f} cm) ဖြစ်မှသာ Screen ပေါ်တွင် Real image ဖော်နိုင်မည်။</div>`;
+                    }
+                    const u1 = (v.d + Math.sqrt(disc)) / 2;
+                    const u2 = (v.d - Math.sqrt(disc)) / 2;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: u + v = ${v.d} cm, f = +${v.f} cm</div>
+                        <div>Quadratic: u² − ${v.d}u + ${v.d * v.f} = 0</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">u₁ = ${u1.toFixed(2)} cm (v₁ = ${(v.d - u1).toFixed(2)} cm, m = ${(-(v.d - u1) / u1).toFixed(2)})</div>
+                        <div class="text-amber-300 font-bold">u₂ = ${u2.toFixed(2)} cm (v₂ = ${(v.d - u2).toFixed(2)} cm, m = ${(-(v.d - u2) / u2).toFixed(2)})</div>
+                    `;
+                }
+            },
+            ex84_power: {
+                desc: 'R111 & E04: Power of a Lens (P = 100 / f(cm))',
+                inputs: [
+                    { id: 'f', label: 'Focal Length f (cm; + Convex, - Concave)', min: -100, max: 100, step: 1, val: 5 }
+                ],
+                solve(v) {
+                    const f = v.f === 0 ? 1 : v.f;
+                    const P = 100 / f;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: f = ${f > 0 ? '+' : ''}${f} cm = ${(f / 100).toFixed(2)} m</div>
+                        <div>P = 1 / f(m) = 100 / f(cm) = 100 / (${f})</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">P = ${P > 0 ? '+' : ''}${P.toFixed(2)} D (${P > 0 ? 'Convex lens' : 'Concave lens'})</div>
+                    `;
+                }
+            }
+        };
+
+        let activeSolverId = 'ex81_bubble';
+        function selectSolverCase(id) {
+            activeSolverId = id;
+            document.querySelectorAll('.solver-tab').forEach(btn => {
+                btn.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            const activeTab = document.getElementById('tab-' + id);
+            if (activeTab) activeTab.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+            runPhysicsSolver();
+        }
+
+        function runPhysicsSolver() {
+            const c = SOLVER_CASES[activeSolverId];
+            if (!c) return;
+            document.getElementById('solver-desc').textContent = c.desc;
+            const inpWrap = document.getElementById('solver-inputs');
+            inpWrap.innerHTML = c.inputs.map(inp => `
+                <div>
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>${inp.label}</span>
+                        <span id="sv-${inp.id}" class="text-indigo-600">${inp.val}</span>
+                    </label>
+                    <input id="si-${inp.id}" type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" class="w-full accent-indigo-600 mt-1">
+                </div>
+            `).join('');
+
+            const update = () => {
+                const vals = {};
+                c.inputs.forEach(inp => {
+                    const el = document.getElementById('si-' + inp.id);
+                    vals[inp.id] = parseFloat(el.value);
+                    document.getElementById('sv-' + inp.id).textContent = el.value;
+                });
+                document.getElementById('solver-output').innerHTML = c.solve(vals);
+            };
+            c.inputs.forEach(inp => document.getElementById('si-' + inp.id).addEventListener('input', update));
+            update();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. For a refracting spherical surface, when is the radius of curvature R taken as POSITIVE?", opts: ["When concave toward the object", "When convex toward the object", "Always positive", "When n₁ > n₂"], ans: 1, exp: "Refracting surface သည် Object ဘက်သို့ Convex (ခုံး) နေလျှင် R ကို Positive (+) ယူပြီး Concave (ခွက်) နေလျှင် Negative (-) ယူသည်။" },
+            { q: "2. Which equation represents the Lens-Maker's formula for a thin lens in air?", opts: ["1/f = (n - 1)(1/R₁ + 1/R₂)", "1/f = (n + 1)(1/R₁ - 1/R₂)", "1/f = (n - 1)(1/R₁ - 1/R₂)", "1/f = n(1/R₁ - 1/R₂)"], ans: 2, exp: "Lens-Maker's equation မှာ 1/f = (n - 1)(1/R₁ - 1/R₂) ဖြစ်သည်။" },
+            { q: "3. Which type of lens is used in spectacles for a short-sighted person?", opts: ["Convex lens", "Concave lens", "Plano-convex lens", "Converging meniscus"], ans: 1, exp: "Short-sighted (အနီးမှုန်) သူများအတွက် Concave (diverging) lens ကို အသုံးပြုပြီး Long-sighted သူများအတွက် Convex lens ကို သုံးသည်။" },
+            { q: "4. An object is placed at 2F of a convex lens. Where is the image formed and what is its size?", opts: ["At F, diminished", "Beyond 2F, enlarged", "At 2F on the other side, same size", "At infinity, enlarged"], ans: 2, exp: "Object ကို 2F တွင်ထားလျှင် Image သည် အခြားတစ်ဖက် 2F တွင် Real, inverted နှင့် Same size (m = -1) ဖြစ်ပေါ်သည်။" },
+            { q: "5. What are the properties of an image formed by a concave lens for a real object?", opts: ["Real, inverted, smaller", "Virtual, erect, larger", "Virtual, erect, smaller", "Real, erect, same size"], ans: 2, exp: "Concave lens သည် Object နှင့် Lens ကြားတွင် Virtual, erect နှင့် Smaller image ကို အမြဲဖန်တီးပေးသည်။" },
+            { q: "6. If the linear magnification m is greater than +1 (m > 1), the image is:", opts: ["Real, inverted, larger", "Virtual, erect, larger", "Virtual, erect, smaller", "Real, inverted, smaller"], ans: 1, exp: "m > +1 ဖြစ်လျှင် Virtual, erect နှင့် Object ထက် ကြီးမားသော ပုံရိပ် (Magnifying glass) ဖြစ်သည်။" },
+            { q: "7. The focal length of the human eye lens is +5 cm. What is its power?", opts: ["+0.2 D", "+5 D", "+20 D", "-20 D"], ans: 2, exp: "P = 100 / f(cm) = 100 / (+5) = +20 D ဖြစ်သည်။" },
+            { q: "8. A lens has a power of -4 D. What is the type and focal length of the lens?", opts: ["Convex, +25 cm", "Concave, -25 cm", "Concave, -40 cm", "Convex, +4 m"], ans: 1, exp: "P = -4 D သည် Minus ဖြစ်၍ Concave lens ဖြစ်ပြီး f = 100 / (-4) = -25 cm (-0.25 m) ဖြစ်သည်။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 8 Master Overview', title: 'Chapter 8: Lenses', subtitle: 'Dr. Vince Grade 11 Physics (Ch 8, pp. 35–62) — Formulas, Sign Convention & Image Table', label: 'Overview' },
+            '8.1': { badge: 'Section 8.1 (Pages 35–37)', title: 'Refraction at a Curved Surface', subtitle: 'Paraxial Approximation, Spherical Surface Equation နှင့် 3D Curved Surface Lab', label: '8.1 Curved Surface' },
+            '8.2': { badge: 'Section 8.2 (Pages 38–40)', title: 'The Lens Equation & Lens-Maker’s Formula', subtitle: 'Two-Surface Derivation, Thin Lens Formula, Sign Convention နှင့် 3D Lens-Maker Lab', label: '8.2 Lens Equation' },
+            '8.3': { badge: 'Section 8.3 (Pages 41–57)', title: 'Refraction Through Lenses & Ray Diagrams', subtitle: 'Convex vs Concave, Three Principal Rays, Magnification နှင့် 3D Optical Bench', label: '8.3 Ray Diagrams' },
+            '8.4': { badge: 'Section 8.4 (Pages 58–62)', title: 'Power of a Lens', subtitle: 'P = 1/f (Dioptre D), Human Eye Power နှင့် 3D Vergence Lab', label: '8.4 Lens Power' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 8.1–8.4 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '8.1', '8.2', '8.3', '8.4', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter7.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 7: Refraction of Light
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter9.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 9: Electric Field သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '8.1') mountSim8_1();
+                if (id === '8.2') mountSim8_2();
+                if (id === '8.3') mountSim8_3();
+                if (id === '8.4') mountSim8_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
