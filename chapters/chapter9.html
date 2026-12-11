@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 9: Electric Field</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D Coulomb Force, E-Field, Field Lines, Equipotential & Parallel Plates Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch9
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 9: Electric Field</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 9: Electric Field</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Coulomb's Law, Electric Field Intensity, Field Lines, Electric Potential &amp; Parallel Plates</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 9 လေ့လာရန် အပိုင်းများ (7 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 9 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Coulomb, $E$, $V$ &amp; Parallel Plates ဇယားချုပ်</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('9.1')" id="nav-9.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">9.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Coulomb's Law</div>
+                        <div class="text-xs opacity-80 mt-0.5">$F = KQ_1Q_2/r^2$, Vector Form &amp; 3D Force Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('9.2')" id="nav-9.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">9.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Electric Field Intensity</div>
+                        <div class="text-xs opacity-80 mt-0.5">$E = F/q$, Point Charge &amp; 3D Vector Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('9.3')" id="nav-9.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">9.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Field Lines &amp; Distribution</div>
+                        <div class="text-xs opacity-80 mt-0.5">Lines of Force, Conductors ($E_{\text{in}}=0$) &amp; 3D Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('9.4')" id="nav-9.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">9.5</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Potential &amp; Equipotential</div>
+                        <div class="text-xs opacity-80 mt-0.5">$V = KQ/r$, Earth Potential &amp; 3D Shells Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('9.5')" id="nav-9.5" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">9.8</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Parallel Charged Plates</div>
+                        <div class="text-xs opacity-80 mt-0.5">$V = Ed$, Uniform Field &amp; 3D Accelerator Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Physics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Exercise 9.1–9.8 တွက်နည်းအစုံနှင့် Self-Check Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (Ch 9, pp. 63–99)</span>
+                    <span class="font-bold text-indigo-600">Ch 9 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 0. MASTER OVERVIEW -->
+    <template id="tpl-overview">
+        <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">Dr. Vince Detailed Notes • Pages 63–99</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Chapter 9: Electric Field</h2>
+                    <p class="text-indigo-200 text-sm mt-1 myanmar-text">တစ်ခုနှင့်တစ်ခု ထိတွေ့မှုမရှိသော လျှပ်စစ်ဓာတ် (Charges) များကြားရှိ လျှပ်စစ်အား၊ လျှပ်စစ်စက်ကွင်းပြင်းအား၊ လျှပ်စစ်အားလမ်းကြောင်းများနှင့် လျှပ်စစ်ပိုတင်ရှယ်တို့ကို လေ့လာရန်။</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 shrink-0 text-center">
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-sky-300">8</div>
+                        <div class="text-[11px] text-indigo-200">Core Sections</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-emerald-300">5 Labs</div>
+                        <div class="text-[11px] text-indigo-200">3D Simulations</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Formula Sheet -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">∑</span>
+                Chapter 9 အဓိက Formula များ (Master Formula Sheet)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">9.1 Coulomb's Law</div>
+                    <div class="text-base font-bold mt-2">$$F = K\frac{Q_1 Q_2}{r^2} = \frac{1}{4\pi\varepsilon_0}\frac{Q_1 Q_2}{r^2}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$K = 9\times 10^9\text{ N m}^2\text{ C}^{-2}$, $\varepsilon_0 = 8.85\times 10^{-12}\text{ C}^2\text{ N}^{-1}\text{ m}^{-2}$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">9.2 Electric Field Intensity</div>
+                    <div class="text-base font-bold mt-2">$$\vec{E} = \frac{\vec{F}}{q}, \quad E = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">SI Unit: $\text{N C}^{-1}$ (Vector quantity)</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">9.5 Electric Potential</div>
+                    <div class="text-base font-bold mt-2">$$V = \frac{W}{q}, \quad V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Unit: Volt ($\text{V} = \text{J C}^{-1}$), Scalar (Include sign of $Q$!)</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">9.5 Potential Difference &amp; Work</div>
+                    <div class="text-base font-bold mt-2">$$V_{AB} = V_A - V_B = \frac{W_{B\to A}}{q}$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Equipotential surface ပေါ်တွင် $W = 0$</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5 md:col-span-2">
+                    <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">9.8 Parallel Charged Plates (Uniform Field)</div>
+                    <div class="text-base font-bold mt-2">$$V = Ed \implies E = \frac{V}{d}, \qquad \frac{1}{2}mv^2 = qV$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">$1\text{ N C}^{-1} = 1\text{ V m}^{-1}$ | $1\text{ C} = 6.25\times 10^{18}\text{ electrons}$ ($e = 1.6\times 10^{-19}\text{ C}$, $m_e = 9.1\times 10^{-31}\text{ kg}$)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vector vs Scalar Comparison Table -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Electric Force, Field Intensity နှင့် Potential နှိုင်းယှဉ်ချက်</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="py-3 px-4 font-bold">Quantity</th>
+                            <th class="py-3 px-4 font-bold">Formula (Point Charge)</th>
+                            <th class="py-3 px-4 font-bold">Type &amp; SI Unit</th>
+                            <th class="py-3 px-4 font-bold">Sign &amp; Superposition Rule</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Electric Force ($\vec{F}$)</td><td class="py-2.5 px-4">$F = K\frac{Q_1 Q_2}{r^2}$</td><td class="py-2.5 px-4">Vector ($\text{N}$)</td><td class="py-2.5 px-4">Vector sum ($\vec{F}_1 + \vec{F}_2$); Like repel, Unlike attract</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Electric Field ($\vec{E}$)</td><td class="py-2.5 px-4">$E = K\frac{Q}{r^2}$</td><td class="py-2.5 px-4">Vector ($\text{N C}^{-1}$ / $\text{V m}^{-1}$)</td><td class="py-2.5 px-4">Vector sum ($\vec{E}_1 + \vec{E}_2$); Outward from $+Q$, Inward to $-Q$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Electric Potential ($V$)</td><td class="py-2.5 px-4">$V = K\frac{Q}{r}$</td><td class="py-2.5 px-4">Scalar ($\text{V}$ or $\text{J C}^{-1}$)</td><td class="py-2.5 px-4">Algebraic sum ($V_1 + V_2$); Include $+$ or $-$ sign of $Q$</td></tr>
+                        <tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-semibold">Potential Energy ($W$)</td><td class="py-2.5 px-4">$W = qV$</td><td class="py-2.5 px-4">Scalar ($\text{J}$)</td><td class="py-2.5 px-4">Path independent; $W=0$ on equipotential surface</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </template>
+
+    <!-- 9.1 COULOMB'S LAW -->
+    <template id="tpl-9.1">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">9.1 Coulomb's Law (Pages 63–71)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Inverse Square Law</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Coulomb's Law:</b> လျှပ်စစ်ဓာတ် ၂ ခု ($Q_1, Q_2$) ကြားရှိ လျှပ်စစ်အား $F$ သည် ၎င်းဓာတ် ၂ ခု၏ မြှောက်လဒ်နှင့် <b>တိုက်ရိုက်အချိုးကျ (directly proportional)</b> ပြီး ၎င်းတို့ကြား အကွာအဝေး $r$ ၏ နှစ်ထပ်ကိန်းနှင့် <b>ပြောင်းပြန်အချိုးကျ (inversely proportional)</b> ဖြစ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Scalar &amp; Vector Form</div>
+                        <div class="my-1">$$F = K\frac{Q_1 Q_2}{r^2} = \frac{1}{4\pi\varepsilon}\frac{Q_1 Q_2}{r^2}$$</div>
+                        <div class="my-1">$$\vec{F} = \frac{1}{4\pi\varepsilon_0}\frac{Q_1 Q_2}{r^2}\hat{r} \quad (\text{in vacuum/air})$$</div>
+                        <p class="text-xs text-slate-700">$\hat{r}$ သည် force ဦးတည်ရာအတိုင်းရှိသော Unit vector ဖြစ်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                        <div class="font-bold text-amber-900">Constants &amp; Key Rules</div>
+                        <ul class="mt-1 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li>Vacuum permittivity $\varepsilon_0 = 8.85\times 10^{-12}\text{ C}^2\text{ N}^{-1}\text{ m}^{-2}$</li>
+                            <li>$K = \frac{1}{4\pi\varepsilon_0} \approx 9\times 10^9\text{ N m}^2\text{ C}^{-2}$ (in air/vacuum)</li>
+                            <li>Newton's 3rd Law: $\vec{F}_1 = -\vec{F}_2$ (Equal magnitude, opposite direction)</li>
+                            <li>$r$ ကို ၂ ဆတိုးလျှင် $F$ သည် $\frac{1}{4}$ ဆသို့ လျော့ကျသွားသည် (R116)။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 9.2 Like vs Unlike Charges -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 9.2: Direction of Electric Force (Like Charges Repel Outwards, Unlike Charges Attract Inwards)</div>
+                <svg viewBox="0 0 640 210" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="210" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/></marker>
+                        <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/></marker>
+                    </defs>
+                    <!-- Top: Like charges (+ and +) repel outwards -->
+                    <text x="24" y="28" font-size="12" font-weight="bold" fill="#1e293b">(a) Like charges (+, +) or (-, -) → Repel (Directed Outwards)</text>
+                    <line x1="180" y1="62" x2="90" y2="62" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrRed)"/>
+                    <line x1="420" y1="62" x2="510" y2="62" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrRed)"/>
+                    <line x1="198" y1="62" x2="402" y2="62" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    <circle cx="180" cy="62" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="174" y="67" font-size="15" font-weight="bold" fill="#dc2626">+</text>
+                    <circle cx="420" cy="62" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="414" y="67" font-size="15" font-weight="bold" fill="#dc2626">+</text>
+                    <text x="125" y="54" font-size="12" font-weight="bold" fill="#dc2626">F₁</text>
+                    <text x="462" y="54" font-size="12" font-weight="bold" fill="#dc2626">F₂</text>
+                    <text x="170" y="94" font-size="11" font-weight="bold" fill="#475569">Q₁</text>
+                    <text x="412" y="94" font-size="11" font-weight="bold" fill="#475569">Q₂</text>
+                    <text x="295" y="57" font-size="12" font-weight="bold" fill="#475569">r</text>
+
+                    <!-- Bottom: Unlike charges (+ and -) attract inwards -->
+                    <text x="24" y="130" font-size="12" font-weight="bold" fill="#1e293b">(b) Unlike charges (+, -) → Attract (Directed Inwards)</text>
+                    <line x1="198" y1="164" x2="402" y2="164" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    <line x1="180" y1="164" x2="265" y2="164" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+                    <line x1="420" y1="164" x2="335" y2="164" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+                    <circle cx="180" cy="164" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="174" y="169" font-size="15" font-weight="bold" fill="#dc2626">+</text>
+                    <circle cx="420" cy="164" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="416" y="169" font-size="16" font-weight="bold" fill="#2563eb">−</text>
+                    <text x="225" y="156" font-size="12" font-weight="bold" fill="#2563eb">F₁</text>
+                    <text x="365" y="156" font-size="12" font-weight="bold" fill="#2563eb">F₂</text>
+                    <text x="170" y="196" font-size="11" font-weight="bold" fill="#475569">Q₁</text>
+                    <text x="412" y="196" font-size="11" font-weight="bold" fill="#475569">Q₂</text>
+                    <text x="295" y="158" font-size="12" font-weight="bold" fill="#475569">r</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 9.1 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 9.1: Coulomb Force Vector Lab</h3>
+                    <span class="text-xs text-slate-500">Q₁, Q₂ နှင့် r ကိုပြောင်း၍ Repulsive / Attractive Force များကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-9-1" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Charge Q₁ (μC)</span><span id="val-91-q1" class="text-rose-600">+4.0 μC</span></label>
+                        <input id="sl-91-q1" type="range" min="-8" max="8" step="1" value="4" class="w-full accent-rose-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Charge Q₂ (μC)</span><span id="val-91-q2" class="text-sky-600">-4.0 μC</span></label>
+                        <input id="sl-91-q2" type="range" min="-8" max="8" step="1" value="-4" class="w-full accent-sky-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Distance r (m)</span><span id="val-91-r" class="text-indigo-600">0.30 m</span></label>
+                        <input id="sl-91-r" type="range" min="0.15" max="0.60" step="0.05" value="0.30" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 9.2 ELECTRIC FIELD INTENSITY -->
+    <template id="tpl-9.2">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">9.2 Electric Field &amp; Electric Field Intensity (Pages 72–78)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">SI Unit: N C⁻¹</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Electric Field:</b> လျှပ်စစ်အားများ သက်ရောက်နေသော ဝန်းကျင်နေရာကို Electric field ဟုခေါ်သည်။</p>
+                <p><b>Electric Field Intensity ($\vec{E}$):</b> Electric field အတွင်းရှိ အမှတ်တစ်ခုတွင် ထားသော <b>Unit positive charge (+1 C)</b> အပေါ် သက်ရောက်သည့် လျှပ်စစ်အားကို Electric field intensity ဟုခေါ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Key Equations</div>
+                        <div class="my-1">$$\vec{E} = \frac{\vec{F}}{q} \implies \vec{F} = q\vec{E}$$</div>
+                        <div class="my-1">$$E = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2} \quad \left(\vec{E} = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2}\hat{r}\right)$$</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Direction Rules (p. 72–73)</div>
+                        <ul class="mt-1 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>$+Q$ source charge:</b> $\vec{E}$ သည် $+Q$ မှ <b>Radially outward</b> (အပြင်သို့) ဦးတည်သည်။</li>
+                            <li><b>$-Q$ source charge:</b> $\vec{E}$ သည် $-Q$ ဆီသို့ <b>Radially inward</b> (အတွင်းသို့) ဦးတည်သည်။</li>
+                            <li>Test charge သည် <b>Positive ($+q$)</b> ဖြစ်လျှင် $\vec{F}$ သည် $\vec{E}$ နှင့် <b>လားရာတူ</b> ပြီး <b>Negative ($-q$)</b> ဖြစ်လျှင် $\vec{F}$ သည် $\vec{E}$ နှင့် <b>ဆန့်ကျင်ဘက်</b> ဖြစ်သည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 9.3 E vs F on +q and -q -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 9.3: Direction of $\vec{E}$ (from Source $Q$) vs Force $\vec{F}$ (on Test Charge $+q$ or $-q$)</div>
+                <svg viewBox="0 0 640 190" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrSky" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0284c7"/></marker>
+                        <marker id="arrGrn" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#059669"/></marker>
+                    </defs>
+                    <!-- Top: +Q and +q -->
+                    <text x="24" y="25" font-size="12" font-weight="bold" fill="#1e293b">(a) Positive test charge (+q): F is in the SAME direction as E</text>
+                    <circle cx="130" cy="58" r="15" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="118" y="63" font-size="12" font-weight="bold" fill="#dc2626">+Q</text>
+                    <line x1="145" y1="58" x2="380" y2="58" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                    <circle cx="380" cy="58" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="373" y="82" font-size="11" font-weight="bold" fill="#b45309">+q</text>
+                    <line x1="392" y1="52" x2="495" y2="52" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrSky)"/>
+                    <text x="440" y="45" font-size="12" font-weight="bold" fill="#0284c7">E</text>
+                    <line x1="392" y1="65" x2="520" y2="65" stroke="#059669" stroke-width="2.5" marker-end="url(#arrGrn)"/>
+                    <text x="455" y="80" font-size="12" font-weight="bold" fill="#059669">F = +qE</text>
+
+                    <!-- Bottom: +Q and -q -->
+                    <text x="24" y="116" font-size="12" font-weight="bold" fill="#1e293b">(b) Negative test charge (-q): F is OPPOSITE to E</text>
+                    <circle cx="130" cy="150" r="15" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="118" y="155" font-size="12" font-weight="bold" fill="#dc2626">+Q</text>
+                    <line x1="145" y1="150" x2="380" y2="150" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                    <circle cx="380" cy="150" r="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="373" y="174" font-size="11" font-weight="bold" fill="#1d4ed8">−q</text>
+                    <line x1="392" y1="145" x2="495" y2="145" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrSky)"/>
+                    <text x="440" y="138" font-size="12" font-weight="bold" fill="#0284c7">E</text>
+                    <line x1="368" y1="156" x2="255" y2="156" stroke="#059669" stroke-width="2.5" marker-end="url(#arrGrn)"/>
+                    <text x="290" y="174" font-size="12" font-weight="bold" fill="#059669">F = -qE</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 9.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 9.2: Electric Field (E) &amp; Force (F) on Test Charge</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btn-92-src" onclick="toggle92Src()" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">Source: +Q</button>
+                        <button type="button" id="btn-92-test" onclick="toggle92Test()" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white">Test: +q</button>
+                    </div>
+                </div>
+                <div id="sim-9-2" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Distance r from Source Charge (m)</span><span id="val-92-r" class="text-indigo-600">2.0 m</span></label>
+                    <input id="sl-92-r" type="range" min="1.0" max="4.0" step="0.2" value="2.0" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 9.3-9.4 ELECTRIC LINES OF FORCE & CHARGE DISTRIBUTION -->
+    <template id="tpl-9.3">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">9.3–9.4 Electric Lines of Force &amp; Charge Distribution (Pages 79–83)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Michael Faraday</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">9.3 Electric Lines of Force</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li>Electric field အတွင်း Small positive charge ရွေ့လျားမည့် လမ်းကြောင်း (Imaginary lines) ဖြစ်သည်။</li>
+                            <li><b>Positive (+)</b> မှ စတင်၍ <b>Negative (−)</b> တွင် အဆုံးသတ်သည်။</li>
+                            <li><b>ဘယ်သောအခါမှ ဖြတ်မသွားပါ (Never intersect)</b> — အမှတ်တစ်ခုတွင် $\vec{E}$ ၌ Direction တစ်ခုသာ ရှိသောကြောင့် ဖြစ်သည် (R122)။</li>
+                            <li>$E$ ပြင်းထန်သောနေရာတွင် မျဉ်းများ စိပ်ပြီး နည်းသောနေရာတွင် ကျဲသည်။</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">9.4 Charge Distribution &amp; Conductors</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li>Conductor တစ်ခုသို့ ပေးသော Charge သည် <b>Outer surface</b> ပေါ်တွင်သာ ပျံ့နှံ့တည်ရှိသည်။</li>
+                            <li><b>More curved / pointed parts</b> တွင် Charge concentration အများဆုံးဖြစ်သည် (Lightning conductor တွင် သုံးသည်)။</li>
+                            <li><b>$E = 0$ everywhere inside</b> a charged conductor (Surface charges များ၏ Electric field များ အချင်းချင်း ချေဖျက်သွားသောကြောင့် ဖြစ်သည် — R125)။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Field Lines & Conductor -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 9.4 &amp; 9.5: Electric Lines of Force &amp; Charge Concentration at Pointed Conductor</div>
+                <svg viewBox="0 0 640 200" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="200" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrInd" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4f46e5"/></marker>
+                    </defs>
+                    <!-- Panel 1: +Q radial outward -->
+                    <text x="52" y="24" font-size="11" font-weight="bold" fill="#1e293b">(a) Single +Q</text>
+                    <g stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrInd)">
+                        <line x1="90" y1="88" x2="90" y2="38"/><line x1="90" y1="122" x2="90" y2="172"/>
+                        <line x1="73" y1="105" x2="23" y2="105"/><line x1="107" y1="105" x2="157" y2="105"/>
+                        <line x1="78" y1="93" x2="43" y2="58"/><line x1="102" y1="93" x2="137" y2="58"/>
+                        <line x1="78" y1="117" x2="43" y2="152"/><line x1="102" y1="117" x2="137" y2="152"/>
+                    </g>
+                    <circle cx="90" cy="105" r="15" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="84" y="110" font-size="14" font-weight="bold" fill="#dc2626">+</text>
+
+                    <!-- Panel 2: -Q radial inward (R122) -->
+                    <text x="232" y="24" font-size="11" font-weight="bold" fill="#1e293b">(b) Single -Q (R122)</text>
+                    <g stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrInd)">
+                        <line x1="270" y1="38" x2="270" y2="85"/><line x1="270" y1="172" x2="270" y2="125"/>
+                        <line x1="203" y1="105" x2="250" y2="105"/><line x1="337" y1="105" x2="290" y2="105"/>
+                        <line x1="223" y1="58" x2="256" y2="91"/><line x1="317" y1="58" x2="284" y2="91"/>
+                        <line x1="223" y1="152" x2="256" y2="119"/><line x1="317" y1="152" x2="284" y2="119"/>
+                    </g>
+                    <circle cx="270" cy="105" r="15" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="265" y="110" font-size="15" font-weight="bold" fill="#2563eb">−</text>
+
+                    <!-- Panel 3: Pointed Conductor (Fig 9.5) -->
+                    <text x="415" y="24" font-size="11" font-weight="bold" fill="#1e293b">(c) Conductor (E_inside = 0)</text>
+                    <path d="M 420 70 C 385 70, 385 145, 420 145 C 470 145, 535 122, 585 108 C 535 94, 470 70, 420 70 Z" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+                    <text x="435" y="112" font-size="12" font-weight="bold" fill="#0f172a">E = 0 inside</text>
+                    <!-- More '+' at pointed tip -->
+                    <text x="398" y="88" font-size="11" font-weight="bold" fill="#dc2626">+</text>
+                    <text x="396" y="132" font-size="11" font-weight="bold" fill="#dc2626">+</text>
+                    <text x="455" y="72" font-size="11" font-weight="bold" fill="#dc2626">+</text>
+                    <text x="540" y="92" font-size="11" font-weight="bold" fill="#dc2626">++</text>
+                    <text x="588" y="112" font-size="12" font-weight="bold" fill="#dc2626">+++</text>
+                    <text x="540" y="130" font-size="11" font-weight="bold" fill="#dc2626">++</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 9.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 9.3: 3D Electric Field Lines Visualizer</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="set93Mode('pos')" id="btn-93-pos" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">+Q</button>
+                        <button type="button" onclick="set93Mode('neg')" id="btn-93-neg" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">-Q</button>
+                        <button type="button" onclick="set93Mode('dipole')" id="btn-93-dipole" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Dipole (+, -)</button>
+                        <button type="button" onclick="set93Mode('like')" id="btn-93-like" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Like (+, +)</button>
+                    </div>
+                </div>
+                <div id="sim-9-3" class="canvas-container"></div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 9.5-9.7 ELECTRIC POTENTIAL & EQUIPOTENTIAL SURFACES -->
+    <template id="tpl-9.4">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">9.5–9.7 Electric Potential, Equipotential Surfaces &amp; Earth (Pages 84–95)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Scalar • Unit: Volt (V)</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Electric Potential ($V$):</b> Electric field အတွင်းရှိ အမှတ်တစ်ခုသို့ Infinity မှ <b>Unit positive charge (+1 C)</b> ကို လျှပ်စစ်အားဆန့်ကျင်၍ ယူဆောင်ရာတွင် လုပ်ရသော Work done ဖြစ်သည်။ $V = \frac{W}{q}$ ($1\text{ V} = 1\text{ J C}^{-1}$)။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Point Charge &amp; Potential Difference</div>
+                        <div class="my-1">$$V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r}, \qquad V = V_1 + V_2 + V_3 + \dots$$</div>
+                        <p class="text-xs text-slate-700">Scalar ဖြစ်၍ $Q$ ၏ $+$ / $-$ လက္ခဏာကို ထည့်တွက်ရမည်။ $+q$ သည် Higher $V \to$ Lower $V$ သို့ ရွေ့ပြီး $-q$ (electron) သည် Lower $V \to$ Higher $V$ သို့ ရွေ့သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Equipotential &amp; Earth Potential</div>
+                        <ul class="mt-1 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>Equipotential surface:</b> Potential တူညီသော မျက်နှာပြင်ဖြစ်ပြီး ၎င်းပေါ်တွင် Charge ရွှေ့ရန် $W = 0$ ဖြစ်သည်။</li>
+                            <li>Point charge အတွက် Concentric spheres များဖြစ်ပြီး Electric lines of force များသည် Equipotential surfaces နှင့် <b>Perpendicular (ထောင့်မှန်)</b> ကျသည်။</li>
+                            <li><b>Earth Potential:</b> $V_{\text{earth}} = 0\text{ V}$ ဟု သတ်မှတ်သည်။ Ground ချထားသော Conductor ၏ Potential သည် $0\text{ V}$ ဖြစ်သွားသည်။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 9.9 Concentric Equipotential Surfaces -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 9.9: Equipotential Surfaces (Dashed Circles) &amp; Perpendicular Electric Field Lines</div>
+                <svg viewBox="0 0 640 210" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="210" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrE9" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#f59e0b"/></marker>
+                    </defs>
+                    <circle cx="200" cy="105" r="35" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5,4"/>
+                    <circle cx="200" cy="105" r="62" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="5,4"/>
+                    <circle cx="200" cy="105" r="90" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="5,4"/>
+                    <g stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrE9)">
+                        <line x1="200" y1="90" x2="200" y2="10"/>
+                        <line x1="200" y1="120" x2="200" y2="200"/>
+                        <line x1="185" y1="105" x2="105" y2="105"/>
+                        <line x1="215" y1="105" x2="295" y2="105"/>
+                        <line x1="211" y1="94" x2="268" y2="37"/>
+                        <line x1="189" y1="94" x2="132" y2="37"/>
+                        <line x1="211" y1="116" x2="268" y2="173"/>
+                        <line x1="189" y1="116" x2="132" y2="173"/>
+                    </g>
+                    <circle cx="200" cy="105" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="190" y="110" font-size="12" font-weight="bold" fill="#dc2626">+Q</text>
+
+                    <text x="340" y="55" font-size="12" font-weight="bold" fill="#10b981">● Inner Shell: r₁ (Higher V₁)</text>
+                    <text x="340" y="85" font-size="12" font-weight="bold" fill="#0ea5e9">● Middle Shell: r₂ (V₂ &lt; V₁)</text>
+                    <text x="340" y="115" font-size="12" font-weight="bold" fill="#6366f1">● Outer Shell: r₃ (V₃ &lt; V₂)</text>
+                    <text x="340" y="145" font-size="12" font-weight="bold" fill="#d97706">→ Electric Field Lines ⊥ Shells</text>
+                    <text x="340" y="175" font-size="11" fill="#475569">W = 0 along any equipotential surface</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 9.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 9.4: 3D Equipotential Spheres &amp; Potential Lab</h3>
+                    <span class="text-xs text-slate-500">Q နှင့် Test Radius r ကိုပြောင်း၍ V = KQ/r ကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-9-4" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Source Charge Q (nC)</span><span id="val-94-q" class="text-rose-600">+6.0 nC</span></label>
+                        <input id="sl-94-q" type="range" min="-10" max="10" step="1" value="6" class="w-full accent-rose-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Shell Radius r (m)</span><span id="val-94-r" class="text-indigo-600">2.0 m</span></label>
+                        <input id="sl-94-r" type="range" min="1.0" max="4.0" step="0.2" value="2.0" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 9.8 PARALLEL CHARGED PLATES -->
+    <template id="tpl-9.5">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">9.8 Potential Difference Between Two Parallel Charged Plates (Pages 96–99)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Uniform Electric Field</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p>အရွယ်တူ၍ မျက်နှာချင်းဆိုင်ထားသော သတ္တုပြား ၂ ချပ် ($+Q$ နှင့် $-Q$) ကြားရှိ Electric field သည် <b>Uniform electric field</b> ဖြစ်ပြီး နေရာတိုင်းတွင် Magnitude နှင့် Direction တူညီသည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Uniform Field &amp; Potential Relation</div>
+                        <div class="my-1">$$V = Ed \implies E = \frac{V}{d}$$</div>
+                        <p class="text-xs text-slate-700">Unit: $1\text{ N C}^{-1} = 1\text{ V m}^{-1}$ (R132)။ Equipotential surfaces များသည် Plates များနှင့် Parallel ဖြစ်ပြီး Electric field lines များနှင့် Perpendicular ဖြစ်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">Electron Motion Between Plates (E16, Q14)</div>
+                        <div class="my-1">$$F = eE = \frac{eV}{d}, \qquad \frac{1}{2}m_e v^2 = eV \implies v = \sqrt{\frac{2eV}{m_e}}$$</div>
+                        <p class="text-xs text-slate-700">Electron သည် Negative ဖြစ်၍ Negative plate မှ <b>Positive plate</b> ဆီသို့ အရှိန်ဖြင့် ရွေ့လျားသွားသည်။</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 9.12 & R132 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 9.12 &amp; R132: Uniform Electric Field &amp; Parallel Equipotential Surfaces</div>
+                <svg viewBox="0 0 640 200" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="200" rx="12" fill="#ffffff"/>
+                    <defs>
+                        <marker id="arrU" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f59e0b"/></marker>
+                    </defs>
+                    <!-- Left +Q Plate -->
+                    <rect x="130" y="25" width="16" height="145" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="122" y="18" font-size="12" font-weight="bold" fill="#dc2626">+Q (A)</text>
+                    <!-- Right -Q Plate -->
+                    <rect x="490" y="25" width="16" height="145" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="484" y="18" font-size="12" font-weight="bold" fill="#2563eb">−Q (B)</text>
+                    <!-- Equipotential surfaces -->
+                    <line x1="220" y1="30" x2="220" y2="165" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <line x1="315" y1="30" x2="315" y2="165" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <line x1="410" y1="30" x2="410" y2="165" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <!-- Uniform E lines -->
+                    <g stroke="#f59e0b" stroke-width="2" marker-end="url(#arrU)">
+                        <line x1="152" y1="50" x2="482" y2="50"/>
+                        <line x1="152" y1="82" x2="482" y2="82"/>
+                        <line x1="152" y1="114" x2="482" y2="114"/>
+                        <line x1="152" y1="146" x2="482" y2="146"/>
+                    </g>
+                    <text x="305" y="44" font-size="12" font-weight="bold" fill="#d97706">E (Uniform)</text>
+                    <text x="275" y="188" font-size="12" font-weight="bold" fill="#475569">←──── d ────→ (V = Ed)</text>
+                    <text x="200" y="188" font-size="10" font-weight="bold" fill="#059669">Equipotentials</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 9.5 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 9.5: Parallel Plates &amp; Electron Accelerator</h3>
+                    <span class="text-xs text-slate-500">Voltage V နှင့် Plate Distance d ကိုပြောင်း၍ E = V/d နှင့် Electron အရှိန်ကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-9-5" class="canvas-container"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Plate Voltage V (Volts)</span><span id="val-95-v" class="text-indigo-600">6.0 V</span></label>
+                        <input id="sl-95-v" type="range" min="2" max="20" step="1" value="6" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 flex justify-between"><span>Plate Separation d (cm)</span><span id="val-95-d" class="text-sky-600">5.0 cm</span></label>
+                        <input id="sl-95-d" type="range" min="2" max="10" step="0.5" value="5" class="w-full accent-sky-600 mt-1">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- WORKED EXAMPLES, INTERACTIVE SOLVER, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Physics Solver -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Interactive Chapter 9 Physics Solver</h2>
+                <p class="text-sm text-slate-600 mt-1 myanmar-text">Exercise 9.1–9.8 ပုစ္ဆာများကို Parameter ပြောင်းလဲတွက်ချက်ကြည့်နိုင်ပါသည်။</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectSolverCase('ex91_coulomb')" id="tab-ex91_coulomb" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">9.1 Coulomb's Law (E01/E02)</button>
+                <button type="button" onclick="selectSolverCase('ex91_contact')" id="tab-ex91_contact" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">9.1 Contact Spheres (Q05)</button>
+                <button type="button" onclick="selectSolverCase('ex92_efield')" id="tab-ex92_efield" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">9.2 Midpoint E-Field (E07/Q06)</button>
+                <button type="button" onclick="selectSolverCase('ex95_potential')" id="tab-ex95_potential" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">9.5 Midpoint Potential (E12)</button>
+                <button type="button" onclick="selectSolverCase('ex98_plates')" id="tab-ex98_plates" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">9.8 Parallel Plates (E15/E16)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div id="solver-desc" class="text-sm font-semibold text-slate-800 myanmar-text"></div>
+                    <div id="solver-inputs" class="space-y-3"></div>
+                </div>
+                <div id="solver-output" class="bg-slate-900 text-slate-100 p-5 rounded-2xl space-y-3 text-sm leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- Exam Q&A Accordion -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">စာမေးပွဲအမေးများသော Review &amp; Exercise ပုစ္ဆာများ</h3>
+            <div class="space-y-3">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E04 &amp; Q04: Straight line ပေါ်ရှိ Charges ၃ ခုအနက် အလယ် Charge အပေါ်သက်ရောက်သော Force ရှာခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 67–71</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E04:</b> $Q = -5\times 10^{-5}\text{ C}$ သည် $Q_1 = -3\times 10^{-5}\text{ C}$ မှ $5\text{ cm}$ နှင့် $Q_2 = -6\times 10^{-5}\text{ C}$ မှ $10\text{ cm}$ ကြားတွင် ရှိသည်။ နှစ်ခုလုံး Repulsive ဖြစ်၍ ဆန့်ကျင်ဘက် ဦးတည်သည် ($F_1 = 5400\text{ N}$ towards $Q_2$, $F_2 = 2700\text{ N}$ towards $Q_1$) $\implies F = 5400 - 2700 = 2700\text{ N}$ towards $Q_2$။</p>
+                        <p><b>Q04:</b> $+10^{-4}\text{ C}$ နှင့် $-10^{-4}\text{ C}$ ကြားအလယ် ($0.2\text{ m}$ စီ) တွင် $+6\times 10^{-5}\text{ C}$ ထားလျှင် $F_1$ (repel) နှင့် $F_2$ (attract) နှစ်ခုလုံး $Q_2$ ဘက်သို့ တူညီစွာ ဦးတည်သဖြင့် $F = 1350 + 1350 = 2700\text{ N}$ towards $Q_2$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E08 &amp; Q08: Electric field intensity $E = 0$ ဖြစ်သော Point ရှာခြင်း (Zero-Field Point)</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 75–78</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>Like charges (E08):</b> $+1.5\ \mu\text{C}$ နှင့် $+6\ \mu\text{C}$ ($0.2\text{ m}$ apart) အတွက် $E=0$ သည် Charges ၂ ခု <b>အတွင်း</b> (သေးသော charge $+1.5\ \mu\text{C}$ အနီး) တွင် ရှိသည်။ $\frac{1.5}{x^2} = \frac{6}{(0.2-x)^2} \implies 2x = 0.2 - x \implies x = 0.067\text{ m}$။</p>
+                        <p><b>Unlike charges (Q08):</b> $-20\ \mu\text{C}$ နှင့် $+5\ \mu\text{C}$ ($2\text{ m}$ apart) အတွက် $E=0$ သည် Charges ၂ ခု <b>အပြင်</b> (ပမာဏသေးသော $+5\ \mu\text{C}$ ဘက်) တွင် ရှိသည်။ $\frac{20}{(2+x)^2} = \frac{5}{x^2} \implies 2x = 2 + x \implies x = 2\text{ m}$ from $+5\ \mu\text{C}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>Q10 &amp; Q12: $E = 0$ ဖြစ်သော်လည်း $V \neq 0$ ဖြစ်နိုင်သလား။ $V$ နှင့် $E$ မှ $r, Q$ ရှာခြင်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 89–91</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>Q10:</b> No! တူညီသော Like charges ၂ ခုအလယ်တွင် $E = 0$ ဖြစ်သော်လည်း $V = V_1 + V_2 \neq 0$ ဖြစ်သည်။ Charged conductor အတွင်း၌လည်း $E = 0$ ဖြစ်သော်လည်း $V \neq 0$ ဖြစ်သည်။</p>
+                        <p><b>Q12:</b> $V = 300\text{ V}, E = 100\text{ N C}^{-1} \implies r = \frac{V}{E} = \frac{300}{100} = 3\text{ m}$ နှင့် $Q = \frac{Vr}{K} = \frac{300\times 3}{9\times 10^9} = 10^{-7}\text{ C}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E15 &amp; E16: $6\text{ V}$ Parallel Plates ($d = 5\text{ cm}$) နှင့် Electron Velocity</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 97–98</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E15:</b> $E = \frac{V}{d} = \frac{6}{0.05} = 120\text{ N C}^{-1}$ (from $+$ to $-$ plate)။ Midpoint ($2.5\text{ cm}$) တွင် $V' = 120 \times 0.025 = 3\text{ V}$။</p>
+                        <p><b>E16:</b> $\frac{1}{2}m_e v^2 = qV \implies v = \sqrt{\frac{2 \times 1.6\times 10^{-19} \times 6}{9.1\times 10^{-31}}} = 1.45\times 10^6\text{ m s}^{-1}$။</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Self-Check Quiz -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Chapter 9 Self-Check Quiz</h3>
+                    <p class="text-xs text-slate-500">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Score: 0 / 8</span>
+                    <button type="button" onclick="initQuiz()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset</button>
+                </div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </section>
+    </template>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        function goPage(path) {
+            window.location.href = path;
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* ========== 3D ENGINE & CLEANUP ========== */
+        let activeScenes = [];
+        let currentArticleId = 'overview';
+        let sim92SrcPos = true, sim92TestPos = true;
+        let sim93Mode = 'pos';
+
+        function clearActiveScenes() {
+            activeScenes.forEach(s => {
+                if (s.animId) cancelAnimationFrame(s.animId);
+                if (s.renderer) s.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function init3DViewer(containerId, legendHtml, setupFn) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return;
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 400;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            const camPos0 = new THREE.Vector3(0, 1.45, 9.2);
+            camera.position.copy(camPos0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(5, 8, 6);
+            scene.add(dirLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-labels"></div>
+                <button type="button" class="v3d-btn" data-reset>Reset View</button>
+                <div class="v3d-hint">Drag to rotate • Scroll/Buttons to zoom</div>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in">+</button>
+                    <button type="button" data-z="out">−</button>
+                    <button type="button" data-z="reset">⟲</button>
+                </div>
+                <div class="v3d-info"><div class="flex flex-wrap gap-3 mb-1">${legendHtml}</div><div class="v3d-live"></div></div>
+            `;
+            container.appendChild(ui);
+
+            const labelsWrap = ui.querySelector('.v3d-labels');
+            const liveInfo = ui.querySelector('.v3d-live');
+            const labels = [];
+
+            const api = {
+                label(text, posArr, color, parentObj) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color || '#818cf8';
+                    el.textContent = text;
+                    labelsWrap.appendChild(el);
+                    const rec = { el, pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]), obj: parentObj || rootGroup };
+                    labels.push(rec);
+                    return rec;
+                },
+                info(html) {
+                    liveInfo.innerHTML = html;
+                }
+            };
+
+            const customUpdate = setupFn(rootGroup, camera, scene, api);
+
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('[data-reset]').addEventListener('click', () => { zoom = 1; rootGroup.rotation.set(0, 0, 0); });
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        function makeArrow3D(colorHex, radius = 0.038) {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 10), mat);
+            const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.7, 0.24, 12), mat);
+            group.add(shaft, head);
+            const UP = new THREE.Vector3(0, 1, 0);
+
+            return {
+                group,
+                set(p1, p2) {
+                    const v1 = new THREE.Vector3(p1[0], p1[1], p1[2] || 0);
+                    const v2 = new THREE.Vector3(p2[0], p2[1], p2[2] || 0);
+                    const diff = v2.clone().sub(v1);
+                    const len = diff.length();
+                    if (len < 0.08) { group.visible = false; return; }
+                    group.visible = true;
+                    const dir = diff.normalize();
+                    const headLen = Math.min(0.24, len * 0.45);
+                    const shaftLen = Math.max(0.01, len - headLen);
+                    shaft.scale.set(1, shaftLen, 1);
+                    shaft.position.copy(v1).addScaledVector(dir, shaftLen / 2);
+                    shaft.quaternion.setFromUnitVectors(UP, dir);
+                    head.scale.set(1, headLen / 0.24, 1);
+                    head.position.copy(v1).addScaledVector(dir, shaftLen + headLen / 2);
+                    head.quaternion.setFromUnitVectors(UP, dir);
+                }
+            };
+        }
+
+        /* ========== 3D LAB 9.1: COULOMB'S LAW FORCE LAB ========== */
+        function mountSim9_1() {
+            const legend = `<span><i style="color:#ef4444">●</i> Positive (+)</span><span><i style="color:#38bdf8">●</i> Negative (−)</span><span><i style="color:#f59e0b">●</i> Electric Forces F₁, F₂</span>`;
+            init3DViewer('sim-9-1', legend, (root, camera, scene, api) => {
+                const lineMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), new THREE.MeshBasicMaterial({ color: 0x64748b }));
+                lineMesh.rotation.z = Math.PI / 2;
+                root.add(lineMesh);
+
+                const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 22), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 22), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                root.add(s1, s2);
+
+                const arr1 = makeArrow3D(0xf59e0b);
+                const arr2 = makeArrow3D(0xf59e0b);
+                root.add(arr1.group, arr2.group);
+
+                const lbl1 = api.label('Q₁', [-1.5, 0.65, 0], '#ef4444', root);
+                const lbl2 = api.label('Q₂', [1.5, 0.65, 0], '#38bdf8', root);
+
+                const slQ1 = document.getElementById('sl-91-q1');
+                const slQ2 = document.getElementById('sl-91-q2');
+                const slR = document.getElementById('sl-91-r');
+
+                return () => {
+                    const q1 = parseFloat(slQ1.value);
+                    const q2 = parseFloat(slQ2.value);
+                    const r = parseFloat(slR.value);
+
+                    document.getElementById('val-91-q1').textContent = (q1 > 0 ? '+' : '') + q1.toFixed(1) + ' μC';
+                    document.getElementById('val-91-q2').textContent = (q2 > 0 ? '+' : '') + q2.toFixed(1) + ' μC';
+                    document.getElementById('val-91-r').textContent = r.toFixed(2) + ' m';
+
+                    const halfSep = r * 4.5;
+                    s1.position.set(-halfSep, 0, 0);
+                    s2.position.set(halfSep, 0, 0);
+                    lineMesh.scale.set(1, halfSep * 2, 1);
+
+                    s1.material.color.setHex(q1 > 0 ? 0xef4444 : (q1 < 0 ? 0x38bdf8 : 0x94a3b8));
+                    s2.material.color.setHex(q2 > 0 ? 0xef4444 : (q2 < 0 ? 0x38bdf8 : 0x94a3b8));
+
+                    const F = (9e9 * Math.abs(q1 * 1e-6) * Math.abs(q2 * 1e-6)) / (r * r);
+                    const isRepel = (q1 * q2) > 0;
+                    const isAttract = (q1 * q2) < 0;
+                    const arrowLen = Math.min(1.9, Math.max(0.35, Math.log10(F + 1) * 0.95));
+
+                    if (q1 === 0 || q2 === 0) {
+                        arr1.group.visible = false;
+                        arr2.group.visible = false;
+                    } else if (isRepel) {
+                        arr1.set([-halfSep - 0.36, 0, 0], [-halfSep - 0.36 - arrowLen, 0, 0]);
+                        arr2.set([halfSep + 0.36, 0, 0], [halfSep + 0.36 + arrowLen, 0, 0]);
+                    } else {
+                        const maxIn = Math.min(arrowLen, halfSep - 0.42);
+                        arr1.set([-halfSep + 0.36, 0, 0], [-halfSep + 0.36 + maxIn, 0, 0]);
+                        arr2.set([halfSep - 0.36, 0, 0], [halfSep - 0.36 - maxIn, 0, 0]);
+                    }
+
+                    lbl1.pos.set(-halfSep, 0.65, 0);
+                    lbl2.pos.set(halfSep, 0.65, 0);
+                    lbl1.el.textContent = `Q₁ = ${q1 > 0 ? '+' : ''}${q1} μC`;
+                    lbl2.el.textContent = `Q₂ = ${q2 > 0 ? '+' : ''}${q2} μC`;
+
+                    const typeText = isRepel ? 'Repulsive (Outwards)' : (isAttract ? 'Attractive (Inwards)' : 'Zero Force');
+                    api.info(`<b>Coulomb's Law:</b> <i>F</i> = <i>K</i>|<i>Q</i><sub>1</sub><i>Q</i><sub>2</sub>|/<i>r</i>² = <b>${F.toFixed(2)} N</b> (${typeText})`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 9.2: ELECTRIC FIELD & FORCE ON TEST CHARGE ========== */
+        function toggle92Src() {
+            sim92SrcPos = !sim92SrcPos;
+            const b = document.getElementById('btn-92-src');
+            if (b) {
+                b.textContent = sim92SrcPos ? 'Source: +Q' : 'Source: −Q';
+                b.className = sim92SrcPos ? 'px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white';
+            }
+        }
+        function toggle92Test() {
+            sim92TestPos = !sim92TestPos;
+            const b = document.getElementById('btn-92-test');
+            if (b) {
+                b.textContent = sim92TestPos ? 'Test: +q' : 'Test: −q';
+                b.className = sim92TestPos ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white';
+            }
+        }
+
+        function mountSim9_2() {
+            const legend = `<span><i style="color:#38bdf8">●</i> Electric Field (E)</span><span><i style="color:#10b981">●</i> Force on q (F = qE)</span>`;
+            init3DViewer('sim-9-2', legend, (root, camera, scene, api) => {
+                const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 7.6, 8), new THREE.MeshBasicMaterial({ color: 0x475569 }));
+                axis.rotation.z = Math.PI / 2;
+                root.add(axis);
+
+                const srcSphere = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 22), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                srcSphere.position.set(-2.2, 0, 0);
+                const testSphere = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), new THREE.MeshPhongMaterial({ color: 0xf59e0b }));
+                root.add(srcSphere, testSphere);
+
+                const arrE = makeArrow3D(0x38bdf8);
+                const arrF = makeArrow3D(0x10b981);
+                root.add(arrE.group, arrF.group);
+
+                const lblQ = api.label('+Q', [-2.2, 0.72, 0], '#ef4444', root);
+                const lblq = api.label('+q', [0.8, -0.55, 0], '#f59e0b', root);
+                const slR = document.getElementById('sl-92-r');
+
+                return () => {
+                    const r = parseFloat(slR.value);
+                    document.getElementById('val-92-r').textContent = r.toFixed(1) + ' m';
+
+                    srcSphere.material.color.setHex(sim92SrcPos ? 0xef4444 : 0x38bdf8);
+                    testSphere.material.color.setHex(sim92TestPos ? 0xf59e0b : 0x2563eb);
+
+                    const xq = -2.2 + r * 1.1;
+                    testSphere.position.set(xq, 0, 0);
+                    lblQ.el.textContent = sim92SrcPos ? 'Source +Q' : 'Source −Q';
+                    lblq.pos.set(xq, -0.52, 0);
+                    lblq.el.textContent = sim92TestPos ? 'Test +q' : 'Test −q';
+
+                    const eDir = sim92SrcPos ? 1 : -1;
+                    const fDir = sim92TestPos ? eDir : -eDir;
+                    const len = Math.max(0.65, 2.2 / (r * 0.85));
+
+                    arrE.set([xq, 0.25, 0], [xq + eDir * len, 0.25, 0]);
+                    arrF.set([xq, -0.25, 0], [xq + fDir * len, -0.25, 0]);
+
+                    const E_val = (9e9 * 1e-6) / (r * r);
+                    api.info(`<b>E-Field (<i>Q</i> = ${sim92SrcPos ? '+' : '−'}1 μC):</b> <i>E</i> = ${E_val.toFixed(0)} N C⁻¹ (${sim92SrcPos ? 'Outward' : 'Inward'}) | <b>F on ${sim92TestPos ? '+q' : '−q'}:</b> ${sim92TestPos ? 'Same as E' : 'Opposite to E'}`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 9.3: 3D ELECTRIC FIELD LINES ========== */
+        function set93Mode(m) {
+            sim93Mode = m;
+            ['pos', 'neg', 'dipole', 'like'].forEach(k => {
+                const b = document.getElementById('btn-93-' + k);
+                if (b) b.className = k === m ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            });
+            if (currentArticleId === '9.3') mountSim9_3();
+        }
+
+        function mountSim9_3() {
+            const legend = `<span><i style="color:#ef4444">●</i> +Q</span><span><i style="color:#38bdf8">●</i> −Q</span><span><i style="color:#f59e0b">●</i> Electric Lines of Force</span>`;
+            init3DViewer('sim-9-3', legend, (root, camera, scene, api) => {
+                const buildFieldLine = (pts, arrowIdx) => {
+                    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+                    const tube = new THREE.Mesh(
+                        new THREE.TubeGeometry(curve, 28, 0.02, 6, false),
+                        new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+                    );
+                    root.add(tube);
+                    const pA = curve.getPoint(arrowIdx);
+                    const tA = curve.getTangent(arrowIdx);
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.2, 10), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                    cone.position.copy(pA);
+                    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tA);
+                    root.add(cone);
+                };
+
+                if (sim93Mode === 'pos' || sim93Mode === 'neg') {
+                    const isPos = sim93Mode === 'pos';
+                    const c = new THREE.Mesh(new THREE.SphereGeometry(0.45, 22, 22), new THREE.MeshPhongMaterial({ color: isPos ? 0xef4444 : 0x38bdf8 }));
+                    root.add(c);
+                    const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[0.7,0.7,0],[-0.7,0.7,0],[0.7,-0.7,0],[-0.7,-0.7,0],[0.7,0,0.7],[-0.7,0,-0.7]];
+                    dirs.forEach(d => {
+                        const arr = makeArrow3D(0xf59e0b, 0.025);
+                        if (isPos) arr.set([d[0]*0.5, d[1]*0.5, d[2]*0.5], [d[0]*2.7, d[1]*2.7, d[2]*2.7]);
+                        else arr.set([d[0]*2.7, d[1]*2.7, d[2]*2.7], [d[0]*0.5, d[1]*0.5, d[2]*0.5]);
+                        root.add(arr.group);
+                    });
+                    api.info(`<b>Single ${isPos ? '+Q' : '−Q'}:</b> Electric lines of force are radially ${isPos ? 'outward (start from +Q)' : 'inward (end on −Q)'} and never intersect.`);
+                } else if (sim93Mode === 'dipole') {
+                    const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                    const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                    c1.position.set(-1.8, 0, 0); c2.position.set(1.8, 0, 0);
+                    root.add(c1, c2);
+                    const axisArr = makeArrow3D(0xf59e0b, 0.025);
+                    axisArr.set([-1.4, 0, 0], [1.4, 0, 0]);
+                    root.add(axisArr.group);
+                    [0, Math.PI/2, Math.PI, 3*Math.PI/2].forEach(phi => {
+                        [0.8, 1.7].forEach(h => {
+                            const cy = h * Math.cos(phi), cz = h * Math.sin(phi);
+                            buildFieldLine([[-1.5, 0.2*Math.cos(phi), 0.2*Math.sin(phi)], [-0.7, cy, cz], [0.7, cy, cz], [1.5, 0.2*Math.cos(phi), 0.2*Math.sin(phi)]], 0.5);
+                        });
+                    });
+                    api.info(`<b>Electric Dipole (+Q, −Q):</b> Continuous lines start on +Q and terminate on −Q without ever intersecting.`);
+                } else {
+                    const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                    const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                    c1.position.set(-1.8, 0, 0); c2.position.set(1.8, 0, 0);
+                    root.add(c1, c2);
+                    [0, Math.PI/2, Math.PI, 3*Math.PI/2].forEach(phi => {
+                        const cy = Math.cos(phi), cz = Math.sin(phi);
+                        buildFieldLine([[-1.6, 0.25*cy, 0.25*cz], [-0.9, 0.8*cy, 0.8*cz], [-0.35, 2.1*cy, 2.1*cz]], 0.65);
+                        buildFieldLine([[1.6, 0.25*cy, 0.25*cz], [0.9, 0.8*cy, 0.8*cz], [0.35, 2.1*cy, 2.1*cz]], 0.65);
+                    });
+                    api.info(`<b>Two Like Charges (+Q, +Q):</b> Field lines repel each other and never cross; the midpoint is a zero-field point (E = 0).`);
+                }
+                return () => {};
+            });
+        }
+
+        /* ========== 3D LAB 9.4: EQUIPOTENTIAL SHELLS & POTENTIAL ========== */
+        function mountSim9_4() {
+            const legend = `<span><i style="color:#10b981">●</i> Equipotential Sphere</span><span><i style="color:#f59e0b">●</i> Radial E-Field Lines</span>`;
+            init3DViewer('sim-9-4', legend, (root, camera, scene, api) => {
+                const chargeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 22), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                root.add(chargeMesh);
+
+                const shellMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(1, 28, 28),
+                    new THREE.MeshPhongMaterial({ color: 0x10b981, transparent: true, opacity: 0.22, wireframe: true })
+                );
+                root.add(shellMesh);
+
+                const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+                const arrows = dirs.map(() => {
+                    const a = makeArrow3D(0xf59e0b, 0.026);
+                    root.add(a.group);
+                    return a;
+                });
+
+                const lblV = api.label('V', [0, 1.8, 0], '#10b981', root);
+                const slQ = document.getElementById('sl-94-q');
+                const slR = document.getElementById('sl-94-r');
+
+                return () => {
+                    const q = parseFloat(slQ.value);
+                    const r = parseFloat(slR.value);
+                    document.getElementById('val-94-q').textContent = (q > 0 ? '+' : '') + q.toFixed(1) + ' nC';
+                    document.getElementById('val-94-r').textContent = r.toFixed(1) + ' m';
+
+                    chargeMesh.material.color.setHex(q >= 0 ? 0xef4444 : 0x38bdf8);
+                    const visR = r * 0.65;
+                    shellMesh.scale.set(visR, visR, visR);
+
+                    dirs.forEach((d, idx) => {
+                        if (q === 0) arrows[idx].group.visible = false;
+                        else if (q > 0) arrows[idx].set([d[0]*0.4, d[1]*0.4, d[2]*0.4], [d[0]*(visR+0.55), d[1]*(visR+0.55), d[2]*(visR+0.55)]);
+                        else arrows[idx].set([d[0]*(visR+0.55), d[1]*(visR+0.55), d[2]*(visR+0.55)], [d[0]*0.4, d[1]*0.4, d[2]*0.4]);
+                    });
+
+                    const V = (9e9 * (q * 1e-9)) / r;
+                    const E = (9e9 * Math.abs(q * 1e-9)) / (r * r);
+                    lblV.pos.set(0, visR + 0.35, 0);
+                    lblV.el.textContent = `V = ${V > 0 ? '+' : ''}${V.toFixed(1)} V`;
+                    api.info(`<b>Equipotential Shell (<i>r</i> = ${r.toFixed(1)} m):</b> <i>V</i> = ${V.toFixed(1)} V | <i>E</i> = ${E.toFixed(2)} N C⁻¹ (<i>W</i> = 0 on shell)`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 9.5: PARALLEL CHARGED PLATES ========== */
+        function mountSim9_5() {
+            const legend = `<span><i style="color:#ef4444">●</i> +Plate</span><span><i style="color:#38bdf8">●</i> −Plate</span><span><i style="color:#f59e0b">●</i> Uniform E</span><span><i style="color:#10b981">●</i> Electron e⁻</span>`;
+            init3DViewer('sim-9-5', legend, (root, camera, scene, api) => {
+                const pPos = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 2.4), new THREE.MeshPhongMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 }));
+                const pNeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 2.4), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 }));
+                root.add(pPos, pNeg);
+
+                const fieldArrows = [];
+                [-0.85, 0, 0.85].forEach(y => {
+                    const a = makeArrow3D(0xf59e0b, 0.028);
+                    root.add(a.group);
+                    fieldArrows.push({ a, y });
+                });
+
+                const electron = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                root.add(electron);
+
+                const lblE = api.label('E = V/d', [0, 1.55, 0], '#f59e0b', root);
+                const slV = document.getElementById('sl-95-v');
+                const slD = document.getElementById('sl-95-d');
+                let prog = 0;
+
+                return (dt) => {
+                    const V = parseFloat(slV.value);
+                    const dCm = parseFloat(slD.value);
+                    document.getElementById('val-95-v').textContent = V.toFixed(1) + ' V';
+                    document.getElementById('val-95-d').textContent = dCm.toFixed(1) + ' cm';
+
+                    const halfD = dCm * 0.35;
+                    pPos.position.set(-halfD, 0, 0);
+                    pNeg.position.set(halfD, 0, 0);
+
+                    fieldArrows.forEach(item => {
+                        item.a.set([-halfD + 0.16, item.y, 0], [halfD - 0.16, item.y, 0]);
+                    });
+
+                    const E = V / (dCm / 100);
+                    const speedFactor = 0.25 + (E / 500) * 0.45;
+                    prog = (prog + dt * speedFactor) % 1;
+                    // Electron accelerates from -plate (+halfD) toward +plate (-halfD)
+                    const ex = (halfD - 0.22) - (prog * prog) * (2 * halfD - 0.44);
+                    electron.position.set(ex, 0.42, 0);
+
+                    const vImpact = Math.sqrt((2 * 1.6e-19 * V) / 9.1e-31) / 1e6;
+                    lblE.el.textContent = `E = ${E.toFixed(0)} V/m`;
+                    api.info(`<b>Parallel Plates:</b> <i>E</i> = <i>V</i>/<i>d</i> = ${E.toFixed(0)} V m⁻¹ | Electron moves − → + plate with impact speed <i>v</i> = ${vImpact.toFixed(2)}×10⁶ m s⁻¹`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE PHYSICS SOLVER ========== */
+        const SOLVER_CASES = {
+            ex91_coulomb: {
+                desc: "E01–E03: Coulomb's Law Force in Vacuum or Dielectric Medium (F = K Q₁Q₂ / (ε_r r²))",
+                inputs: [
+                    { id: 'q1', label: 'Q₁ (μC)', min: 0.5, max: 20, step: 0.5, val: 2 },
+                    { id: 'q2', label: 'Q₂ (μC)', min: 0.5, max: 20, step: 0.5, val: 5 },
+                    { id: 'r', label: 'Distance r (cm)', min: 2, max: 100, step: 1, val: 10 },
+                    { id: 'er', label: 'Relative Permittivity ε_r (1 = vacuum/air)', min: 1, max: 10, step: 1, val: 1 }
+                ],
+                solve(v) {
+                    const rm = v.r / 100;
+                    const F = (9e9 * (v.q1 * 1e-6) * (v.q2 * 1e-6)) / (v.er * rm * rm);
+                    return `
+                        <div class="text-sky-300 font-bold">Given: Q₁ = ${v.q1} μC, Q₂ = ${v.q2} μC, r = ${rm.toFixed(2)} m, ε_r = ${v.er}</div>
+                        <div>F = K Q₁Q₂ / (ε_r r²)</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">F = ${F.toFixed(3)} N</div>
+                    `;
+                }
+            },
+            ex91_contact: {
+                desc: 'Q05: Two Identical Metal Spheres Brought into Contact & Separated',
+                inputs: [
+                    { id: 'q1', label: 'Initial Q₁ (μC)', min: -30, max: 30, step: 2, val: 20 },
+                    { id: 'q2', label: 'Initial Q₂ (μC)', min: -30, max: 30, step: 2, val: -10 },
+                    { id: 'r', label: 'Separation r (cm)', min: 5, max: 50, step: 1, val: 10 }
+                ],
+                solve(v) {
+                    const rm = v.r / 100;
+                    const F1 = (9e9 * Math.abs(v.q1 * 1e-6) * Math.abs(v.q2 * 1e-6)) / (rm * rm);
+                    const qNew = (v.q1 + v.q2) / 2;
+                    const F2 = (9e9 * (qNew * 1e-6) * (qNew * 1e-6)) / (rm * rm);
+                    return `
+                        <div class="text-sky-300 font-bold">Before Contact: F₁ = ${F1.toFixed(2)} N (${v.q1 * v.q2 < 0 ? 'Attractive' : 'Repulsive'})</div>
+                        <div>After Contact: Q'₁ = Q'₂ = (Q₁ + Q₂)/2 = ${qNew.toFixed(1)} μC</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">New Force F' = ${F2.toFixed(2)} N (${qNew === 0 ? 'Zero' : 'Repulsive'})</div>
+                    `;
+                }
+            },
+            ex92_efield: {
+                desc: 'E07 & Q06: Resultant Electric Field Intensity at Midpoint Between Q₁ and Q₂',
+                inputs: [
+                    { id: 'q1', label: 'Q₁ (μC)', min: -10, max: 10, step: 1, val: 2 },
+                    { id: 'q2', label: 'Q₂ (μC)', min: -10, max: 10, step: 1, val: -5 },
+                    { id: 'd', label: 'Total Separation d (m)', min: 1, max: 10, step: 1, val: 6 }
+                ],
+                solve(v) {
+                    const r = v.d / 2;
+                    // E1 along +x if Q1 > 0, -x if Q1 < 0; E2 along -x if Q2 > 0, +x if Q2 < 0
+                    const E1x = (9e9 * (v.q1 * 1e-6)) / (r * r);
+                    const E2x = -(9e9 * (v.q2 * 1e-6)) / (r * r);
+                    const Ex = E1x + E2x;
+                    return `
+                        <div class="text-sky-300 font-bold">Midpoint distance: r₁ = r₂ = ${r.toFixed(1)} m</div>
+                        <div>E₁ = ${Math.abs(E1x).toFixed(0)} N C⁻¹ (${E1x >= 0 ? '→ Q₂' : '→ Q₁'}) | E₂ = ${Math.abs(E2x).toFixed(0)} N C⁻¹ (${E2x >= 0 ? '→ Q₂' : '→ Q₁'})</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">Resultant E = ${Math.abs(Ex).toFixed(0)} N C⁻¹ (${Ex >= 0 ? 'towards Q₂ (right)' : 'towards Q₁ (left)'})</div>
+                    `;
+                }
+            },
+            ex95_potential: {
+                desc: 'E12: Total Electric Potential at Midpoint & Work Done Bringing Charge q from ∞',
+                inputs: [
+                    { id: 'q1', label: 'Q₁ (nC)', min: -60, max: 60, step: 5, val: 40 },
+                    { id: 'q2', label: 'Q₂ (nC)', min: -60, max: 60, step: 5, val: -30 },
+                    { id: 'd', label: 'Separation d (m)', min: 0.5, max: 4.0, step: 0.5, val: 1.0 },
+                    { id: 'q', label: 'Test Charge q (nC)', min: 1, max: 10, step: 1, val: 3 }
+                ],
+                solve(v) {
+                    const r = v.d / 2;
+                    const V1 = (9e9 * (v.q1 * 1e-9)) / r;
+                    const V2 = (9e9 * (v.q2 * 1e-9)) / r;
+                    const V = V1 + V2;
+                    const W = (v.q * 1e-9) * V;
+                    return `
+                        <div class="text-sky-300 font-bold">V₁ = ${V1.toFixed(1)} V, V₂ = ${V2.toFixed(1)} V (at r = ${r.toFixed(2)} m)</div>
+                        <div class="text-emerald-300 font-bold text-base">Total Potential V = V₁ + V₂ = ${V.toFixed(1)} V</div>
+                        <div>Work Done W = qV = ${(W * 1e6).toFixed(3)} μJ (${W.toExponential(2)} J)</div>
+                    `;
+                }
+            },
+            ex98_plates: {
+                desc: 'E15 & E16: Parallel Charged Plates (E = V/d) & Electron Impact Velocity',
+                inputs: [
+                    { id: 'v', label: 'Battery Voltage V (Volts)', min: 2, max: 100, step: 2, val: 6 },
+                    { id: 'd', label: 'Plate Separation d (cm)', min: 1, max: 20, step: 0.5, val: 5 }
+                ],
+                solve(v) {
+                    const dm = v.d / 100;
+                    const E = v.v / dm;
+                    const F = 1.6e-19 * E;
+                    const vel = Math.sqrt((2 * 1.6e-19 * v.v) / 9.1e-31);
+                    return `
+                        <div class="text-sky-300 font-bold">Given: V = ${v.v} V, d = ${dm.toFixed(3)} m</div>
+                        <div class="text-emerald-300 font-bold text-base">Uniform Field E = V/d = ${E.toFixed(1)} N C⁻¹ (or V m⁻¹)</div>
+                        <div>Force on electron F = eE = ${F.toExponential(2)} N | Midpoint Potential = ${(v.v / 2).toFixed(1)} V</div>
+                        <div class="text-amber-300 font-bold">Electron Velocity v = √(2eV/m_e) = ${(vel / 1e6).toFixed(2)} × 10⁶ m s⁻¹</div>
+                    `;
+                }
+            }
+        };
+
+        let activeSolverId = 'ex91_coulomb';
+        function selectSolverCase(id) {
+            activeSolverId = id;
+            document.querySelectorAll('.solver-tab').forEach(btn => {
+                btn.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            const activeTab = document.getElementById('tab-' + id);
+            if (activeTab) activeTab.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+            runPhysicsSolver();
+        }
+
+        function runPhysicsSolver() {
+            const c = SOLVER_CASES[activeSolverId];
+            if (!c) return;
+            document.getElementById('solver-desc').textContent = c.desc;
+            const inpWrap = document.getElementById('solver-inputs');
+            inpWrap.innerHTML = c.inputs.map(inp => `
+                <div>
+                    <label class="text-xs font-bold text-slate-700 flex justify-between">
+                        <span>${inp.label}</span>
+                        <span id="sv-${inp.id}" class="text-indigo-600">${inp.val}</span>
+                    </label>
+                    <input id="si-${inp.id}" type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" class="w-full accent-indigo-600 mt-1">
+                </div>
+            `).join('');
+
+            const update = () => {
+                const vals = {};
+                c.inputs.forEach(inp => {
+                    const el = document.getElementById('si-' + inp.id);
+                    vals[inp.id] = parseFloat(el.value);
+                    document.getElementById('sv-' + inp.id).textContent = el.value;
+                });
+                document.getElementById('solver-output').innerHTML = c.solve(vals);
+            };
+            c.inputs.forEach(inp => document.getElementById('si-' + inp.id).addEventListener('input', update));
+            update();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. If the distance between two point charges is doubled, the electric force between them becomes:", opts: ["Twice as large", "Half as large", "One-fourth (1/4) as large", "Four times as large"], ans: 2, exp: "Coulomb's law သည် F ∝ 1/r² ဖြစ်၍ r ကို ၂ ဆတိုးလျှင် Force သည် 1/4 ဆသို့ လျော့ကျသည် (R116)။" },
+            { q: "2. What is the direction of the electric force acting on a negative charge (-q) placed in an electric field E?", opts: ["Same direction as E", "Opposite direction to E", "Perpendicular to E", "Zero force"], ans: 1, exp: "Negative charge အပေါ်သက်ရောက်သော Force သည် Electric field E နှင့် ဆန့်ကျင်ဘက်သို့ ဦးတည်သည်။" },
+            { q: "3. Why do electric lines of force NEVER intersect one another?", opts: ["They are real physical wires", "They only exist in vacuum", "Electric field intensity at any point has only one direction", "They are always parallel"], ans: 2, exp: "အမှတ်တစ်ခုတွင် Electric field intensity E ၌ Direction တစ်ခုသာ ရှိသောကြောင့် မျဉ်းတစ်ကြောင်းသာ ဖြတ်သန်းနိုင်သည် (R122)။" },
+            { q: "4. What is the electric field intensity inside a charged conducting object of any shape?", opts: ["Maximum at the centre", "Uniform and non-zero", "Zero everywhere inside", "Infinite"], ans: 2, exp: "Surface charges များကြောင့် ဖြစ်ပေါ်သော Electric field များ အချင်းချင်း ချေဖျက်သွားသဖြင့် Conductor အတွင်း နေရာတိုင်းတွင် E = 0 ဖြစ်သည် (R125)။" },
+            { q: "5. If the electric field intensity at a point is zero, is the electric potential at that point necessarily zero?", opts: ["Yes, always zero", "No, V may be non-zero", "Only in vacuum", "Only for negative charges"], ans: 1, exp: "မဟုတ်ပါ (Q10) — တူညီသော Like charges ၂ ခုအလယ်နှင့် Charged conductor အတွင်းတွင် E = 0 ဖြစ်သော်လည်း V ≠ 0 ဖြစ်သည်။" },
+            { q: "6. How much work is done in moving a charge of +1.6 × 10⁻¹⁹ C between two points on an equipotential surface of 200 V?", opts: ["3.2 × 10⁻¹⁷ J", "200 J", "0 J", "1.6 × 10⁻¹⁹ J"], ans: 2, exp: "Equipotential surface ပေါ်တွင် Potential difference ΔV = 0 ဖြစ်၍ W = qΔV = 0 J ဖြစ်သည် (R130)။" },
+            { q: "7. When a positively charged conductor is connected to the earth:", opts: ["Protons flow to the earth", "Electrons flow from the earth to the conductor", "Electrons flow from the conductor to the earth", "No charge flows"], ans: 1, exp: "Earth (0 V) မှ Electrons များသည် Higher potential ရှိသော Positive conductor ဆီသို့ စီးဝင်ပြီး Neutral ဖြစ်သွားသည်။" },
+            { q: "8. A 6 V battery is connected across two parallel plates 5 cm apart. What is the uniform electric field between them?", opts: ["30 N C⁻¹", "1.2 N C⁻¹", "120 N C⁻¹", "300 N C⁻¹"], ans: 2, exp: "E = V/d = 6 V / 0.05 m = 120 N C⁻¹ (သို့မဟုတ် 120 V m⁻¹) ဖြစ်သည် (E15)။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 9 Master Overview', title: 'Chapter 9: Electric Field', subtitle: 'Dr. Vince Grade 11 Physics (Ch 9, pp. 63–99) — Formulas & Vector/Scalar Table', label: 'Overview' },
+            '9.1': { badge: 'Section 9.1 (Pages 63–71)', title: "Coulomb's Law", subtitle: 'Inverse Square Law, Permittivity ε₀, Vector Form နှင့် 3D Force Vector Lab', label: "9.1 Coulomb's Law" },
+            '9.2': { badge: 'Section 9.2 (Pages 72–78)', title: 'Electric Field & Electric Field Intensity', subtitle: 'E = F/q, Point Charge Field နှင့် 3D E-Field Vector Lab', label: '9.2 E-Field' },
+            '9.3': { badge: 'Sections 9.3 & 9.4 (Pages 79–83)', title: 'Electric Lines of Force & Charge Distribution', subtitle: 'Faraday Field Lines, Conductors (E_inside = 0) နှင့် 3D Field Lines Lab', label: '9.3 Field Lines' },
+            '9.4': { badge: 'Sections 9.5–9.7 (Pages 84–95)', title: 'Electric Potential, Equipotential & Earth', subtitle: 'V = KQ/r, Equipotential Shells, Earth Potential နှင့် 3D Shells Lab', label: '9.5 Potential' },
+            '9.5': { badge: 'Section 9.8 (Pages 96–99)', title: 'Parallel Charged Plates', subtitle: 'Uniform Electric Field V = Ed, Electron Motion နှင့် 3D Accelerator Lab', label: '9.8 Parallel Plates' },
+            'worked': { badge: 'Physics Solver, Exam Q&A & Quiz', title: 'Exercise 9.1–9.8 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'ပုစ္ဆာတွက်ချက်မှု Simulator၊ စာမေးပွဲမေးခွန်းများနှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '9.1', '9.2', '9.3', '9.4', '9.5', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter8.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 8: Lenses
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter10.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 10 သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '9.1') mountSim9_1();
+                if (id === '9.2') mountSim9_2();
+                if (id === '9.3') mountSim9_3();
+                if (id === '9.4') mountSim9_4();
+                if (id === '9.5') mountSim9_5();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
