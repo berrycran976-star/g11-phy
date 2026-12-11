@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Grade 11 Physics - Chapter 11: Fundamentals of Electronics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Three.js for 3D p-n Junction, Transistor, 4-Bit Binary & Logic Gate Labs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX for Crisp Physics Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.85;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            touch-action: none;
+        }
+        @media (min-width: 768px) {
+            .canvas-container { height: 440px; }
+        }
+        .myanmar-text { line-height: 1.98; }
+        .formula-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+        .v3d-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        .v3d-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            pointer-events: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-btn:hover { background: rgba(49, 46, 129, 0.9); }
+        .v3d-hint {
+            position: absolute;
+            top: 36px;
+            left: 10px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            transition: opacity 0.4s;
+        }
+        .v3d-zoom {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .v3d-zoom button {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            color: #e0e7ff;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .v3d-zoom button:hover { background: rgba(79, 70, 229, 0.9); }
+        .v3d-labels { position: absolute; inset: 0; }
+        .v3d-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #818cf8;
+            border-radius: 0.6rem;
+            padding: 2px 8px;
+            will-change: transform;
+        }
+        .v3d-info {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 0.8rem;
+            padding: 7px 11px;
+        }
+        .v3d-info b { color: #93c5fd; }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.35rem 0 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goPage('../chapters.html')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-bold shadow" title="မာတိကာ (12 Chapters)">
+                Ch11
+            </button>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 leading-tight">Grade 11 Physics</h1>
+                <p class="text-xs text-slate-500">Chapter 11: Fundamentals of Electronics</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Open Navigation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar Taskbar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Brand Header + Cross-Chapter Switcher -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Grade 11 Physics
+                    </span>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <h2 class="mt-3 text-lg font-bold tracking-tight leading-snug">Chapter 11: Fundamentals of Electronics</h2>
+                <p class="mt-1 text-xs text-indigo-200/85">Semiconductors, p-n Diode, Rectifiers, Transistors, Binary &amp; Logic Gates</p>
+
+                <!-- Cross-Chapter Page Navigation Bar (Chapters 1 - 12) -->
+                <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="goPage('../chapters.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition" title="မာတိကာ (All 12 Chapters)">🏠</button>
+                    <button type="button" onclick="goPage('chapter1.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 1</button>
+                    <button type="button" onclick="goPage('chapter2.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 2</button>
+                    <button type="button" onclick="goPage('chapter3.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 3</button>
+                    <button type="button" onclick="goPage('chapter4.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 4</button>
+                    <button type="button" onclick="goPage('chapter5.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 5</button>
+                    <button type="button" onclick="goPage('chapter6.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 6</button>
+                    <button type="button" onclick="goPage('chapter7.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 7</button>
+                    <button type="button" onclick="goPage('chapter8.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 8</button>
+                    <button type="button" onclick="goPage('chapter9.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 9</button>
+                    <button type="button" onclick="goPage('chapter10.html')" class="text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 10</button>
+                    <button type="button" onclick="goPage('chapter11.html')" class="text-center py-1.5 px-1 rounded-lg bg-indigo-500 text-xs font-semibold text-white shadow-xs">Ch 11</button>
+                    <button type="button" onclick="goPage('chapter12.html')" class="col-span-3 text-center py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-semibold text-white transition">Ch 12</button>
+                </div>
+            </div>
+
+            <!-- Navigation List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Chapter 11 လေ့လာရန် အပိုင်းများ (6 ခု)
+                </div>
+
+                <button type="button" onclick="selectArticle('overview')" id="nav-overview" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">📊</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Chapter 11 Master Summary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Diodes, Transistors, Binary &amp; Logic Gates</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('11.1')" id="nav-11.1" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">11.1</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Semiconductors &amp; Diodes</div>
+                        <div class="text-xs opacity-80 mt-0.5">n-type, p-type, Rectifiers &amp; 3D Junction Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('11.2')" id="nav-11.2" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">11.2</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Transistors (pnp &amp; npn)</div>
+                        <div class="text-xs opacity-80 mt-0.5">$I_E = I_C + I_B$, Amplifier &amp; 3D Transistor Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('11.3')" id="nav-11.3" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">11.3</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">ICs, Analog/Digital &amp; Binary</div>
+                        <div class="text-xs opacity-80 mt-0.5">Base 2/10, Bit/Byte &amp; 3D 4-Bit Binary Lab</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('11.4')" id="nav-11.4" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">11.4</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Logic Gates &amp; Universal NAND</div>
+                        <div class="text-xs opacity-80 mt-0.5">AND, OR, NAND, NOR, NOT &amp; 3D Gate Bench</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="selectArticle('worked')" id="nav-worked" class="nav-btn w-full text-left p-3.5 rounded-2xl transition-all duration-200 flex items-start gap-3 border border-transparent">
+                    <span class="nav-badge shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold">✍️</span>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">Electronics Solver, Q&amp;A &amp; Quiz</div>
+                        <div class="text-xs opacity-80 mt-0.5">Binary Converter, NAND Simulator &amp; Quiz</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+                <div class="text-xs text-slate-500 flex items-center justify-between">
+                    <span>Dr. Vince Grade 11 Physics (Ch 11, pp. 135–155)</span>
+                    <span class="font-bold text-indigo-600">Ch 11 / 12</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+            <div id="content-container" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-10 space-y-8"></div>
+        </main>
+    </div>
+
+    <!-- ==================== TEMPLATES ==================== -->
+
+    <!-- 0. MASTER OVERVIEW -->
+    <template id="tpl-overview">
+        <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">Dr. Vince Detailed Notes • Pages 135–155</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Chapter 11: Fundamentals of Electronics</h2>
+                    <p class="text-indigo-200 text-sm mt-1 myanmar-text">Semiconductors ($n$-type, $p$-type), $p\text{-}n$ Junction Diode, Rectifiers, Transistors ($pnp, npn$), Integrated Circuits, Binary Number System နှင့် Logic Gates များကို လေ့လာရန်။</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 shrink-0 text-center">
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-sky-300">4</div>
+                        <div class="text-[11px] text-indigo-200">Core Sections</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
+                        <div class="text-2xl font-extrabold text-emerald-300">4 Labs</div>
+                        <div class="text-[11px] text-indigo-200">3D Simulations</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Formula & Concept Cards -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">∑</span>
+                Chapter 11 အဓိက Formula နှင့် ဥပဒေသများ
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">11.1 Semiconductors &amp; Diodes</div>
+                    <div class="text-sm font-bold mt-2">$n$-type: Ge/Si + As (5 valence $e^-$) $\implies$ Majority: Electrons</div>
+                    <div class="text-sm font-bold mt-1">$p$-type: Ge/Si + In (3 valence $e^-$) $\implies$ Majority: Holes</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Forward bias: $+ \to p$, $- \to n$ | Half-wave (1 diode), Full-wave (2 diodes)</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">11.2 Transistor Currents</div>
+                    <div class="text-base font-bold mt-2">$$I_E = I_C + I_B, \quad I_B \approx 0.02 I_E, \quad I_C \approx 0.98 I_E$$</div>
+                    <p class="text-xs text-slate-300 mt-1 myanmar-text">Small $I_B$ controls large $I_C$ (Current &amp; Power amplifier, $P = I^2 R$)</p>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">11.3 Digital Data Units</div>
+                    <div class="text-sm font-bold mt-2">$1\text{ Byte (B)} = 8\text{ bits}$ | $1\text{ kB} = 1024\text{ B}$</div>
+                    <div class="text-sm font-bold mt-1">$1\text{ MB} = 1024\text{ kB}$ | $1\text{ GB} = 1024\text{ MB}$ | $1\text{ TB} = 1024\text{ GB}$</div>
+                </div>
+                <div class="formula-card text-white rounded-2xl p-5">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">11.4 Logic Gates (Table 11.2)</div>
+                    <div class="text-sm font-bold mt-2">AND: $X = AB$ | OR: $X = A+B$ | NOT: $X = \overline{A}$</div>
+                    <div class="text-sm font-bold mt-1">NAND: $X = \overline{AB}$ | NOR: $X = \overline{A+B}$ (Universal Gates)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table 11.1 -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Table 11.1: Decimal (0–15) ↔ 4-Bit Binary Conversion Table</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="py-2 px-2 font-bold">Dec</th><th class="py-2 px-2 font-bold">Bin</th>
+                            <th class="py-2 px-2 font-bold">Dec</th><th class="py-2 px-2 font-bold">Bin</th>
+                            <th class="py-2 px-2 font-bold">Dec</th><th class="py-2 px-2 font-bold">Bin</th>
+                            <th class="py-2 px-2 font-bold">Dec</th><th class="py-2 px-2 font-bold">Bin</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-mono">
+                        <tr><td class="py-1.5 font-bold">0</td><td>0000</td><td class="font-bold">4</td><td>0100</td><td class="font-bold">8</td><td>1000</td><td class="font-bold">12</td><td>1100</td></tr>
+                        <tr><td class="py-1.5 font-bold">1</td><td>0001</td><td class="font-bold">5</td><td>0101</td><td class="font-bold">9</td><td>1001</td><td class="font-bold">13</td><td>1101</td></tr>
+                        <tr><td class="py-1.5 font-bold">2</td><td>0010</td><td class="font-bold">6</td><td>0110</td><td class="font-bold">10</td><td>1010</td><td class="font-bold">14</td><td>1110</td></tr>
+                        <tr><td class="py-1.5 font-bold">3</td><td>0011</td><td class="font-bold">7</td><td>0111</td><td class="font-bold">11</td><td>1011</td><td class="font-bold">15</td><td>1111</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </template>
+
+    <!-- 11.1 SEMICONDUCTORS, DIODES & RECTIFIERS -->
+    <template id="tpl-11.1">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">11.1 Semiconductors, p-n Junction Diode &amp; Rectifiers (Pages 135–142)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Ge, Si • n-type &amp; p-type</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Semiconductors:</b> Insulator (Resistance မြင့်) နှင့် Metal (Resistance နိမ့်) ကြားရှိ ပစ္စည်းများဖြစ်သည် (Germanium Ge, Silicon Si; Compound: GaAs, CdTe)။ Metals တွင် Electrons သာ Charge carrier ဖြစ်သော်လည်း Semiconductors တွင် <b>Electrons</b> နှင့် <b>Positive holes</b> နှစ်မျိုးလုံး Charge carrier ဖြစ်သည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                        <div class="font-bold text-sky-900">n-type vs p-type Semiconductor (R158)</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>n-type:</b> Pure Ge/Si (4 valence $e^-$) ထဲသို့ <b>Arsenic (As, 5 valence $e^-$)</b> ထည့်လျှင် Majority carriers = <b>Electrons</b>။</li>
+                            <li><b>p-type:</b> Pure Ge/Si ထဲသို့ <b>Indium (In, 3 valence $e^-$)</b> ထည့်လျှင် Majority carriers = <b>Positive holes</b>။</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Forward Bias vs Reverse Bias &amp; Rectifiers</div>
+                        <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li><b>Forward Bias:</b> Battery $+ \to p$ (Anode), $- \to n$ (Cathode) $\implies$ Current စီးဆင်းသည်။</li>
+                            <li><b>Reverse Bias:</b> Battery $- \to p$, $+ \to n$ $\implies$ Minority carrier ကြောင့် အလွန်သေးငယ်သော Current သာ စီးသည်။</li>
+                            <li><b>Rectifier:</b> AC ကို DC သို့ ပြောင်းပေးသည်။ <b>Half-wave (1 diode)</b> နှင့် <b>Full-wave (2 diodes)</b>။</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Diode & Rectifier Waveforms -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figures 11.2, 11.5 &amp; 11.6: p-n Diode Symbol &amp; Half-Wave vs Full-Wave Rectifier Outputs</div>
+                <svg viewBox="0 0 640 190" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="190" rx="12" fill="#ffffff"/>
+                    <!-- Diode Symbol -->
+                    <text x="25" y="24" font-size="11.5" font-weight="bold" fill="#1e293b">p-n Diode Symbol</text>
+                    <line x1="30" y1="75" x2="75" y2="75" stroke="#334155" stroke-width="2.5"/>
+                    <polygon points="75,55 75,95 115,75" fill="#4f46e5"/>
+                    <line x1="115" y1="53" x2="115" y2="97" stroke="#0f172a" stroke-width="3"/>
+                    <line x1="115" y1="75" x2="160" y2="75" stroke="#334155" stroke-width="2.5"/>
+                    <text x="35" y="112" font-size="11" font-weight="bold" fill="#dc2626">Anode (p, +)</text>
+                    <text x="112" y="112" font-size="11" font-weight="bold" fill="#2563eb">Cathode (n, −)</text>
+
+                    <!-- Half-wave -->
+                    <text x="215" y="24" font-size="11.5" font-weight="bold" fill="#d97706">Half-Wave (1 Diode)</text>
+                    <line x1="215" y1="110" x2="400" y2="110" stroke="#94a3b8" stroke-width="1.5"/>
+                    <path d="M 225 110 Q 245 50 265 110 L 305 110 Q 325 50 345 110 L 385 110" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                    <text x="240" y="135" font-size="10.5" fill="#475569">Conducts on +half cycle only</text>
+
+                    <!-- Full-wave -->
+                    <text x="435" y="24" font-size="11.5" font-weight="bold" fill="#059669">Full-Wave (2 Diodes)</text>
+                    <line x1="435" y1="110" x2="620" y2="110" stroke="#94a3b8" stroke-width="1.5"/>
+                    <path d="M 445 110 Q 465 50 485 110 Q 505 50 525 110 Q 545 50 565 110 Q 585 50 605 110" fill="none" stroke="#059669" stroke-width="2.5"/>
+                    <text x="455" y="135" font-size="10.5" fill="#475569">Conducts on BOTH half cycles</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 11.1 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 11.1: p-n Junction Diode (Forward vs Reverse Bias)</h3>
+                    <div class="flex gap-2">
+                        <button type="button" id="btn-111-fwd" onclick="set111Bias('forward')" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">Forward Bias (+ → p)</button>
+                        <button type="button" id="btn-111-rev" onclick="set111Bias('reverse')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Reverse Bias (− → p)</button>
+                    </div>
+                </div>
+                <div id="sim-11-1" class="canvas-container"></div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 11.2 TRANSISTOR -->
+    <template id="tpl-11.2">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">11.2 Transistors: pnp, npn &amp; Amplification (Pages 143–145)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Shockley • Bardeen • Brattain (1949)</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <p><b>Transistor:</b> $p$ နှင့် $n$ semiconductor အလွှာ ၃ လွှာဖြင့် ပြုလုပ်ထားသော Amplifier ဖြစ်သည်။ Electrodes ၃ ခု — <b>Emitter (E)</b>, <b>Base (B)</b>, <b>Collector (C)</b> ရှိသည်။</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Current &amp; Power Amplification (R162)</div>
+                        <div class="my-1">$$I_E = I_C + I_B \quad (I_B \approx 0.02 I_E, \; I_C \approx 0.98 I_E)$$</div>
+                        <p class="text-xs text-slate-700">Base အလွှာသည် အလွန်ပါး ($10^{-3}\text{ cm}$) သောကြောင့် $I_B$ အလွန်သေးငယ်သော်လည်း ကြီးမားသော $I_C$ ကို ထိန်းချုပ်နိုင်သည်။ Emitter junction (forward-biased, low $R$) ထက် Collector junction (reverse-biased, high $R$) တွင် Power $P = I^2 R$ ပိုကြီးသဖြင့် <b>Power amplifier</b> ဖြစ်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Advantages over Vacuum Tubes</div>
+                        <ul class="mt-1 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            <li>Do not deteriorate with time</li>
+                            <li>Physically much more robust</li>
+                            <li>Waste much less electrical power</li>
+                            <li>No warm-up period after switching on</li>
+                            <li>Very much smaller in size</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Fig 11.7 & 11.8 -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figure 11.7 &amp; 11.8: Structure &amp; Circuit Symbols of pnp and npn Transistors</div>
+                <svg viewBox="0 0 640 170" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="170" rx="12" fill="#ffffff"/>
+                    <!-- pnp block -->
+                    <text x="45" y="22" font-size="12" font-weight="bold" fill="#4f46e5">pnp Transistor</text>
+                    <rect x="30" y="40" width="50" height="45" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="50" y="67" font-size="13" font-weight="bold" fill="#dc2626">p</text>
+                    <rect x="80" y="40" width="22" height="45" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="86" y="67" font-size="13" font-weight="bold" fill="#2563eb">n</text>
+                    <rect x="102" y="40" width="50" height="45" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="122" y="67" font-size="13" font-weight="bold" fill="#dc2626">p</text>
+                    <text x="48" y="102" font-size="11" font-weight="bold" fill="#334155">E</text>
+                    <text x="87" y="102" font-size="11" font-weight="bold" fill="#334155">B</text>
+                    <text x="124" y="102" font-size="11" font-weight="bold" fill="#334155">C</text>
+                    <text x="35" y="135" font-size="11" fill="#475569">Emitter arrow points IN (p→n)</text>
+
+                    <line x1="320" y1="15" x2="320" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+
+                    <!-- npn block -->
+                    <text x="365" y="22" font-size="12" font-weight="bold" fill="#059669">npn Transistor</text>
+                    <rect x="350" y="40" width="50" height="45" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="370" y="67" font-size="13" font-weight="bold" fill="#2563eb">n</text>
+                    <rect x="400" y="40" width="22" height="45" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/><text x="406" y="67" font-size="13" font-weight="bold" fill="#dc2626">p</text>
+                    <rect x="422" y="40" width="50" height="45" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="442" y="67" font-size="13" font-weight="bold" fill="#2563eb">n</text>
+                    <text x="368" y="102" font-size="11" font-weight="bold" fill="#334155">E</text>
+                    <text x="407" y="102" font-size="11" font-weight="bold" fill="#334155">B</text>
+                    <text x="444" y="102" font-size="11" font-weight="bold" fill="#334155">C</text>
+                    <text x="355" y="135" font-size="11" fill="#475569">Emitter arrow points OUT (p→n)</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 11.2 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 11.2: Transistor Current Amplifier ($I_E = I_C + I_B$)</h3>
+                    <div class="flex gap-2">
+                        <button type="button" id="btn-112-npn" onclick="set112Type('npn')" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">npn Transistor</button>
+                        <button type="button" id="btn-112-pnp" onclick="set112Type('pnp')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">pnp Transistor</button>
+                    </div>
+                </div>
+                <div id="sim-11-2" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Base Current I_B (mA)</span><span id="val-112-ib" class="text-indigo-600">0.20 mA</span></label>
+                    <input id="sl-112-ib" type="range" min="0.02" max="0.50" step="0.02" value="0.20" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 11.3 INTEGRATED CIRCUIT & BINARY -->
+    <template id="tpl-11.3">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">11.3 Integrated Circuits, Analog/Digital &amp; Binary System (Pages 146–151)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Base 2 • Bit &amp; Byte</span>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-700 myanmar-text">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-bold text-indigo-900">Integrated Circuit (IC) &amp; Signals</div>
+                        <p class="text-xs text-slate-700 mt-1">IC တွင် Resistors, Capacitors, Diodes နှင့် Transistors အားလုံးကို Single silicon crystal တစ်ခုတည်းပေါ်တွင် တည်ဆောက်ထားသည်။ <b>Analog</b> သည် Continuous values ဖြစ်ပြီး <b>Digital</b> သည် Discrete levels (HIGH = 1, LOW = 0) ဖြစ်သည်။</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-bold text-emerald-900">Binary Number System &amp; Data Units</div>
+                        <p class="text-xs text-slate-700 mt-1"><b>Bit (Binary digit):</b> 0 သို့မဟုတ် 1။ <b>Byte:</b> 8 bits။ ညာဘက်အစွန်ဆုံး Bit သည် <b>LSB ($2^0=1$)</b> ဖြစ်ပြီး ဘယ်ဘက်အစွန်ဆုံး Bit သည် <b>MSB</b> ဖြစ်သည်။ ($1\text{ kB} = 1024\text{ B}$)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Diagram: Analog vs Digital + 1 Byte -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figures 11.9 &amp; 11.10: Analog vs Digital Waveform &amp; 8-Bit Byte (`10100000`)</div>
+                <svg viewBox="0 0 640 165" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="165" rx="12" fill="#ffffff"/>
+                    <!-- Analog -->
+                    <text x="35" y="24" font-size="11.5" font-weight="bold" fill="#4f46e5">Analog (Continuous)</text>
+                    <line x1="30" y1="80" x2="260" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+                    <path d="M 35 80 Q 65 25 95 80 T 155 80 T 215 80 T 255 60" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+                    <!-- Digital -->
+                    <text x="355" y="24" font-size="11.5" font-weight="bold" fill="#059669">Digital (Discrete: 5V=1, 0V=0)</text>
+                    <line x1="350" y1="105" x2="600" y2="105" stroke="#94a3b8" stroke-width="1.5"/>
+                    <polyline points="355,105 385,105 385,45 435,45 435,105 485,105 485,45 535,45 535,105 595,105" fill="none" stroke="#059669" stroke-width="2.5"/>
+                    <text x="405" y="38" font-size="11" font-weight="bold" fill="#059669">1</text>
+                    <text x="455" y="122" font-size="11" font-weight="bold" fill="#64748b">0</text>
+                    <text x="505" y="38" font-size="11" font-weight="bold" fill="#059669">1</text>
+                    <text x="560" y="122" font-size="11" font-weight="bold" fill="#64748b">0</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 11.3 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 11.3: 4-Bit Binary Register ($0_{10} \text{–} 15_{10}$)</h3>
+                    <span class="text-xs text-slate-500">Decimal 0–15 ကို ရွှေ့၍ 3D LED Bits (8-4-2-1) လင်းပုံကို ကြည့်ပါ</span>
+                </div>
+                <div id="sim-11-3" class="canvas-container"></div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <label class="font-bold text-slate-700 flex justify-between"><span>Decimal Number (Base 10)</span><span id="val-113-dec" class="text-indigo-600">12₁₀ = 1100₂</span></label>
+                    <input id="sl-113-dec" type="range" min="0" max="15" step="1" value="12" class="w-full accent-indigo-600 mt-1">
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- 11.4 LOGIC GATES -->
+    <template id="tpl-11.4">
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">11.4 Logic Gates &amp; Universal NAND Combinations (Pages 152–155)</h2>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">AND • OR • NAND • NOR • NOT</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="py-2.5 px-3 font-bold">A</th>
+                            <th class="py-2.5 px-3 font-bold">B</th>
+                            <th class="py-2.5 px-3 font-bold">AND ($AB$)</th>
+                            <th class="py-2.5 px-3 font-bold">OR ($A+B$)</th>
+                            <th class="py-2.5 px-3 font-bold">NAND ($\overline{AB}$)</th>
+                            <th class="py-2.5 px-3 font-bold">NOR ($\overline{A+B}$)</th>
+                            <th class="py-2.5 px-3 font-bold">NOT ($\overline{A}$)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-mono">
+                        <tr><td class="py-2">0</td><td>0</td><td>0</td><td>0</td><td class="font-bold text-emerald-700">1</td><td class="font-bold text-emerald-700">1</td><td class="font-bold text-emerald-700">1</td></tr>
+                        <tr><td class="py-2">0</td><td>1</td><td>0</td><td class="font-bold text-emerald-700">1</td><td class="font-bold text-emerald-700">1</td><td>0</td><td class="font-bold text-emerald-700">1</td></tr>
+                        <tr><td class="py-2">1</td><td>0</td><td>0</td><td class="font-bold text-emerald-700">1</td><td class="font-bold text-emerald-700">1</td><td>0</td><td>0</td></tr>
+                        <tr><td class="py-2">1</td><td>1</td><td class="font-bold text-emerald-700">1</td><td class="font-bold text-emerald-700">1</td><td>0</td><td>0</td><td>0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-sm myanmar-text">
+                <div class="font-bold text-indigo-900">Universal Gates (NAND &amp; NOR)</div>
+                <p class="text-xs text-slate-700 mt-1">NAND နှင့် NOR gate တို့ကို အခြားမည်သည့် Logic gate ကိုမဆို တည်ဆောက်နိုင်သောကြောင့် <b>Universal gates</b> ဟုခေါ်သည်။ NAND gate ၁ ခု $\to$ NOT, ၂ ခု $\to$ AND, ၃ ခု $\to$ OR (Q10), ၄ ခု $\to$ NOR ရရှိသည်။</p>
+            </div>
+
+            <!-- SVG Diagram: 5 Logic Gate Symbols + 3-NAND OR Gate (Q10) -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Figures 11.11–11.15: Standard Logic Gate Symbols</div>
+                <svg viewBox="0 0 640 130" class="w-full max-w-2xl mx-auto">
+                    <rect x="0" y="0" width="640" height="130" rx="12" fill="#ffffff"/>
+                    <!-- AND -->
+                    <path d="M 35 30 L 65 30 A 20 20 0 0 1 65 70 L 35 70 Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                    <text x="43" y="54" font-size="11" font-weight="bold" fill="#312e81">AND</text>
+                    <!-- OR -->
+                    <path d="M 150 30 Q 165 50 150 70 Q 185 70 200 50 Q 185 30 150 30 Z" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                    <text x="165" y="54" font-size="11" font-weight="bold" fill="#065f46">OR</text>
+                    <!-- NAND -->
+                    <path d="M 270 30 L 300 30 A 20 20 0 0 1 300 70 L 270 70 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <circle cx="325" cy="50" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+                    <text x="275" y="54" font-size="10.5" font-weight="bold" fill="#92400e">NAND</text>
+                    <!-- NOR -->
+                    <path d="M 390 30 Q 405 50 390 70 Q 425 70 440 50 Q 425 30 390 30 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <circle cx="445" cy="50" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+                    <text x="403" y="54" font-size="10.5" font-weight="bold" fill="#991b1b">NOR</text>
+                    <!-- NOT -->
+                    <polygon points="520,30 520,70 555,50" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <circle cx="560" cy="50" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                    <text x="524" y="54" font-size="10" font-weight="bold" fill="#0369a1">NOT</text>
+                    <text x="38" y="102" font-size="11" fill="#475569">X = AB</text>
+                    <text x="155" y="102" font-size="11" fill="#475569">X = A+B</text>
+                    <text x="272" y="102" font-size="11" fill="#475569">X = (AB)'</text>
+                    <text x="392" y="102" font-size="11" fill="#475569">X = (A+B)'</text>
+                    <text x="522" y="102" font-size="11" fill="#475569">X = A'</text>
+                </svg>
+            </div>
+
+            <!-- 3D Lab 11.4 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">🎮 3D Lab 11.4: Interactive 3D Logic Gate Bench</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="set114Gate('AND')" id="gbtn-AND" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">AND</button>
+                        <button type="button" onclick="set114Gate('OR')" id="gbtn-OR" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">OR</button>
+                        <button type="button" onclick="set114Gate('NAND')" id="gbtn-NAND" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">NAND</button>
+                        <button type="button" onclick="set114Gate('NOR')" id="gbtn-NOR" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">NOR</button>
+                        <button type="button" onclick="set114Gate('NOT')" id="gbtn-NOT" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">NOT</button>
+                    </div>
+                </div>
+                <div id="sim-11-4" class="canvas-container"></div>
+                <div class="flex flex-wrap gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <button type="button" id="btn-114-a" onclick="toggle114In('A')" class="px-4 py-2 rounded-xl font-bold bg-emerald-600 text-white">Input A = 1 (HIGH)</button>
+                    <button type="button" id="btn-114-b" onclick="toggle114In('B')" class="px-4 py-2 rounded-xl font-bold bg-slate-300 text-slate-800">Input B = 0 (LOW)</button>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- WORKED EXAMPLES, SOLVER, Q&A & QUIZ -->
+    <template id="tpl-worked">
+        <!-- Interactive Solver -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Interactive Chapter 11 Electronics &amp; Digital Solver</h2>
+                <p class="text-sm text-slate-600 mt-1 myanmar-text">Transistor, Binary Conversion နှင့် Universal NAND Logic Circuit များကို စမ်းသပ်တွက်ချက်နိုင်ပါသည်။</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectSolverCase('ex112_transistor')" id="tab-ex112_transistor" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">11.2 Transistor (I_E, I_C, I_B)</button>
+                <button type="button" onclick="selectSolverCase('ex113_dec2bin')" id="tab-ex113_dec2bin" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">11.3 Decimal → Binary (R165/Q07)</button>
+                <button type="button" onclick="selectSolverCase('ex113_bin2dec')" id="tab-ex113_bin2dec" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">11.3 Binary → Decimal (E05/E06)</button>
+                <button type="button" onclick="selectSolverCase('ex114_gates')" id="tab-ex114_gates" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">11.4 Universal NAND Builder (Q10)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div id="solver-desc" class="text-sm font-semibold text-slate-800 myanmar-text"></div>
+                    <div id="solver-inputs" class="space-y-3"></div>
+                </div>
+                <div id="solver-output" class="bg-slate-900 text-slate-100 p-5 rounded-2xl space-y-3 text-sm leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- Exam Q&A Accordion -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">စာမေးပွဲအမေးများသော Review &amp; Exercise ပုစ္ဆာများ</h3>
+            <div class="space-y-3">
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4" open>
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>R165 &amp; Q07: Decimal (75₁₀ နှင့် 12.75₁₀) ကို Binary သို့ ပြောင်းနည်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Pages 150–151</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>R165 ($75_{10}$):</b> $75 = 64 + 8 + 2 + 1 = 2^6 + 2^3 + 2^1 + 2^0 \implies \mathbf{1001011_2}$။</p>
+                        <p><b>Q07 ($12.75_{10}$):</b> $12 = 8 + 4 = 1100_2$, $0.75 = 0.5 + 0.25 = 2^{-1} + 2^{-2} = 0.11_2 \implies \mathbf{1100.11_2}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>E05 &amp; E06: Binary (110100₂ နှင့် 111011.101₂) ကို Decimal သို့ ပြောင်းနည်း</span>
+                        <span class="text-indigo-600 text-xs font-bold">Page 150</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>E05 ($110100_2$):</b> $(1\times 2^5)+(1\times 2^4)+(0\times 2^3)+(1\times 2^2)+(0\times 2^1)+(0\times 2^0) = 32+16+4 = \mathbf{52_{10}}$။</p>
+                        <p><b>E06 ($111011.101_2$):</b> $(32+16+8+0+2+1) + (0.5 + 0 + 0.125) = \mathbf{59.625_{10}}$။</p>
+                    </div>
+                </details>
+
+                <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary class="font-bold text-sm sm:text-base text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span>R168, Q09 &amp; Q10: Logic Gates နှင့် 3-NAND OR Gate တည်ဆောက်ပုံ</span>
+                        <span class="text-indigo-600 text-xs font-bold">Page 155</span>
+                    </summary>
+                    <div class="mt-3 text-sm text-slate-700 space-y-1.5 myanmar-text">
+                        <p><b>R168:</b> Input ၂ ခုတွင် HIGH (1) နှင့် LOW (0) ပေးရာ Output HIGH (1) ထွက်လျှင် ၎င်းသည် <b>OR gate</b> သို့မဟုတ် <b>NAND gate</b> ဖြစ်သည်။</p>
+                        <p><b>Q09:</b> Input အားလုံး HIGH ဖြစ်မှ Output HIGH ထွက်သော Gate မှာ <b>AND gate</b> ဖြစ်သည်။</p>
+                        <p><b>Q10:</b> NAND gate ၃ ခုသုံး၍ OR gate တည်ဆောက်ရာတွင် Input $A$ ကို NAND-1 (NOT) ဖြင့် $\overline{A}$၊ Input $B$ ကို NAND-2 (NOT) ဖြင့် $\overline{B}$ ပြောင်းပြီး ၎င်းတို့ကို NAND-3 ထဲသို့ သွင်းလျှင် $\overline{\overline{A}\cdot\overline{B}} = A+B$ (OR gate) ရရှိသည်။</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Self-Check Quiz -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Chapter 11 Self-Check Quiz</h3>
+                    <p class="text-xs text-slate-500">အဖြေမှန်ကို ရွေးချယ်ပြီး ချက်ချင်းစစ်ဆေးပါ</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Score: 0 / 8</span>
+                    <button type="button" onclick="initQuiz()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset</button>
+                </div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </section>
+    </template>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        function goPage(path) {
+            window.location.href = path;
+        }
+
+        function renderMath(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* ========== 3D ENGINE & CLEANUP ========== */
+        let activeScenes = [];
+        let currentArticleId = 'overview';
+        let sim111Bias = 'forward';
+        let sim112Type = 'npn';
+        let sim114Gate = 'AND', sim114A = 1, sim114B = 0;
+
+        function clearActiveScenes() {
+            activeScenes.forEach(s => {
+                if (s.animId) cancelAnimationFrame(s.animId);
+                if (s.renderer) s.renderer.dispose();
+            });
+            activeScenes = [];
+        }
+
+        function init3DViewer(containerId, legendHtml, setupFn) {
+            const container = document.getElementById(containerId);
+            if (!container || typeof THREE === 'undefined') return;
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 400;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            const camPos0 = new THREE.Vector3(0, 1.45, 9.0);
+            camera.position.copy(camPos0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(5, 8, 6);
+            scene.add(dirLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const ui = document.createElement('div');
+            ui.className = 'v3d-ui';
+            ui.innerHTML = `
+                <div class="v3d-labels"></div>
+                <button type="button" class="v3d-btn" data-reset>Reset View</button>
+                <div class="v3d-hint">Drag to rotate • Scroll/Buttons to zoom</div>
+                <div class="v3d-zoom">
+                    <button type="button" data-z="in">+</button>
+                    <button type="button" data-z="out">−</button>
+                    <button type="button" data-z="reset">⟲</button>
+                </div>
+                <div class="v3d-info"><div class="flex flex-wrap gap-3 mb-1">${legendHtml}</div><div class="v3d-live"></div></div>
+            `;
+            container.appendChild(ui);
+
+            const labelsWrap = ui.querySelector('.v3d-labels');
+            const liveInfo = ui.querySelector('.v3d-live');
+            const labels = [];
+
+            const api = {
+                label(text, posArr, color, parentObj) {
+                    const el = document.createElement('div');
+                    el.className = 'v3d-label';
+                    el.style.borderColor = color || '#818cf8';
+                    el.textContent = text;
+                    labelsWrap.appendChild(el);
+                    const rec = { el, pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]), obj: parentObj || rootGroup };
+                    labels.push(rec);
+                    return rec;
+                },
+                info(html) {
+                    liveInfo.innerHTML = html;
+                }
+            };
+
+            const customUpdate = setupFn(rootGroup, camera, scene, api);
+
+            let zoom = 1;
+            const setZoom = z => { zoom = Math.max(0.55, Math.min(2.3, z)); };
+
+            ui.querySelector('[data-reset]').addEventListener('click', () => { zoom = 1; rootGroup.rotation.set(0, 0, 0); });
+            ui.querySelector('.v3d-zoom').addEventListener('click', e => {
+                const k = e.target.dataset.z;
+                if (k === 'in') setZoom(zoom * 1.25);
+                else if (k === 'out') setZoom(zoom / 1.25);
+                else if (k === 'reset') { zoom = 1; rootGroup.rotation.set(0, 0, 0); }
+            });
+
+            let isDragging = false, prevX = 0, prevY = 0;
+            const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; ui.querySelector('.v3d-hint').style.opacity = 0; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (x - prevX) * 0.01;
+                rootGroup.rotation.x = Math.max(-1.15, Math.min(1.15, rootGroup.rotation.x + (y - prevY) * 0.01));
+                prevX = x; prevY = y;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            domElem.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+            domElem.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            domElem.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                if (!container.isConnected || !container.clientWidth) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            const sceneRecord = { renderer, animId: null, cid: containerId };
+            activeScenes.push(sceneRecord);
+
+            const clock = new THREE.Clock();
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                sceneRecord.animId = requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                if (typeof customUpdate === 'function') customUpdate(dt, rootGroup);
+
+                camera.position.copy(camPos0).multiplyScalar(1 / zoom);
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+
+                const W = container.clientWidth, H = container.clientHeight;
+                scene.updateMatrixWorld();
+                labels.forEach(l => {
+                    if (l.el.style.display === 'none') return;
+                    projVec.copy(l.pos);
+                    (l.obj || rootGroup).localToWorld(projVec).project(camera);
+                    const hw = l.el.offsetWidth / 2 + 6;
+                    const x = Math.max(hw, Math.min(W - hw, (projVec.x * 0.5 + 0.5) * W));
+                    const y = Math.max(36, Math.min(H - 64, (-projVec.y * 0.5 + 0.5) * H));
+                    l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+                });
+            }
+            animate();
+        }
+
+        /* ========== 3D LAB 11.1: P-N JUNCTION DIODE ========== */
+        function set111Bias(b) {
+            sim111Bias = b;
+            const b1 = document.getElementById('btn-111-fwd');
+            const b2 = document.getElementById('btn-111-rev');
+            if (b1 && b2) {
+                b1.className = b === 'forward' ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                b2.className = b === 'reverse' ? 'px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            }
+        }
+
+        function mountSim11_1() {
+            const legend = `<span><i style="color:#ef4444">●</i> p-type Holes (+)</span><span><i style="color:#38bdf8">●</i> n-type Electrons (−)</span><span><i style="color:#f59e0b">●</i> Depletion Zone</span>`;
+            init3DViewer('sim-11-1', legend, (root, camera, scene, api) => {
+                const pBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 1.6), new THREE.MeshPhongMaterial({ color: 0xef4444, transparent: true, opacity: 0.22 }));
+                pBox.position.set(-1.3, 0, 0);
+                const nBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 1.6), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 }));
+                nBox.position.set(1.3, 0, 0);
+                const depBox = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.02, 1.62), new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.25 }));
+                root.add(pBox, nBox, depBox);
+
+                const holes = [], elecs = [];
+                for (let i = 0; i < 10; i++) {
+                    const h = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+                    h.position.set(-2.3 + Math.random() * 2.0, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 0.9);
+                    root.add(h); holes.push(h);
+
+                    const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshPhongMaterial({ color: 0x38bdf8 }));
+                    e.position.set(0.3 + Math.random() * 2.0, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 0.9);
+                    root.add(e); elecs.push(e);
+                }
+
+                api.label('p-type (Anode)', [-1.5, 1.25, 0], '#ef4444', root);
+                api.label('n-type (Cathode)', [1.5, 1.25, 0], '#38bdf8', root);
+
+                return (dt) => {
+                    if (sim111Bias === 'forward') {
+                        depBox.scale.x = 0.4;
+                        holes.forEach(h => { h.position.x += dt * 1.3; if (h.position.x > 2.4) h.position.x = -2.4; });
+                        elecs.forEach(e => { e.position.x -= dt * 1.3; if (e.position.x < -2.4) e.position.x = 2.4; });
+                        api.info(`<b>Forward Bias (+ to p, − to n):</b> Narrow depletion barrier ⇒ Majority holes &amp; electrons cross junction easily (Large current I flows).`);
+                    } else {
+                        depBox.scale.x = 3.2;
+                        holes.forEach(h => { h.position.x = Math.max(-2.3, h.position.x - dt * 1.0); });
+                        elecs.forEach(e => { e.position.x = Math.min(2.3, e.position.x + dt * 1.0); });
+                        api.info(`<b>Reverse Bias (− to p, + to n):</b> Wide depletion barrier ⇒ Majority carriers pulled away from junction (Negligible reverse current).`);
+                    }
+                };
+            });
+        }
+
+        /* ========== 3D LAB 11.2: TRANSISTOR AMPLIFIER ========== */
+        function set112Type(t) {
+            sim112Type = t;
+            const b1 = document.getElementById('btn-112-npn');
+            const b2 = document.getElementById('btn-112-pnp');
+            if (b1 && b2) {
+                b1.className = t === 'npn' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                b2.className = t === 'pnp' ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            }
+        }
+
+        function mountSim11_2() {
+            const legend = `<span><i style="color:#38bdf8">●</i> n-layer</span><span><i style="color:#ef4444">●</i> p-layer</span><span><i style="color:#10b981">●</i> Collector Current I_C</span>`;
+            init3DViewer('sim-11-2', legend, (root, camera, scene, api) => {
+                const eBox = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.0, 1.5), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.3 }));
+                const bBox = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.0, 1.5), new THREE.MeshPhongMaterial({ color: 0xef4444, transparent: true, opacity: 0.35 }));
+                const cBox = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.0, 1.5), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.3 }));
+                eBox.position.set(-1.3, 0, 0);
+                bBox.position.set(0, 0, 0);
+                cBox.position.set(1.3, 0, 0);
+                root.add(eBox, bBox, cBox);
+
+                const mainDots = [], baseDots = [];
+                for (let i = 0; i < 16; i++) {
+                    const m = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    m.position.set(-2.2 + (i / 16) * 4.4, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 0.8);
+                    root.add(m); mainDots.push(m);
+                }
+                for (let i = 0; i < 4; i++) {
+                    const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                    b.position.set(0, -i * 0.45, 0);
+                    root.add(b); baseDots.push(b);
+                }
+
+                api.label('Emitter (E)', [-1.3, 1.25, 0], '#38bdf8', root);
+                api.label('Thin Base (B)', [0, -1.35, 0], '#f59e0b', root);
+                api.label('Collector (C)', [1.3, 1.25, 0], '#10b981', root);
+                const slIb = document.getElementById('sl-112-ib');
+
+                return (dt) => {
+                    const ib = parseFloat(slIb.value);
+                    document.getElementById('val-112-ib').textContent = ib.toFixed(2) + ' mA';
+                    const isNpn = sim112Type === 'npn';
+                    eBox.material.color.setHex(isNpn ? 0x38bdf8 : 0xef4444);
+                    bBox.material.color.setHex(isNpn ? 0xef4444 : 0x38bdf8);
+                    cBox.material.color.setHex(isNpn ? 0x38bdf8 : 0xef4444);
+
+                    const ie = ib / 0.02;
+                    const ic = 0.98 * ie;
+                    const spd = 0.4 + ib * 4.5;
+                    mainDots.forEach(d => {
+                        d.position.x += dt * spd * (isNpn ? 1 : -1);
+                        if (d.position.x > 2.3) d.position.x = -2.3;
+                        if (d.position.x < -2.3) d.position.x = 2.3;
+                    });
+                    baseDots.forEach(b => {
+                        b.position.y -= dt * 0.6;
+                        if (b.position.y < -1.2) b.position.y = 0;
+                    });
+
+                    api.info(`<b>${sim112Type.toUpperCase()} Amplifier:</b> Small <i>I</i><sub>B</sub> = ${ib.toFixed(2)} mA (2%) controls <b><i>I</i><sub>C</sub> = ${ic.toFixed(2)} mA</b> (98%) | <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub> = ${ie.toFixed(2)} mA`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 11.3: 4-BIT BINARY REGISTER ========== */
+        function mountSim11_3() {
+            const legend = `<span><i style="color:#10b981">●</i> Bit = 1 (HIGH)</span><span><i style="color:#475569">●</i> Bit = 0 (LOW)</span>`;
+            init3DViewer('sim-11-3', legend, (root, camera, scene, api) => {
+                const weights = [8, 4, 2, 1];
+                const pillars = [], bitLabels = [];
+                weights.forEach((w, idx) => {
+                    const x = -2.1 + idx * 1.4;
+                    const mesh = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.38, 0.38, 1.8, 22),
+                        new THREE.MeshPhongMaterial({ color: 0x475569 })
+                    );
+                    mesh.position.set(x, 0, 0);
+                    root.add(mesh);
+                    pillars.push(mesh);
+                    bitLabels.push(api.label(`${w}`, [x, 1.25, 0], '#818cf8', root));
+                });
+
+                const slDec = document.getElementById('sl-113-dec');
+                return () => {
+                    const dec = parseInt(slDec.value, 10);
+                    const bin = dec.toString(2).padStart(4, '0');
+                    document.getElementById('val-113-dec').textContent = `${dec}₁₀ = ${bin}₂`;
+
+                    bin.split('').forEach((b, idx) => {
+                        const isOne = b === '1';
+                        pillars[idx].material.color.setHex(isOne ? 0x10b981 : 0x334155);
+                        pillars[idx].scale.y = isOne ? 1.15 : 0.65;
+                        bitLabels[idx].el.textContent = `${b} (×${weights[idx]})`;
+                        bitLabels[idx].el.style.borderColor = isOne ? '#10b981' : '#64748b';
+                    });
+
+                    const terms = bin.split('').map((b, i) => `(${b}×${weights[i]})`).join(' + ');
+                    api.info(`<b>Binary ${bin}₂:</b> ${terms} = <b>${dec}₁₀</b> (MSB = ${bin[0]}, LSB = ${bin[3]})`);
+                };
+            });
+        }
+
+        /* ========== 3D LAB 11.4: LOGIC GATE BENCH ========== */
+        function set114Gate(g) {
+            sim114Gate = g;
+            ['AND', 'OR', 'NAND', 'NOR', 'NOT'].forEach(k => {
+                const b = document.getElementById('gbtn-' + k);
+                if (b) b.className = k === g ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            });
+        }
+        function toggle114In(which) {
+            if (which === 'A') {
+                sim114A = sim114A ? 0 : 1;
+                const b = document.getElementById('btn-114-a');
+                if (b) {
+                    b.textContent = `Input A = ${sim114A} (${sim114A ? 'HIGH' : 'LOW'})`;
+                    b.className = sim114A ? 'px-4 py-2 rounded-xl font-bold bg-emerald-600 text-white' : 'px-4 py-2 rounded-xl font-bold bg-slate-300 text-slate-800';
+                }
+            } else {
+                sim114B = sim114B ? 0 : 1;
+                const b = document.getElementById('btn-114-b');
+                if (b) {
+                    b.textContent = `Input B = ${sim114B} (${sim114B ? 'HIGH' : 'LOW'})`;
+                    b.className = sim114B ? 'px-4 py-2 rounded-xl font-bold bg-emerald-600 text-white' : 'px-4 py-2 rounded-xl font-bold bg-slate-300 text-slate-800';
+                }
+            }
+        }
+
+        function mountSim11_4() {
+            const legend = `<span><i style="color:#10b981">●</i> HIGH (1)</span><span><i style="color:#475569">●</i> LOW (0)</span>`;
+            init3DViewer('sim-11-4', legend, (root, camera, scene, api) => {
+                const gateBox = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 0.9), new THREE.MeshPhongMaterial({ color: 0x4f46e5 }));
+                root.add(gateBox);
+
+                const wireA = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 12), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                wireA.rotation.z = Math.PI / 2; wireA.position.set(-1.9, 0.38, 0);
+                const wireB = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 12), new THREE.MeshPhongMaterial({ color: 0x475569 }));
+                wireB.rotation.z = Math.PI / 2; wireB.position.set(-1.9, -0.38, 0);
+                const wireX = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.2, 12), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                wireX.rotation.z = Math.PI / 2; wireX.position.set(2.0, 0, 0);
+                root.add(wireA, wireB, wireX);
+
+                const lblA = api.label('A=1', [-2.6, 0.75, 0], '#10b981', root);
+                const lblB = api.label('B=0', [-2.6, -0.75, 0], '#64748b', root);
+                const lblG = api.label('AND', [0, 1.1, 0], '#818cf8', root);
+                const lblX = api.label('X=0', [2.6, 0.45, 0], '#10b981', root);
+
+                return () => {
+                    let X = 0;
+                    if (sim114Gate === 'AND') X = sim114A & sim114B;
+                    else if (sim114Gate === 'OR') X = sim114A | sim114B;
+                    else if (sim114Gate === 'NAND') X = (sim114A & sim114B) ? 0 : 1;
+                    else if (sim114Gate === 'NOR') X = (sim114A | sim114B) ? 0 : 1;
+                    else X = sim114A ? 0 : 1;
+
+                    wireB.visible = sim114Gate !== 'NOT';
+                    lblB.el.style.display = sim114Gate !== 'NOT' ? 'block' : 'none';
+
+                    wireA.material.color.setHex(sim114A ? 0x10b981 : 0x475569);
+                    wireB.material.color.setHex(sim114B ? 0x10b981 : 0x475569);
+                    wireX.material.color.setHex(X ? 0x10b981 : 0x475569);
+
+                    lblA.el.textContent = `A = ${sim114A}`;
+                    lblB.el.textContent = `B = ${sim114B}`;
+                    lblG.el.textContent = `${sim114Gate} Gate`;
+                    lblX.el.textContent = `X = ${X} (${X ? 'HIGH' : 'LOW'})`;
+
+                    const expr = sim114Gate === 'NOT' ? `A' = ${X}` : `${sim114Gate}(${sim114A}, ${sim114B}) = ${X}`;
+                    api.info(`<b>${sim114Gate} Gate:</b> Output <b>X = ${X}</b> (${X ? 'HIGH / 5 V' : 'LOW / 0 V'}) — ${expr}`);
+                };
+            });
+        }
+
+        /* ========== INTERACTIVE SOLVER ========== */
+        const SOLVER_CASES = {
+            ex112_transistor: {
+                desc: '11.2 Transistor Biasing: I_E = I_C + I_B (I_B ≈ 0.02 I_E, I_C ≈ 0.98 I_E)',
+                inputs: [
+                    { id: 'ie', label: 'Emitter Current I_E (mA)', min: 1, max: 50, step: 1, val: 10 },
+                    { id: 're', label: 'Emitter Resistance R_E (Ω)', min: 10, max: 100, step: 10, val: 50 },
+                    { id: 'rc', label: 'Collector Load R_C (Ω)', min: 500, max: 5000, step: 500, val: 2000 }
+                ],
+                solve(v) {
+                    const ib = 0.02 * v.ie;
+                    const ic = 0.98 * v.ie;
+                    const pIn = Math.pow(v.ie * 1e-3, 2) * v.re;
+                    const pOut = Math.pow(ic * 1e-3, 2) * v.rc;
+                    return `
+                        <div class="text-sky-300 font-bold">Given: I_E = ${v.ie} mA</div>
+                        <div>Base Current I_B = 0.02 × ${v.ie} = <b>${ib.toFixed(2)} mA</b></div>
+                        <div class="text-emerald-300 font-bold">Collector Current I_C = 0.98 × ${v.ie} = ${ic.toFixed(2)} mA</div>
+                        <div class="text-amber-300 font-bold">Power Gain: P_in = ${(pIn*1000).toFixed(2)} mW → P_out = ${(pOut*1000).toFixed(2)} mW (${(pOut/pIn).toFixed(1)}×)</div>
+                    `;
+                }
+            },
+            ex113_dec2bin: {
+                desc: 'R165 & Q07: Convert Decimal (with optional fraction, e.g. 75 or 12.75) to Binary',
+                inputs: [
+                    { id: 'dec', label: 'Decimal Number (e.g. 75 or 12.75)', type: 'text', val: '12.75' }
+                ],
+                solve(v) {
+                    const num = parseFloat(v.dec);
+                    if (isNaN(num) || num < 0) return `<div class="text-rose-400">Please enter a valid non-negative decimal number.</div>`;
+                    const intPart = Math.floor(num);
+                    let fracPart = num - intPart;
+                    const intBin = intPart.toString(2);
+                    let fracBin = '';
+                    let steps = 0;
+                    while (fracPart > 1e-9 && steps < 8) {
+                        fracPart *= 2;
+                        if (fracPart >= 1) { fracBin += '1'; fracPart -= 1; }
+                        else fracBin += '0';
+                        steps++;
+                    }
+                    const res = fracBin ? `${intBin}.${fracBin}` : intBin;
+                    return `
+                        <div class="text-sky-300 font-bold">Input Decimal: ${num}₁₀</div>
+                        <div>Integer part (${intPart}₁₀) = ${intBin}₂</div>
+                        ${fracBin ? `<div>Fraction part = .${fracBin}₂</div>` : ''}
+                        <div class="text-emerald-300 font-bold text-base pt-1">Binary Result = ${res}₂</div>
+                    `;
+                }
+            },
+            ex113_bin2dec: {
+                desc: 'E05 & E06: Convert Binary (with optional fraction, e.g. 110100 or 111011.101) to Decimal',
+                inputs: [
+                    { id: 'bin', label: 'Binary Number (0s and 1s)', type: 'text', val: '111011.101' }
+                ],
+                solve(v) {
+                    const s = String(v.bin).trim();
+                    if (!/^[01]+(\.[01]+)?$/.test(s)) return `<div class="text-rose-400">Only digits 0, 1 and an optional decimal point are allowed.</div>`;
+                    const [intStr, fracStr = ''] = s.split('.');
+                    let total = 0;
+                    const terms = [];
+                    for (let i = 0; i < intStr.length; i++) {
+                        const bit = parseInt(intStr[i], 10);
+                        const p = intStr.length - 1 - i;
+                        total += bit * Math.pow(2, p);
+                        if (bit) terms.push(`2^${p}`);
+                    }
+                    for (let i = 0; i < fracStr.length; i++) {
+                        const bit = parseInt(fracStr[i], 10);
+                        const p = -(i + 1);
+                        total += bit * Math.pow(2, p);
+                        if (bit) terms.push(`2^(${p})`);
+                    }
+                    return `
+                        <div class="text-sky-300 font-bold">Input Binary: ${s}₂</div>
+                        <div>Non-zero weights: ${terms.join(' + ') || '0'}</div>
+                        <div class="text-emerald-300 font-bold text-base pt-1">Decimal Result = ${total}₁₀</div>
+                    `;
+                }
+            },
+            ex114_gates: {
+                desc: 'Q10 & Sec 11.4: Universal NAND Combinations (NOT, AND, OR, NOR)',
+                inputs: [
+                    { id: 'a', label: 'Input A (0 or 1)', min: 0, max: 1, step: 1, val: 1 },
+                    { id: 'b', label: 'Input B (0 or 1)', min: 0, max: 1, step: 1, val: 0 }
+                ],
+                solve(v) {
+                    const A = v.a ? 1 : 0, B = v.b ? 1 : 0;
+                    const nand = (x, y) => (x & y) ? 0 : 1;
+                    const notA = nand(A, A);
+                    const andAB = nand(nand(A, B), nand(A, B));
+                    const orC = nand(A, A), orD = nand(B, B), orAB = nand(orC, orD);
+                    const norAB = nand(orAB, orAB);
+                    return `
+                        <div class="text-sky-300 font-bold">Inputs: A = ${A}, B = ${B}</div>
+                        <div>1-NAND (NOT A): <b>${notA}</b></div>
+                        <div>2-NAND (A AND B): <b>${andAB}</b></div>
+                        <div class="text-emerald-300 font-bold">3-NAND (A OR B, Q10): C = ${orC}, D = ${orD} → Output = ${orAB}</div>
+                        <div>4-NAND (A NOR B): <b>${norAB}</b></div>
+                    `;
+                }
+            }
+        };
+
+        let activeSolverId = 'ex112_transistor';
+        function selectSolverCase(id) {
+            activeSolverId = id;
+            document.querySelectorAll('.solver-tab').forEach(btn => {
+                btn.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            const activeTab = document.getElementById('tab-' + id);
+            if (activeTab) activeTab.className = 'solver-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+            runPhysicsSolver();
+        }
+
+        function runPhysicsSolver() {
+            const c = SOLVER_CASES[activeSolverId];
+            if (!c) return;
+            document.getElementById('solver-desc').textContent = c.desc;
+            const inpWrap = document.getElementById('solver-inputs');
+            inpWrap.innerHTML = c.inputs.map(inp => {
+                if (inp.type === 'text') {
+                    return `
+                        <div>
+                            <label class="text-xs font-bold text-slate-700 block mb-1">${inp.label}</label>
+                            <input id="si-${inp.id}" type="text" value="${inp.val}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-800">
+                        </div>
+                    `;
+                }
+                return `
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 flex justify-between">
+                            <span>${inp.label}</span>
+                            <span id="sv-${inp.id}" class="text-indigo-600">${inp.val}</span>
+                        </label>
+                        <input id="si-${inp.id}" type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" class="w-full accent-indigo-600 mt-1">
+                    </div>
+                `;
+            }).join('');
+
+            const update = () => {
+                const vals = {};
+                c.inputs.forEach(inp => {
+                    const el = document.getElementById('si-' + inp.id);
+                    vals[inp.id] = inp.type === 'text' ? el.value : parseFloat(el.value);
+                    const sv = document.getElementById('sv-' + inp.id);
+                    if (sv) sv.textContent = el.value;
+                });
+                document.getElementById('solver-output').innerHTML = c.solve(vals);
+            };
+            c.inputs.forEach(inp => document.getElementById('si-' + inp.id).addEventListener('input', update));
+            update();
+        }
+
+        /* ========== SELF-CHECK QUIZ ========== */
+        const quizQuestions = [
+            { q: "1. What are the majority charge carriers in a p-type semiconductor?", opts: ["Electrons", "Positive holes", "Protons", "Neutrons"], ans: 1, exp: "Indium (3 valence e⁻) ထည့်ထားသော p-type semiconductor တွင် Positive holes များသည် Majority charge carriers ဖြစ်သည် (R158)။" },
+            { q: "2. Why can a p-n junction diode be used as a rectifier?", opts: ["It stores electric charge", "It amplifies voltage", "Current flows in one direction only from anode to cathode", "It has zero resistance"], ans: 2, exp: "Diode သည် Anode (p) မှ Cathode (n) သို့ တစ်ဖက်တည်းသာ Current စီးဆင်းခွင့်ပြုသဖြင့် AC မှ DC ပြောင်းသော Rectifier အဖြစ် သုံးနိုင်သည် (Q05)။" },
+            { q: "3. How many diodes are used in a full-wave rectifier circuit?", opts: ["One diode", "Two diodes", "Three diodes", "Four transistors"], ans: 1, exp: "Textbook Figure 11.6 အရ Full-wave rectifier တွင် Diodes ၂ ခု (D₁ နှင့် D₂) ပါဝင်သည် (Q02)။" },
+            { q: "4. In a transistor biasing circuit, which relation between I_E, I_C and I_B is true?", opts: ["I_B = I_E + I_C", "I_E = I_C + I_B (with I_B ≈ 0.02 I_E)", "I_C = 0.02 I_E", "I_E = 0"], ans: 1, exp: "I_E = I_C + I_B ဖြစ်ပြီး Base အလွှာအလွန်ပါးသောကြောင့် I_B ≈ 0.02 I_E နှင့် I_C ≈ 0.98 I_E ဖြစ်သည်။" },
+            { q: "5. What is the binary equivalent of decimal 75₁₀?", opts: ["1001011₂", "1011001₂", "1101011₂", "1001101₂"], ans: 0, exp: "75 = 64 + 8 + 2 + 1 = 1001011₂ ဖြစ်သည် (R165)။" },
+            { q: "6. Convert the binary number 110100₂ to decimal:", opts: ["48₁₀", "52₁₀", "54₁₀", "56₁₀"], ans: 1, exp: "32 + 16 + 0 + 4 + 0 + 0 = 52₁₀ ဖြစ်သည် (E05)။" },
+            { q: "7. Which two logic gates are called UNIVERSAL gates?", opts: ["AND and OR", "NOT and AND", "NAND and NOR", "OR and NOT"], ans: 2, exp: "NAND နှင့် NOR gate များဖြင့် အခြားမည်သည့် Gate ကိုမဆို တည်ဆောက်နိုင်၍ Universal gates ဟုခေါ်သည်။" },
+            { q: "8. A 2-input logic circuit has HIGH on one input and LOW on the other, and its output is HIGH. What type of gate could it be?", opts: ["AND or NOR", "OR or NAND", "AND or NOT", "NOR only"], ans: 1, exp: "Input (1, 0) အတွက် Output 1 ထွက်သော 2-input gates များမှာ OR gate နှင့် NAND gate တို့ ဖြစ်သည် (R168)။" }
+        ];
+
+        let quizAnswered = {};
+        function initQuiz() {
+            quizAnswered = {};
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizQuestions.map((item, qi) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-sm text-slate-900">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button type="button" onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-${oi}" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qi}" class="hidden text-xs p-2.5 rounded-xl myanmar-text"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qi, oi) {
+            if (quizAnswered[qi] !== undefined) return;
+            const item = quizQuestions[qi];
+            const isCorrect = oi === item.ans;
+            quizAnswered[qi] = isCorrect;
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qi}-${idx}`);
+                btn.disabled = true;
+                if (idx === item.ans) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-xs font-bold text-emerald-800';
+                else if (idx === oi) btn.className = 'text-left px-3.5 py-2 rounded-xl border border-rose-500 bg-rose-50 text-xs font-bold text-rose-800';
+            });
+
+            const expEl = document.getElementById(`q-exp-${qi}`);
+            expEl.classList.remove('hidden');
+            expEl.className = `text-xs p-2.5 rounded-xl myanmar-text ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+            expEl.textContent = (isCorrect ? '✅ မှန်ပါသည် — ' : '❌ မှားနေပါသည် — ') + item.exp;
+
+            const score = Object.values(quizAnswered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        /* ========== NAVIGATION & METADATA ========== */
+        const ARTICLE_META = {
+            'overview': { badge: 'Chapter 11 Master Overview', title: 'Chapter 11: Fundamentals of Electronics', subtitle: 'Dr. Vince Grade 11 Physics (Ch 11, pp. 135–155) — Summary & Binary Table 11.1', label: 'Overview' },
+            '11.1': { badge: 'Section 11.1 (Pages 135–142)', title: 'Semiconductors, p-n Diode & Rectifiers', subtitle: 'n-type & p-type, Forward/Reverse Bias, Half-Wave/Full-Wave & 3D Diode Lab', label: '11.1 Semiconductors' },
+            '11.2': { badge: 'Section 11.2 (Pages 143–145)', title: 'Transistors (pnp, npn & Biasing)', subtitle: 'I_E = I_C + I_B, Current & Power Amplification နှင့် 3D Transistor Lab', label: '11.2 Transistors' },
+            '11.3': { badge: 'Section 11.3 (Pages 146–151)', title: 'Integrated Circuits, Digital Signals & Binary', subtitle: 'Base 10 ↔ Base 2, Bit/Byte Units နှင့် 3D 4-Bit Binary Lab', label: '11.3 Binary & ICs' },
+            '11.4': { badge: 'Section 11.4 (Pages 152–155)', title: 'Logic Gates & Universal NAND Combinations', subtitle: 'AND, OR, NAND, NOR, NOT Truth Tables နှင့် 3D Logic Gate Bench', label: '11.4 Logic Gates' },
+            'worked': { badge: 'Electronics Solver, Exam Q&A & Quiz', title: 'Exercise 11.1–11.4 တွက်နည်းအစုံနှင့် Quiz', subtitle: 'Binary Converter, Universal NAND Simulator နှင့် Self-Check Quiz', label: 'Solver & Quiz' }
+        };
+
+        function selectArticle(id) {
+            const meta = ARTICLE_META[id];
+            const tpl = document.getElementById(`tpl-${id}`);
+            if (!meta || !tpl) return;
+
+            currentArticleId = id;
+            clearActiveScenes();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                const badge = btn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-indigo-600', 'text-white'); badge.classList.add('bg-slate-100', 'text-slate-600'); }
+            });
+
+            const activeBtn = document.getElementById(`nav-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-950', 'border-indigo-200', 'shadow-xs');
+                const badge = activeBtn.querySelector('.nav-badge');
+                if (badge) { badge.classList.remove('bg-slate-100', 'text-slate-600'); badge.classList.add('bg-indigo-600', 'text-white'); }
+            }
+
+            const ids = ['overview', '11.1', '11.2', '11.3', '11.4', 'worked'];
+            const idx = ids.indexOf(id);
+            const prevId = idx > 0 ? ids[idx - 1] : null;
+            const nextId = idx < ids.length - 1 ? ids[idx + 1] : null;
+
+            const container = document.getElementById('content-container');
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${meta.badge}</span>
+                        <button type="button" onclick="goPage('../chapters.html')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <span>← မာတိကာ (12 Chapters)</span>
+                        </button>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h1>
+                    <p class="mt-1 text-sm sm:text-base text-slate-600 font-medium">${meta.subtitle}</p>
+                </div>
+
+                ${tpl.innerHTML}
+
+                <div class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+                    ${prevId ? `
+                        <button type="button" onclick="selectArticle('${prevId}')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> ယခင်အပိုင်း (${ARTICLE_META[prevId].label})
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter10.html')" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-xs">
+                            <span>←</span> Chapter 10: Electric Current
+                        </button>
+                    `}
+
+                    ${nextId ? `
+                        <button type="button" onclick="selectArticle('${nextId}')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            နောက်တစ်ပိုင်း (${ARTICLE_META[nextId].label}) <span>→</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="goPage('chapter12.html')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            Chapter 12 (နောက်ဆုံးအခန်း) သို့ <span>→</span>
+                        </button>
+                    `}
+                </div>
+            `;
+
+            renderMath(container);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeMobileSidebar();
+
+            setTimeout(() => {
+                if (id === '11.1') mountSim11_1();
+                if (id === '11.2') mountSim11_2();
+                if (id === '11.3') mountSim11_3();
+                if (id === '11.4') mountSim11_4();
+                if (id === 'worked') { runPhysicsSolver(); initQuiz(); }
+            }, 40);
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+        function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () { selectArticle('overview'); };
+    </script>
+</body>
+</html>
